@@ -349,13 +349,23 @@ q.addEventListener('input',f);
 var P=D.pedir||{},bq=document.getElementById('dcvx-qtd'),bt=document.getElementById('dcvx-tot'),bb=document.getElementById('dcvx-buy'),bx=document.getElementById('dcvx-buybox');
 function fmt(v){return 'R$ '+v.toFixed(2).replace('.',',');}
 function precoUn(q){var f=P.faixas,i,p;if(f&&f.length){p=f[0].p;for(i=0;i<f.length;i++){if(q>=f[i].q){p=f[i].p;}}return p;}return P.preco||0;}
-function tot(){if(!bq||!bt){return;}var mn=P.min||1,q=Math.max(mn,Math.min(5000,parseInt(bq.value,10)||mn)),u=precoUn(q);bt.textContent=u?(q+' x '+fmt(u)+' = '+fmt(q*u)):'';}
+function tot(){if(!bq||!bt){return;}var mn=P.min||1,q=Math.max(mn,Math.min(5000,parseInt(bq.value,10)||mn)),u=precoUn(q);bt.innerHTML=u?(q+' x '+fmt(u)+' = <b>'+fmt(q*u)+'</b>'):'';if(bb&&!bb.disabled){bb.textContent='Pedir '+q+' '+(PRD.tipo==='kit'?'kits':(q>1?'unidades':'unidade'));}if(window.__qchMarca){window.__qchMarca();}}
 var fxEl=null;if(bt&&bt.parentNode){fxEl=document.createElement('div');fxEl.id='dcvx-faixas';fxEl.style.cssText='margin:6px 0 0;font-size:12px;color:#667085;line-height:1.5;text-align:center';bt.parentNode.appendChild(fxEl);}
 function aplicaPed(){P=PRD.tipo==='kit'?(D.pedirKit||window.DCVX_PEDIR_KIT||{}):(PRD.tipo==='pasta'?(D.pedirPasta||window.DCVX_PEDIR_PASTA||{}):(PRD.tipo==='bolsa'?(D.pedirBolsa||window.DCVX_PEDIR_BOLSA||{}):(PRD.tipo==='caneca2'?(D.pedirCaneca2||window.DCVX_PEDIR_CANECA2||{}):(D.pedir||{}))));if(bx){bx.style.display=P.ok?'':'none';}if(bb){bb.disabled=false;bb.textContent=(PRD.btn||'Pedir esta '+PRD.art);}
 var mn=P.min||1;if(bq){bq.min=mn;bq.value=mn;}
 if(fxEl){fxEl.innerHTML=(P.faixas&&P.faixas.length)?('<b>Pedido mínimo: '+mn+' unidades.</b> Preço por unidade: '+P.faixas.map(function(r){return r.q+'+ '+fmt(r.p);}).join(' · ')):'';}
 tot();}
 aplicaPed();(window.__prodHooks=window.__prodHooks||[]).push(aplicaPed);
+/* Compra igual ao kit: botoes de quantidade com o preco por unidade, total em destaque e botao "Pedir N unidades". */
+(function(){if(!bx||!bq){return;}
+var stq=document.createElement('style');stq.textContent='#dcvx-qch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex:1 1 100%;margin:4px 0}#dcvx-qch button{background:#fff;border:2px solid #E7E9F0;color:#0B1F3F;border-radius:12px;padding:8px 12px;font-size:12.5px;cursor:pointer;line-height:1.25;text-align:left;text-transform:none;letter-spacing:normal;font-weight:400}#dcvx-qch button b{display:block;font-size:15px;font-weight:800}#dcvx-qch button.on{background:#FFF9E8;border-color:#C9A24A;box-shadow:0 0 0 3px rgba(201,162,74,.3)}#dcvx-tot{flex:1 1 100%;text-align:center;font-size:14px}#dcvx-tot b{font-size:24px;color:#0B1F3F}#dcvx-buybox label{font-weight:600;font-size:12px}#dcvx-buybox .dcvx-ped{font-size:17px;padding:15px}';document.head.appendChild(stq);
+var ch=document.createElement('div');ch.id='dcvx-qch';bx.insertBefore(ch,bx.firstChild);
+var lb=bq.parentNode;if(lb&&lb.tagName==='LABEL'&&lb.firstChild&&lb.firstChild.nodeType===3){lb.firstChild.nodeValue='Outra quantidade';}
+function lista(){var f=P.faixas,mn=P.min||1;if(f&&f.length){return f.map(function(r){return {q:r.q,p:r.p};});}return [mn,10,25,50,100].filter(function(q,i,a){return q>=mn&&a.indexOf(q)===i;}).map(function(q){return {q:q,p:precoUn(q)};});}
+window.__qchMarca=function(){var q=parseInt(bq.value,10)||0;[].forEach.call(ch.children,function(b){b.classList.toggle('on',+b.getAttribute('data-q')===q);});};
+function monta(){ch.innerHTML='';var un=PRD.tipo==='kit'?'kits':'unid.';lista().forEach(function(r){var b=document.createElement('button');b.type='button';b.setAttribute('data-q',r.q);b.innerHTML='<b>'+r.q+' '+un+'</b>'+fmt(r.p)+(PRD.tipo==='kit'?'/kit':'/un.');b.addEventListener('click',function(){bq.value=r.q;tot();});ch.appendChild(b);});if(fxEl){fxEl.innerHTML=(P.min>1)?'Pedido mínimo: '+P.min+' unidades.':'';}tot();}
+window.__prodHooks.push(function(){setTimeout(monta,0);});monta();
+})();
 if(bq){bq.addEventListener('input',tot);bq.addEventListener('change',function(){var mn=P.min||1;bq.value=Math.max(mn,Math.min(5000,parseInt(bq.value,10)||mn));tot();});tot();}
 function blobDe(cn){return new Promise(function(ok){cn.toBlob(ok,'image/png');});}
 function impressao(c){if(PRD.tipo!=='caneca'){var T=PRD.tam,ow=Math.round(T.larg/2.54*T.dpi),oh=Math.round(T.alt/2.54*T.dpi),SS=ow/(RR-X0),cq=artC(c,SS),oc=document.createElement('canvas');oc.width=ow;oc.height=oh;oc.getContext('2d').drawImage(cq,X0*SS,YTOP*SS,(RR-X0)*SS,(Y1-YTOP)*SS,0,0,ow,oh);return oc;}var S=3,cvp=artC(c,S),x0=X0,y0=YTOP,w=RR-X0,h=Y1-YTOP,o=document.createElement('canvas');o.width=w*S;o.height=h*S;o.getContext('2d').drawImage(cvp,x0*S,y0*S,w*S,h*S,0,0,w*S,h*S);return o;}

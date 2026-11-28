@@ -385,4 +385,30 @@
   /* abre já com a primeira arte (a pessoa vê o efeito logo de cara) */
   var t0 = root.querySelector('.dcmpa-t');
   if (t0) { t0.click(); }
+
+  /* ---- compra igual ao kit: a tabela de quantidades vira botões (quantidade + preço por unidade) ---- */
+  (function () {
+    var tb = document.querySelector('.dcprice-table'); if (!tb) { return; }
+    var st = document.createElement('style');
+    st.textContent = '.dcmpa-qch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.dcmpa-qch button{background:#fff!important;border:2px solid #E7E9F0!important;color:#0B1F3F!important;border-radius:12px!important;padding:8px 12px!important;font-size:12.5px!important;cursor:pointer;line-height:1.25!important;text-align:left!important;text-transform:none!important;letter-spacing:normal!important;font-weight:400!important}.dcmpa-qch button b{display:block;font-size:15px;font-weight:800}.dcmpa-qch button.on{background:#FFF9E8!important;border-color:#C9A24A!important;box-shadow:0 0 0 3px rgba(201,162,74,.3)}';
+    document.head.appendChild(st);
+    var ch = document.createElement('div'); ch.className = 'dcmpa-qch';
+    tb.parentNode.insertBefore(ch, tb); tb.style.display = 'none';
+    var rs = tb.querySelectorAll('input[name="dcprice_qty"]');
+    function rot() {
+      [].forEach.call(ch.children, function (b) {
+        var q = b.getAttribute('data-q'), u = tb.querySelector('.dcprice-cell-unit[data-qty="' + q + '"]'), t = u ? u.textContent.trim() : '';
+        var h = '<b>' + q + ' unid.</b>' + (t ? t + '/un.' : '');
+        if (b.innerHTML !== h) { b.innerHTML = h; }
+      });
+    }
+    function marca() { [].forEach.call(rs, function (r, i) { ch.children[i].classList.toggle('on', r.checked); }); }
+    [].forEach.call(rs, function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-q', r.value);
+      b.addEventListener('click', function () { r.click(); marca(); });
+      ch.appendChild(b); r.addEventListener('change', marca);
+    });
+    rot(); marca();
+    new MutationObserver(rot).observe(tb, { subtree: true, childList: true, characterData: true });
+  })();
 })();
