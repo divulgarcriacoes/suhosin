@@ -11,15 +11,33 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/* Página do produto do montador (pasta, caneca, bolsa): produto do pedido (SKU ARTE-*), com ?prod= para a variação. Cai no painel se não existir. */
+function dcpers_pagina( $sku, $prod, $fallback_sku = '' ) {
+	if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+		return '';
+	}
+	foreach ( array_filter( array( $sku, $fallback_sku ) ) as $s ) {
+		$id = (int) wc_get_product_id_by_sku( $s );
+		if ( $id && 'publish' === get_post_status( $id ) ) {
+			return add_query_arg( 'prod', $prod, get_permalink( $id ) );
+		}
+	}
+	return '';
+}
+
 function dcpers_itens() {
 	$painel = function_exists( 'dcvx_url' ) ? dcvx_url( 'dcomp-artes' ) : '/minha-conta/dcomp-artes/';
 	$mp     = function_exists( 'wc_get_product' ) ? wc_get_product( 60350 ) : null;
 	$mpi    = $mp ? wp_make_link_relative( (string) wp_get_attachment_url( (int) $mp->get_image_id() ) ) : '';
+	$pg     = function ( $sku, $prod, $fb = '' ) use ( $painel ) {
+		$u = dcpers_pagina( $sku, $prod, $fb );
+		return $u ? $u : add_query_arg( 'prod', $prod, $painel );
+	};
 	return array(
-		array( 'Pasta escolar', 'Pasta sublimada com a arte da escola', '/wp-content/uploads/2026/11/pasta-escolar.jpg', add_query_arg( 'prod', 'pasta', $painel ), 'Montar a minha pasta' ),
-		array( 'Bolsa escolar', 'Bolsa com o logo e as cores da escola', '/wp-content/uploads/2026/11/pastabolsa.jpg', add_query_arg( 'prod', 'bolsa', $painel ), 'Montar a minha bolsa' ),
-		array( 'Caneca', 'Caneca com a arte da escola', '/wp-content/uploads/2026/11/imgi_67_caneca-live.jpg', add_query_arg( 'prod', 'caneca', $painel ), 'Montar a minha caneca' ),
-		array( 'Caneca 2', 'Caneca colorida com o logo da escola', '/wp-content/uploads/2026/11/caneca-2-2.jpg', add_query_arg( 'prod', 'caneca2', $painel ), 'Montar a minha caneca' ),
+		array( 'Pasta escolar', 'Pasta sublimada com a arte da escola', '/wp-content/uploads/2026/11/pasta-escolar.jpg', $pg( 'ARTE-PASTA', 'pasta' ), 'Montar a minha pasta' ),
+		array( 'Bolsa escolar', 'Bolsa com o logo e as cores da escola', '/wp-content/uploads/2026/11/pastabolsa.jpg', $pg( 'ARTE-BOLSA', 'bolsa', 'ARTE-PASTA' ), 'Montar a minha bolsa' ),
+		array( 'Caneca', 'Caneca com a arte da escola', '/wp-content/uploads/2026/11/imgi_67_caneca-live.jpg', $pg( 'ARTE-CANECA', 'caneca' ), 'Montar a minha caneca' ),
+		array( 'Caneca 2', 'Caneca colorida com o logo da escola', '/wp-content/uploads/2026/11/caneca-2-2.jpg', $pg( 'ARTE-CANECA', 'caneca2' ), 'Montar a minha caneca' ),
 		array( 'Mouse pad', 'Fundo à escolha, logo onde você quiser', $mpi, $mp ? get_permalink( 60350 ) : '', 'Montar o meu mouse pad' ),
 	);
 }
