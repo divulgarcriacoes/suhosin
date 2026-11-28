@@ -104,11 +104,11 @@ for(y=0;y<N;y++){var xl=-1,xr=-1;for(x=0;x<N;x++){if(Ab[y*N+x]){if(xl<0){xl=x;}x
 if(xl<0){continue;}
 x=xr+1;while(x<=RMAX&&S[y*N+x]){ext[y*N+x]=1;x++;}
 x=xl-1;var en=0;while(x>=xl-12&&x>=0&&S[y*N+x]){en++;x--;}EL[y]=en;XL[y]=xl;}
-for(y=0;y<N;y++){if(XL[y]<0){continue;}var wn=[],yy,cp;for(yy=y-6;yy<=y+6;yy++){if(yy>=0&&yy<N&&XL[yy]>=0){wn.push(EL[yy]);}}wn.sort(function(u,v){return u-v;});cp=Math.min(EL[y],wn[wn.length>>1]+1);for(x=1;x<=cp;x++){ext[y*N+XL[y]-x]=1;}}
+for(y=0;y<N;y++){if(XL[y]<0){continue;}var wn=[],yy,cp;for(yy=y-6;yy<=y+6;yy++){if(yy>=0&&yy<N&&XL[yy]>=0){wn.push(EL[yy]);}}wn.sort(function(u,v){return u-v;});cp=Math.min(EL[y],wn[wn.length>>1]+1)+(PRD.fiel?1:0);for(x=1;x<=cp;x++){ext[y*N+XL[y]-x]=1;}}
 var Sd=box(box(S,N,N,5,true),N,N,5,false);
 var core=box(Ab,N,N,15,false);
 var F=new Uint8Array(NN);
-for(i=0;i<NN;i++){x=i%N;F[i]=((PRD.fiel?Ab[i]:((ext[i]&&Sd[i])||core[i]))&&x<=(PRD.rmaxv||RMAX)&&((i/N)|0)>=(PRD.ytopv||YTOP))?1:0;}
+for(i=0;i<NN;i++){x=i%N;F[i]=((PRD.fiel?ext[i]:((ext[i]&&Sd[i])||core[i]))&&x<=(PRD.rmaxv||RMAX)&&((i/N)|0)>=(PRD.ytopv||YTOP))?1:0;}
 CA=new Float32Array(NN);
 for(y=1;y<N-1;y++){for(x=1;x<N-1;x++){var s=0;for(var dy=-1;dy<=1;dy++){for(var dx=-1;dx<=1;dx++){s+=F[(y+dy)*N+x+dx];}}CA[y*N+x]=s/9*ALPHA*(x>=RR?0:(x>RR-4?(RR-x)/4:1));}}
 var h=new Uint32Array(256),n=0;
