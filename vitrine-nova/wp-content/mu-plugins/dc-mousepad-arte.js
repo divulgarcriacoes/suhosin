@@ -1,0 +1,317 @@
+/* Monte a arte do seu mouse pad (BLAIR 93282-106): prévia em perspectiva na foto do laboratório.
+   Fundo: 10 artes (com busca), imagem própria ou cor lisa. Logo livre: arrasta para qualquer lugar do mouse pad, tamanho e giro.
+   Telefone e Instagram saem impressos embaixo do logo. */
+(function () {
+  var D = window.DCMPA;
+  var root = document.getElementById('dcmpa');
+  if (!D || !root) { return; }
+  var W = D.w, H = D.h, NP = 1600;
+  var cv = document.getElementById('dcmpa-cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  cv.width = NP; cv.height = NP;
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    bg: { type: 'cor', cor: '#0B2A5B', img: null, file: null },
+    logo: { img: null, file: null, x: 0.5, y: 0.45, w: 0.34, rot: 0, variant: 'auto' },
+    tel: D.tel || '', ig: D.ig || ''
+  };
+  var logos = {}, base = null, ent = null, hm = null, outImg = null, box = null, raf = 0, ready = false, artImgs = {};
+
+  function load(src, cb) {
+    var im = new Image();
+    im.onload = function () { cb(im); };
+    im.onerror = function () { cb(null); };
+    im.src = src;
+  }
+
+  /* homografia: 4 pontos de origem -> 4 de destino (8 coeficientes) */
+  function homog(s, d) {
+    var a = [], i, c, r, k, p, t, f;
+    for (i = 0; i < 4; i++) {
+      a.push([s[i][0], s[i][1], 1, 0, 0, 0, -d[i][0] * s[i][0], -d[i][0] * s[i][1], d[i][0]]);
+      a.push([0, 0, 0, s[i][0], s[i][1], 1, -d[i][1] * s[i][0], -d[i][1] * s[i][1], d[i][1]]);
+    }
+    for (c = 0; c < 8; c++) {
+      p = c;
+      for (r = c + 1; r < 8; r++) { if (Math.abs(a[r][c]) > Math.abs(a[p][c])) { p = r; } }
+      t = a[c]; a[c] = a[p]; a[p] = t;
+      for (r = 0; r < 8; r++) {
+        if (r === c) { continue; }
+        f = a[r][c] / a[c][c];
+        for (k = c; k < 9; k++) { a[r][k] -= f * a[c][k]; }
+      }
+    }
+    var h = [];
+    for (c = 0; c < 8; c++) { h.push(a[c][8] / a[c][c]); }
+    return h;
+  }
+  function toArt(px, py) {
+    var w = hm[6] * px + hm[7] * py + 1;
+    return { u: (hm[0] * px + hm[1] * py + hm[2]) / w, v: (hm[3] * px + hm[4] * py + hm[5]) / w };
+  }
+
+  /* prepara a foto, a máscara e a lista de pixels do mouse pad (uma vez) */
+  function prepara(foto, masc) {
+    var c = document.createElement('canvas'); c.width = NP; c.height = NP;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(foto, 0, 0, NP, NP);
+    base = x.getImageData(0, 0, NP, NP);
+    var mc = document.createElement('canvas'); mc.width = NP; mc.height = NP;
+    var mx = mc.getContext('2d', { willReadFrequently: true });
+    var k = 0.97;
+    mx.drawImage(masc, 154, 930, Math.round(masc.naturalWidth * k), Math.round(masc.naturalHeight * k));
+    var md = mx.getImageData(0, 0, NP, NP).data;
+    /* cantos do mouse pad na foto (topo, direita, frente, esquerda), um pouco para fora por causa dos cantos arredondados */
+    var C = D.cantos.map(function (p) { return [p[0], p[1]]; }), cx = 0, cy = 0, i;
+    for (i = 0; i < 4; i++) { cx += C[i][0] / 4; cy += C[i][1] / 4; }
+    for (i = 0; i < 4; i++) { C[i] = [cx + (C[i][0] - cx) * 1.03, cy + (C[i][1] - cy) * 1.03]; }
+    hm = homog(C, [[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]]);
+    /* claridade de referência do mouse pad branco (percentil 93) */
+    var ls = [], j, L;
+    for (i = 0; i < NP * NP; i += 7) {
+      if (md[i * 4 + 3] > 130) { j = i * 4; ls.push(0.299 * base.data[j] + 0.587 * base.data[j + 1] + 0.114 * base.data[j + 2]); }
+    }
+    ls.sort(function (a, b) { return a - b; });
+    var p93 = ls.length ? Math.max(120, ls[Math.floor(ls.length * 0.93)]) : 235;
+    /* borda branca que não existe: pixels claros e sem cor até 7 px para fora da máscara também recebem a arte */
+    var R = 7, cov = new Uint8Array(NP * NP), dil = new Uint8Array(NP * NP), tmp = new Uint8Array(NP * NP), y, a, xx;
+    for (i = 0; i < NP * NP; i++) { if (md[i * 4 + 3] > 8) { cov[i] = 1; } }
+    for (y = 880; y < 1480; y++) {
+      for (x2 = 100; x2 < 1500; x2++) {
+        var v = 0;
+        for (a = -R; a <= R; a++) { xx = x2 + a; if (xx >= 0 && xx < NP && cov[y * NP + xx]) { v = 1; break; } }
+        tmp[y * NP + x2] = v;
+      }
+    }
+    for (y = 880; y < 1480; y++) {
+      for (var x3 = 100; x3 < 1500; x3++) {
+        var v2 = 0;
+        for (a = -R; a <= R; a++) { var yy = y + a; if (yy >= 0 && yy < NP && tmp[yy * NP + x3]) { v2 = 1; break; } }
+        dil[y * NP + x3] = v2;
+      }
+    }
+    var idx = [], U = [], V = [], AL = [], SB = [], FX = [], px, py, w, al, mxv, mnv, sat, li;
+    for (py = 880; py < 1480; py++) {
+      for (px = 100; px < 1500; px++) {
+        i = py * NP + px; j = i * 4; al = 0; var fx = 1;
+        if (cov[i] || dil[i]) {
+          al = cov[i] ? md[j + 3] / 255 : 0;
+          if (al < 0.98) {
+            mxv = Math.max(base.data[j], base.data[j + 1], base.data[j + 2]); mnv = Math.min(base.data[j], base.data[j + 1], base.data[j + 2]);
+            sat = mxv > 0 ? (mxv - mnv) / mxv : 0; li = (mxv + mnv) / 2;
+            if (li > 75 && sat < 0.3) { al = 1; fx = 0.82; }
+          }
+        }
+        if (al <= 0) { continue; }
+        w = hm[6] * px + hm[7] * py + 1;
+        L = Math.min(255, (0.299 * base.data[j] + 0.587 * base.data[j + 1] + 0.114 * base.data[j + 2]) * 255 / p93);
+        idx.push(j); U.push((hm[0] * px + hm[1] * py + hm[2]) / w); V.push((hm[3] * px + hm[4] * py + hm[5]) / w);
+        AL.push(al); SB.push(255 - L); FX.push(fx);
+      }
+    }
+    ent = { n: idx.length, idx: Int32Array.from(idx), U: Float32Array.from(U), V: Float32Array.from(V), AL: Float32Array.from(AL), SB: Float32Array.from(SB), FX: Float32Array.from(FX) };
+    outImg = ctx.createImageData(NP, NP);
+    outImg.data.set(base.data);
+    ready = true;
+    desenha();
+  }
+  var x2;
+
+  /* ---- arte plana (o que vai para a gráfica) ---- */
+  function luzMedia(c2, x, y, w, h) {
+    var d = c2.getImageData(Math.max(0, Math.round(x)), Math.max(0, Math.round(y)), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data, s = 0, n = 0, i;
+    for (i = 0; i < d.length; i += 16) { s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+    return n ? s / n : 128;
+  }
+  function logoImg(escuro) {
+    var v = S.logo.variant;
+    if (S.logo.file) { return S.logo.img; }
+    if (v === 'cor') { return logos.cor || logos.branco; }
+    if (v === 'branco') { return logos.branco || logos.cor; }
+    return escuro ? (logos.branco || logos.cor) : (logos.cor || logos.branco);
+  }
+  function compoe(c2) {
+    var b = S.bg, i, k, dw, dh;
+    c2.save();
+    c2.clearRect(0, 0, W, H);
+    if (b.type === 'cor' || !b.img) {
+      c2.fillStyle = b.cor; c2.fillRect(0, 0, W, H);
+    } else {
+      var iw = b.img.naturalWidth, ih = b.img.naturalHeight;
+      k = Math.max(W / iw, H / ih); dw = iw * k; dh = ih * k;
+      c2.drawImage(b.img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    }
+    box = null;
+    var lg = S.logo, escuro = true;
+    if (lg.img || logos.cor || logos.branco) {
+      escuro = luzMedia(c2, lg.x * W - lg.w * W / 2, lg.y * H - lg.w * H / 4, lg.w * W, lg.w * H / 2) < 150;
+    }
+    var im = lg.img && lg.file ? lg.img : logoImg(escuro);
+    var tel = (S.tel || '').trim(), ig = (S.ig || '').trim();
+    var lw = lg.w * W, lh = im ? lw * im.naturalHeight / im.naturalWidth : 0, fs = Math.max(22, lw * 0.075), linhas = [];
+    if (tel) { linhas.push(tel); }
+    if (ig) { linhas.push(ig.charAt(0) === '@' ? ig : '@' + ig); }
+    var th = linhas.length ? fs * 1.35 * linhas.length + fs * 0.5 : 0;
+    if (im || linhas.length) {
+      var cx = lg.x * W, cy = lg.y * H, tot = lh + th;
+      c2.translate(cx, cy); c2.rotate(lg.rot * Math.PI / 180);
+      if (im) { c2.drawImage(im, -lw / 2, -tot / 2, lw, lh); }
+      c2.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'top';
+      c2.fillStyle = escuro ? '#FFFFFF' : '#111111';
+      for (i = 0; i < linhas.length; i++) { c2.fillText(linhas[i], 0, -tot / 2 + lh + fs * 0.5 + i * fs * 1.35, lw * 1.4); }
+      box = { cx: cx, cy: cy, hw: Math.max(lw, 1) / 2, top: -tot / 2, bot: tot / 2, rot: lg.rot * Math.PI / 180 };
+    }
+    c2.restore();
+  }
+  var art = document.createElement('canvas'); art.width = W; art.height = H;
+  var actx = art.getContext('2d', { willReadFrequently: true });
+
+  /* ---- prévia na foto (perspectiva + sombra do tecido) ---- */
+  function desenha() {
+    if (!ready) { return; }
+    compoe(actx);
+    var ad = actx.getImageData(0, 0, W, H).data, o = outImg.data, b = base.data;
+    var n = ent.n, idx = ent.idx, U = ent.U, V = ent.V, AL = ent.AL, SB = ent.SB, FX = ent.FX;
+    var e, j, u, v, x0, y0, fx, fy, p, q, r, g, bl, a1, a2, a3, a4, sb, al, W1 = W - 1, H1 = H - 1;
+    for (e = 0; e < n; e++) {
+      j = idx[e]; u = U[e]; v = V[e];
+      if (u < 0) { u = 0; } else if (u > W1) { u = W1; }
+      if (v < 0) { v = 0; } else if (v > H1) { v = H1; }
+      x0 = u | 0; y0 = v | 0; if (x0 >= W1) { x0 = W1 - 1; } if (y0 >= H1) { y0 = H1 - 1; }
+      fx = u - x0; fy = v - y0;
+      p = (y0 * W + x0) * 4; q = p + W * 4;
+      a1 = (1 - fx) * (1 - fy); a2 = fx * (1 - fy); a3 = (1 - fx) * fy; a4 = fx * fy;
+      r = ad[p] * a1 + ad[p + 4] * a2 + ad[q] * a3 + ad[q + 4] * a4;
+      g = ad[p + 1] * a1 + ad[p + 5] * a2 + ad[q + 1] * a3 + ad[q + 5] * a4;
+      bl = ad[p + 2] * a1 + ad[p + 6] * a2 + ad[q + 2] * a3 + ad[q + 6] * a4;
+      sb = SB[e]; al = AL[e]; fx = FX[e];
+      r = Math.max(0, r * fx - sb); g = Math.max(0, g * fx - sb); bl = Math.max(0, bl * fx - sb);
+      o[j] = b[j] + (r - b[j]) * al; o[j + 1] = b[j + 1] + (g - b[j + 1]) * al; o[j + 2] = b[j + 2] + (bl - b[j + 2]) * al; o[j + 3] = 255;
+    }
+    ctx.putImageData(outImg, 0, 0);
+  }
+  function pede() { if (!raf) { raf = requestAnimationFrame(function () { raf = 0; desenha(); }); } }
+
+  /* ---- mouse / toque: arrastar o logo ---- */
+  var drag = null;
+  function ptFoto(ev) {
+    var r = cv.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) * NP / r.width, y: (ev.clientY - r.top) * NP / r.height };
+  }
+  function acerta(u, v) {
+    if (!box) { return false; }
+    var dx = u - box.cx, dy = v - box.cy, c = Math.cos(-box.rot), s = Math.sin(-box.rot), lx = dx * c - dy * s, ly = dx * s + dy * c;
+    return Math.abs(lx) <= box.hw * 1.05 && ly >= box.top - 12 && ly <= box.bot + 12;
+  }
+  cv.addEventListener('pointerdown', function (ev) {
+    if (!ready) { return; }
+    var p = ptFoto(ev), a = toArt(p.x, p.y);
+    if (a.u < -30 || a.u > W + 30 || a.v < -30 || a.v > H + 30) { return; }
+    if (!acerta(a.u, a.v)) { S.logo.x = Math.max(0, Math.min(1, a.u / W)); S.logo.y = Math.max(0, Math.min(1, a.v / H)); }
+    drag = { du: S.logo.x * W - a.u, dv: S.logo.y * H - a.v };
+    cv.setPointerCapture(ev.pointerId); ev.preventDefault(); pede();
+  });
+  cv.addEventListener('pointermove', function (ev) {
+    if (!drag) { return; }
+    var p = ptFoto(ev), a = toArt(p.x, p.y);
+    S.logo.x = Math.max(0, Math.min(1, (a.u + drag.du) / W)); S.logo.y = Math.max(0, Math.min(1, (a.v + drag.dv) / H));
+    pede();
+  });
+  function solta() { drag = null; }
+  cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+  cv.addEventListener('wheel', function (ev) {
+    var p = ptFoto(ev), a = toArt(p.x, p.y);
+    if (!acerta(a.u, a.v)) { return; }
+    ev.preventDefault();
+    S.logo.w = Math.max(0.08, Math.min(0.9, S.logo.w * (ev.deltaY < 0 ? 1.06 : 0.94)));
+    $('dcmpa-size').value = Math.round(S.logo.w * 100); pede();
+  }, { passive: false });
+
+  /* ---- controles ---- */
+  function semAcento(t) { return (t || '').toLowerCase().normalize('NFD').replace(new RegExp('[\\u0300-\\u036f]', 'g'), ''); }
+  function marcaArte(el) {
+    [].forEach.call(root.querySelectorAll('.dcmpa-t'), function (x) { x.classList.toggle('on', x === el); });
+  }
+  [].forEach.call(root.querySelectorAll('.dcmpa-t'), function (el) {
+    el.addEventListener('click', function () {
+      var id = el.getAttribute('data-i');
+      load(el.getAttribute('data-u'), function (im) {
+        if (!im) { msg('Não consegui abrir essa arte. Tente outra.'); return; }
+        S.bg = { type: 'img', img: im, cor: S.bg.cor, file: null }; marcaArte(el); pede();
+      });
+    });
+  });
+  $('dcmpa-q').addEventListener('input', function () {
+    var q = semAcento(this.value.trim()), n = 0;
+    [].forEach.call(root.querySelectorAll('.dcmpa-t'), function (el) {
+      var ok = !q || semAcento(el.getAttribute('data-k')).indexOf(q) > -1;
+      el.style.display = ok ? '' : 'none'; if (ok) { n++; }
+    });
+    $('dcmpa-vazio').style.display = n ? 'none' : 'block';
+  });
+  $('dcmpa-up').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) { return; }
+    var u = URL.createObjectURL(f);
+    load(u, function (im) {
+      if (!im) { msg('Esse arquivo não é uma imagem válida (use JPG, PNG ou WEBP).'); return; }
+      S.bg = { type: 'img', img: im, cor: S.bg.cor, file: f }; marcaArte(null); pede();
+    });
+  });
+  $('dcmpa-cor').addEventListener('input', function () { S.bg = { type: 'cor', img: null, cor: this.value, file: null }; marcaArte(null); pede(); });
+  $('dcmpa-logo-up').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) { return; }
+    var u = URL.createObjectURL(f);
+    load(u, function (im) {
+      if (!im) { msg('Esse arquivo não é uma imagem válida (use PNG com fundo transparente).'); return; }
+      S.logo.img = im; S.logo.file = f; pede();
+    });
+  });
+  [].forEach.call(root.querySelectorAll('[data-lv]'), function (b) {
+    b.addEventListener('click', function () {
+      S.logo.variant = b.getAttribute('data-lv'); S.logo.file = null;
+      [].forEach.call(root.querySelectorAll('[data-lv]'), function (x) { x.classList.toggle('on', x === b); }); pede();
+    });
+  });
+  $('dcmpa-size').addEventListener('input', function () { S.logo.w = (+this.value) / 100; pede(); });
+  $('dcmpa-rot').addEventListener('input', function () { S.logo.rot = +this.value; pede(); });
+  $('dcmpa-center').addEventListener('click', function () { S.logo.x = 0.5; S.logo.y = 0.5; S.logo.rot = 0; $('dcmpa-rot').value = 0; pede(); });
+  $('dcmpa-tel').addEventListener('input', function () { S.tel = this.value; pede(); });
+  $('dcmpa-ig').addEventListener('input', function () { S.ig = this.value; pede(); });
+  function msg(t, ok) { var m = $('dcmpa-msg'); m.textContent = t || ''; m.className = 'dcmpa-msg' + (ok ? ' ok' : ''); }
+
+  /* ---- salvar a arte e liberar o botão do carrinho ---- */
+  function blob(c, tipo, q) { return new Promise(function (res) { c.toBlob(res, tipo, q); }); }
+  $('dcmpa-done').addEventListener('click', function () {
+    var bt = this;
+    if (!D.logado) { msg('Entre na sua conta para continuar.'); if (D.login) { location.href = D.login; } return; }
+    bt.disabled = true; msg('Salvando a arte…', true);
+    compoe(actx);
+    var pv = document.createElement('canvas'); pv.width = 1200; pv.height = 1200;
+    desenha(); pv.getContext('2d').drawImage(cv, 0, 0, 1200, 1200);
+    Promise.all([blob(art, 'image/png'), blob(pv, 'image/jpeg', 0.9)]).then(function (r) {
+      var fd = new FormData();
+      fd.append('action', 'dcmpa_salvar'); fd.append('n', D.nonce);
+      fd.append('arte', r[0], 'arte.png'); fd.append('previa', r[1], 'previa.jpg');
+      if (S.bg.file) { fd.append('fundo', S.bg.file, S.bg.file.name); }
+      if (S.logo.file) { fd.append('logo_env', S.logo.file, S.logo.file.name); }
+      fd.append('contatos', [S.tel, S.ig].filter(Boolean).join(' | '));
+      return fetch(D.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (x) { return x.json(); });
+    }).then(function (j) {
+      bt.disabled = false;
+      if (!j || !j.success) { msg((j && j.data && j.data.msg) || 'Não foi possível salvar a arte. Tente de novo.'); return; }
+      ['arte', 'previa', 'fundo', 'logo'].forEach(function (k) { var i = $('dcmpa_' + k); if (i) { i.value = j.data[k] || ''; } });
+      var ct = $('dcmpa_contatos'); if (ct) { ct.value = [S.tel, S.ig].filter(Boolean).join(' | '); }
+      msg('Arte salva! Agora escolha a quantidade e clique em Adicionar ao carrinho.', true);
+      var f = document.querySelector('form.cart'); if (f && f.scrollIntoView) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }).catch(function () { bt.disabled = false; msg('Falha de conexão. Tente de novo.'); });
+  });
+
+  /* ---- carrega foto, máscara e logo da escola ---- */
+  var falta = 2;
+  var fo = null, mk = null;
+  function fim() { if (--falta === 0) { if (fo && mk) { prepara(fo, mk); } else { msg('Não consegui carregar a foto do mouse pad. Recarregue a página.'); } } }
+  load(D.foto, function (im) { fo = im; fim(); });
+  load(D.masc, function (im) { mk = im; fim(); });
+  ['cor', 'branco'].forEach(function (k) {
+    if (D.logos && D.logos[k]) { load(D.logos[k], function (im) { if (im) { logos[k] = im; pede(); } }); }
+  });
+})();
