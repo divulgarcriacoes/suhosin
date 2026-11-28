@@ -170,6 +170,7 @@ add_action(
 #dcmpa .dcmpa-car li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
 #dcmpa .dcmpa-car b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#FFD98A;margin-bottom:2px}
 @media(max-width:700px){#dcmpa .dcmpa-car{grid-template-columns:repeat(2,1fr)}}
+#dcmpa #dcmpa-q,#dcmpa #dcmpa-vazio{display:none!important}
 #dcmpa .dcmpa-hex{width:110px;border:0;border-radius:10px;padding:9px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;color:#101828;background:#fff}
 #dcmpa .dcmpa-aviso{margin:14px 0 0;text-align:center;font-size:13.5px;color:#FFE3A3}
 #dcmpa .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
