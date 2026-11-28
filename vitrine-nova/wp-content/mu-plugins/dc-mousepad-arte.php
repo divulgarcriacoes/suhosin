@@ -112,6 +112,8 @@ add_action(
 		}
 		?>
 <style>
+.elementor-column:has(.elementor-widget-woocommerce-product-images){display:none!important}
+.elementor-column:has(#dcmpa){width:100%!important;max-width:100%!important}
 #dcmpa{background:linear-gradient(160deg,#0B1F3F,#102C57);border-radius:18px;padding:22px;margin:0 0 22px;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;container-type:inline-size}
 #dcmpa *{box-sizing:border-box}
 #dcmpa button,#dcmpa input,#dcmpa label,#dcmpa span,#dcmpa h2,#dcmpa h3{text-transform:none;letter-spacing:0;font-family:inherit}
