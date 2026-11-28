@@ -170,6 +170,7 @@ add_action(
 #dcmpa .dcmpa-car li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
 #dcmpa .dcmpa-car b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#FFD98A;margin-bottom:2px}
 @media(max-width:700px){#dcmpa .dcmpa-car{grid-template-columns:repeat(2,1fr)}}
+#dcmpa .dcmpa-hex{width:110px;border:0;border-radius:10px;padding:9px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;color:#101828;background:#fff}
 #dcmpa .dcmpa-aviso{margin:14px 0 0;text-align:center;font-size:13.5px;color:#FFE3A3}
 #dcmpa .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
 #dcmpa .dcmpa-msg.ok{color:#9CF0B8}
@@ -206,7 +207,7 @@ add_action(
 			<p class="dcmpa-vazio" id="dcmpa-vazio">Nenhuma arte com essa palavra. Tente outra, ou envie a sua imagem.</p>
 			<div class="dcmpa-lin">
 				<label class="dcmpa-btn">Enviar minha imagem<input type="file" id="dcmpa-up" accept="image/png,image/jpeg,image/webp"></label>
-				<span style="font-size:13px;color:#C9D4EA">ou cor lisa</span><input type="color" id="dcmpa-cor" value="#0B2A5B" aria-label="Cor lisa">
+				<span style="font-size:13px;color:#C9D4EA">ou cor lisa</span><input type="color" id="dcmpa-cor" value="#0B2A5B" aria-label="Cor lisa"><input type="text" id="dcmpa-hex" class="dcmpa-hex" value="#0B2A5B" maxlength="7" spellcheck="false" aria-label="Código da cor (hexadecimal)" placeholder="#0B2A5B">
 			</div>
 			</div></div>
 			<div class="dcmpa-sec" data-k="logo"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>2</i>Logo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">

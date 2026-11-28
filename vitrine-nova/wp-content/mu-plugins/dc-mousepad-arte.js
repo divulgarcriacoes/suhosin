@@ -299,7 +299,15 @@
       S.bg = { type: 'img', img: im, cor: S.bg.cor, file: f }; marcaArte(null); pede();
     });
   });
-  $('dcmpa-cor').addEventListener('input', function () { S.bg = { type: 'cor', img: null, cor: this.value, file: null }; marcaArte(null); pede(); });
+  $('dcmpa-cor').addEventListener('input', function () { S.bg = { type: 'cor', img: null, cor: this.value, file: null }; marcaArte(null); var hx = $('dcmpa-hex'); if (hx) { hx.value = this.value.toUpperCase(); } pede(); });
+  (function () {
+    var hx = $('dcmpa-hex'); if (!hx) { return; }
+    hx.addEventListener('input', function () {
+      var v = hx.value.trim(); if (v && v.charAt(0) !== '#') { v = '#' + v; }
+      if (!/^#[0-9a-fA-F]{6}$/.test(v)) { return; }
+      var c = $('dcmpa-cor'); c.value = v.toLowerCase(); c.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  })();
   $('dcmpa-logo-up').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) { return; }
     var u = URL.createObjectURL(f);
