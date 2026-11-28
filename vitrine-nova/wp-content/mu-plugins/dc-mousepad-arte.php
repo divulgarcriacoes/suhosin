@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 const DCMPA_PID  = 60350;
 const DCMPA_FOTO = 121663;
 const DCMPA_MASC = 121664;
-const DCMPA_W    = 1320; // arte plana 22 x 18 cm a ~152 dpi (medidas provisórias a confirmar com a gráfica)
-const DCMPA_H    = 1080;
+const DCMPA_W    = 1380; // arte plana 23 x 22 cm (230 x 220 mm do cadastro do produto) a 150 dpi
+const DCMPA_H    = 1320;
 
 /* As 10 artes (anexos 122047 a 122056) e as palavras da busca. */
 function dcmpa_artes() {
@@ -166,6 +166,10 @@ add_action(
 #dcmpa .dcmpa-ok:disabled{opacity:.6;animation:none}
 #dcmpa .dcmpa-ok.salva{background:#2EAA5E;color:#fff;animation:none;box-shadow:none}
 @keyframes dcmpa-pulsa{0%{box-shadow:0 0 0 0 rgba(245,180,0,.7)}70%{box-shadow:0 0 0 14px rgba(245,180,0,0)}100%{box-shadow:0 0 0 0 rgba(245,180,0,0)}}
+#dcmpa .dcmpa-car{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#dcmpa .dcmpa-car li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
+#dcmpa .dcmpa-car b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#FFD98A;margin-bottom:2px}
+@media(max-width:700px){#dcmpa .dcmpa-car{grid-template-columns:repeat(2,1fr)}}
 #dcmpa .dcmpa-aviso{margin:14px 0 0;text-align:center;font-size:13.5px;color:#FFE3A3}
 #dcmpa .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
 #dcmpa .dcmpa-msg.ok{color:#9CF0B8}
@@ -174,6 +178,12 @@ add_action(
 	<span class="dcmpa-top">MOUSE PAD PERSONALIZADO</span>
 	<h2>Monte a arte do seu mouse pad</h2>
 	<p class="dcmpa-sub">Escolha o fundo, coloque o logo onde quiser e veja o resultado na hora.</p>
+	<ul class="dcmpa-car" aria-label="Características do produto">
+		<li><b>Tamanho</b>23 x 22 cm</li>
+		<li><b>Base</b>Borracha de 2 mm</li>
+		<li><b>Gravação</b>Sublimação, colorido</li>
+		<li><b>Arte</b>1380 x 1320 px (150 dpi)</li>
+	</ul>
 	<div class="dcmpa-grid">
 		<div>
 			<div class="dcmpa-prev"><canvas id="dcmpa-cv" aria-label="Prévia do mouse pad"></canvas><p class="dcmpa-dica">Arraste o logo e o telefone/Instagram, cada um para onde quiser. O tamanho e o giro ficam dentro de cada passo.</p></div>
