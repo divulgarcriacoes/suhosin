@@ -131,6 +131,24 @@
     if (v === 'branco') { return logos.branco || logos.cor; }
     return escuro ? (logos.branco || logos.cor) : (logos.cor || logos.branco);
   }
+  /* ícones simples (WhatsApp e Instagram) desenhados com linhas, na cor do texto */
+  function desenhaIcone(c2, k, x, y, s, cor) {
+    var cx = x + s / 2, r;
+    c2.save(); c2.strokeStyle = cor; c2.fillStyle = cor; c2.lineWidth = s * 0.1; c2.lineCap = 'round'; c2.lineJoin = 'round';
+    if (k === 'wa') {
+      r = s * 0.44;
+      c2.beginPath(); c2.arc(cx, y, r, 0, Math.PI * 2); c2.stroke();
+      c2.beginPath(); c2.moveTo(x + s * 0.1, y + s * 0.5); c2.lineTo(x + s * 0.04, y + s * 0.82); c2.lineTo(x + s * 0.34, y + s * 0.68); c2.stroke();
+      c2.lineWidth = s * 0.15; c2.beginPath(); c2.arc(cx + s * 0.02, y - s * 0.02, s * 0.17, Math.PI * 0.12, Math.PI * 0.78); c2.stroke();
+    } else {
+      var q = s * 0.84, x0 = x + (s - q) / 2, y0 = y - q / 2, rr = q * 0.28;
+      c2.beginPath(); c2.moveTo(x0 + rr, y0); c2.lineTo(x0 + q - rr, y0); c2.arcTo(x0 + q, y0, x0 + q, y0 + rr, rr); c2.lineTo(x0 + q, y0 + q - rr); c2.arcTo(x0 + q, y0 + q, x0 + q - rr, y0 + q, rr);
+      c2.lineTo(x0 + rr, y0 + q); c2.arcTo(x0, y0 + q, x0, y0 + q - rr, rr); c2.lineTo(x0, y0 + rr); c2.arcTo(x0, y0, x0 + rr, y0, rr); c2.closePath(); c2.stroke();
+      c2.beginPath(); c2.arc(cx, y, q * 0.2, 0, Math.PI * 2); c2.stroke();
+      c2.beginPath(); c2.arc(x0 + q * 0.78, y0 + q * 0.22, q * 0.05, 0, Math.PI * 2); c2.fill();
+    }
+    c2.restore();
+  }
   function compoe(c2) {
     var b = S.bg, i, k, dw, dh;
     c2.save();
@@ -155,22 +173,24 @@
       c2.drawImage(im, -lw / 2, -lh / 2, lw, lh); c2.restore();
       boxes.logo = { cx: lg.x * W, cy: lg.y * H, hw: lw / 2, hh: lh / 2, rot: lg.rot * Math.PI / 180 };
     }
-    /* telefone e Instagram: bloco separado do logo */
-    var tel = (S.tel || '').trim(), ig = (S.ig || '').trim(), linhas = [];
-    if (tel) { linhas.push(tel); }
-    if (ig) { linhas.push(ig.charAt(0) === '@' ? ig : '@' + ig); }
-    if (linhas.length) {
-      var fs = Math.max(22, ct.w * W * 0.075), th = fs * 1.35 * linhas.length, tw = 0, i2;
+    /* telefone e Instagram: bloco separado do logo, na mesma linha (como na bolsa), com o ícone de cada um */
+    var tel = (S.tel || '').trim(), ig = (S.ig || '').trim(), itens = [];
+    if (tel) { itens.push({ k: 'wa', t: tel }); }
+    if (ig) { itens.push({ k: 'ig', t: ig.charAt(0) === '@' ? ig : '@' + ig }); }
+    if (itens.length) {
+      var fs = Math.max(22, ct.w * W * 0.075), ic = fs * 1.05, gi = fs * 0.35, gp = fs * 1.4, tw = 0, i2;
       c2.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif';
-      for (i2 = 0; i2 < linhas.length; i2++) { tw = Math.max(tw, c2.measureText(linhas[i2]).width); }
-      tw = Math.min(Math.max(tw, fs * 4), W * 0.95);
-      var esc2 = luzMedia(c2, ct.x * W - tw / 2, ct.y * H - th / 2, tw, th) < 150;
+      for (i2 = 0; i2 < itens.length; i2++) { itens[i2].w = ic + gi + c2.measureText(itens[i2].t).width; tw += itens[i2].w + (i2 ? gp : 0); }
+      var esc2 = luzMedia(c2, ct.x * W - tw / 2, ct.y * H - fs * 0.7, tw, fs * 1.4) < 150, cor2 = esc2 ? '#FFFFFF' : '#111111', xx0 = -tw / 2;
       c2.save(); c2.translate(ct.x * W, ct.y * H); c2.rotate(ct.rot * Math.PI / 180);
-      c2.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'top';
-      c2.fillStyle = esc2 ? '#FFFFFF' : '#111111';
-      for (i2 = 0; i2 < linhas.length; i2++) { c2.fillText(linhas[i2], 0, -th / 2 + i2 * fs * 1.35, W * 0.95); }
+      c2.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle'; c2.fillStyle = cor2;
+      for (i2 = 0; i2 < itens.length; i2++) {
+        desenhaIcone(c2, itens[i2].k, xx0, 0, ic, cor2);
+        c2.fillText(itens[i2].t, xx0 + ic + gi, 0 + fs * 0.04);
+        xx0 += itens[i2].w + gp;
+      }
       c2.restore();
-      boxes.cont = { cx: ct.x * W, cy: ct.y * H, hw: tw / 2, hh: th / 2, rot: ct.rot * Math.PI / 180 };
+      boxes.cont = { cx: ct.x * W, cy: ct.y * H, hw: tw / 2, hh: fs * 0.7, rot: ct.rot * Math.PI / 180 };
     }
     c2.restore();
   }
