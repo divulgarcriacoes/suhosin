@@ -77,12 +77,33 @@ function dcpc_render( $prod ) {
 				$js[] = 'window.' . $var . '=' . wp_json_encode( $out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 			}
 		}
+		// Estampas da rede (snippet 120791) e, na caneca, as 10 artes do mouse pad como fundo inteiro (o curso e o logo ficam por cima).
+		$est = array();
+		if ( function_exists( 'dcvx_estampas' ) ) {
+			foreach ( dcvx_estampas( true ) as $e ) {
+				$u = wp_get_attachment_image_url( (int) $e['att'], 'large' );
+				$c = wp_get_attachment_image_url( (int) $e['att'], 'medium' );
+				if ( $u ) {
+					$est[] = array( 'n' => (string) $e['titulo'], 'k' => (string) $e['cat'], 'c' => wp_make_link_relative( $c ? $c : $u ), 'u' => wp_make_link_relative( $u ), 'nome' => ! empty( $e['nome'] ), 'tex' => ! empty( $e['tex'] ) );
+				}
+			}
+		}
+		if ( in_array( $prod, array( 'caneca', 'caneca2' ), true ) && function_exists( 'dcmpa_artes' ) ) {
+			foreach ( dcmpa_artes() as $a ) {
+				$u = wp_get_attachment_image_url( (int) $a[0], 'large' );
+				$c = wp_get_attachment_image_url( (int) $a[0], 'medium' );
+				if ( $u ) {
+					$est[] = array( 'n' => (string) $a[1], 'k' => 'Mouse pad', 'c' => wp_make_link_relative( $c ? $c : $u ), 'u' => wp_make_link_relative( $u ), 'nome' => true, 'tex' => true );
+				}
+			}
+		}
+		$js[] = 'window.DCVX_EST=' . wp_json_encode( $est, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 		// A caneca 2 pede pelo mesmo produto da caneca (a ação do pedido troca caneca2 por caneca).
 		$js[] = 'window.DCVX_PEDIR_CANECA2=(window.D&&window.D.pedir)||{};';
 		$js[] = 'window.DCVX_PROD=' . wp_json_encode( $prod ) . ';';
 		$o    = dcvx_css()
 			. '<style id="dcpc-css">.dcvx-pagina .dcvx-pr{display:none!important}.dcvx-pagina .dcvx-w{max-width:none}</style>'
-			. '<div class="dcvx">';
+			. '<div class="dcvx">' . dcpc_cabecalho( $prod );
 		$o   .= '<div class="dcvx-w"><div class="dcvx-p"><canvas id="dcvx-cv" aria-label="Prévia da arte no produto" role="img"></canvas><button type="button" class="dcvx-dl" id="dcvx-dl">Baixar arte (PNG)</button>';
 		$o   .= '<div class="dcvx-buy" id="dcvx-buybox"><label>Quantidade<input type="number" id="dcvx-qtd" min="1" max="5000" value="1"></label><span id="dcvx-tot"></span><button type="button" class="dcvx-dl dcvx-ped" id="dcvx-buy">Pedir</button></div>';
 		$o   .= '<div class="dcvx-ctl"><label class="dcvx-b">Trocar logo<input type="file" id="dcvx-lgin" accept="image/*" hidden></label><label class="dcvx-b">Importar sticker<input type="file" id="dcvx-imp" accept="image/*" hidden></label></div>';
@@ -101,8 +122,62 @@ function dcpc_render( $prod ) {
 		}
 		$o .= '</div></div></div></div>';
 		$o .= '<script>window.D=' . wp_json_encode( $dados, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';' . implode( '', $js ) . '</script>'
-			. '<script src="' . esc_url( trailingslashit( $up['baseurl'] ) . 'dcvx-criador.js?v=' . (int) filemtime( $arq ) ) . '"></script>';
+			. '<script src="' . esc_url( trailingslashit( $up['baseurl'] ) . 'dcvx-criador.js?v=' . (int) filemtime( $arq ) ) . '"></script>'
+		. dcpc_layout_produto();
 		return $o;
+}
+
+/* Cabeçalho igual ao do mouse pad: etiqueta, título, frase e as características do produto. */
+function dcpc_cabecalho( $prod ) {
+	if ( ! dcpc_prod_da_pagina() ) {
+		return '';
+	}
+	$d = array(
+		'caneca'  => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Tamanho' => '325 ml', 'Material' => 'Cerâmica branca AAA', 'Gravação' => 'Sublimação, colorido', 'Arte' => '21 x 9,5 cm (300 dpi)' ) ),
+		'caneca2' => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Modelo' => 'Caneca empilhável', 'Material' => 'Cerâmica', 'Gravação' => 'Sublimação, colorido', 'Arte' => '19,8 x 12,9 cm (300 dpi)' ) ),
+		'bolsa'   => array( 'Bolsa personalizada', 'Monte a arte da sua bolsa', array( 'Tamanho' => '40 x 33 cm', 'Material' => 'Nylon', 'Gravação' => 'Sublimação, colorido', 'Arte' => '40 x 33 cm (120 dpi)' ) ),
+	);
+	if ( ! isset( $d[ $prod ] ) ) {
+		return '';
+	}
+	$h = '<div class="dcpc-head"><span class="dcpc-tag">' . esc_html( $d[ $prod ][0] ) . '</span><h2>' . esc_html( $d[ $prod ][1] ) . '</h2>'
+		. '<p class="dcpc-sub">Escolha o curso ou uma estampa, coloque o logo onde quiser e veja o resultado na hora.</p><ul class="dcpc-car" aria-label="Características do produto">';
+	foreach ( $d[ $prod ][2] as $k => $v ) {
+		$h .= '<li><b>' . esc_html( $k ) . '</b>' . esc_html( $v ) . '</li>';
+	}
+	return $h . '</ul></div>';
+}
+
+/* Na pagina do produto: duas colunas (previa grande a esquerda, passos a direita) e os estilos do montador
+   com prioridade sobre os do tema (o tema pinta todo botao de roxo e em maiusculas). */
+function dcpc_layout_produto() {
+	$css = '<style id="dcpc-lay">body.dcvx-produto .dcvx .dcvx-w{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:24px!important;align-items:start}'
+		. 'body.dcvx-produto .dcvx .dcvx-w>.dcvx-p{grid-column:1;grid-row:1 / span 2;position:sticky;top:16px;max-width:none!important;width:auto!important}'
+		. 'body.dcvx-produto .dcvx .dcvx-w>.dcvx-L{grid-column:2;grid-row:1}body.dcvx-produto .dcvx .dcvx-w>.dcvx-R{grid-column:2;grid-row:2}body.dcvx-produto .dcvx .dcvx-w>#dcvx-buyslot{grid-column:1;grid-row:3}body.dcvx-produto .dcvx .dcvx-w>#dcvx-buyslot:empty{display:none}'
+		. 'body.dcvx-produto .dcvx .dcvx-w .dcvx-p canvas{max-width:100%!important}'
+		. '@media(max-width:900px){body.dcvx-produto .dcvx .dcvx-w{grid-template-columns:1fr!important}body.dcvx-produto .dcvx .dcvx-w>*{grid-column:1!important;grid-row:auto!important;position:static!important}}'
+		. '.dcvx-produto .dcvx button,.dcvx-produto .dcvx label,.dcvx-produto .dcvx input{text-transform:none;letter-spacing:normal;font-family:Poppins,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}'
+		. '.dcvx-produto .dcvx button{background-color:#fff;color:#101828;border:1px solid #D0D5DD;border-radius:999px;font-weight:700}'
+		. 'body.dcvx-produto .dcvx.dcvx{background:linear-gradient(160deg,#0B1F3F,#102C57)!important;border-radius:18px!important;padding:22px!important;color:#fff;margin:0 0 22px}'
+		. 'body.dcvx-produto .dcvx .dcpc-head .dcpc-tag{display:inline-block;background:#1E6FD9;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;margin-bottom:8px}'
+		. 'body.dcvx-produto .dcvx .dcpc-head h2{margin:0 0 4px!important;font-size:26px!important;color:#fff!important;line-height:1.15}body.dcvx-produto .dcvx .dcpc-head .dcpc-sub{margin:0 0 16px;color:#C9D4EA;font-size:14px}'
+		. 'body.dcvx-produto .dcvx .dcpc-car{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}body.dcvx-produto .dcvx .dcpc-car li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}'
+		. 'body.dcvx-produto .dcvx .dcpc-car b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#FFD98A;margin-bottom:2px}@media(max-width:700px){body.dcvx-produto .dcvx .dcpc-car{grid-template-columns:repeat(2,1fr)}}'
+		. 'body.dcvx-produto .dcvx .dcvx-w>.dcvx-p{background:#fff!important;border-radius:16px!important;color:#101828}'
+		. 'body.dcvx-produto .dcvx .dcvx-w .dcvx-card{border-radius:16px!important}'
+		. 'body.dcvx-produto .dcvx #dcvx-buy.dcvx-ped,body.dcvx-produto .dcvx #dcvx-buy.dcvx-ped:hover,body.dcvx-produto .dcvx #dcvx-buy.dcvx-ped:focus{background:#F5B400!important;color:#0B1F3F!important;border:3px solid #fff!important;border-radius:14px!important;font-weight:900!important;font-size:18px!important;text-transform:uppercase!important;letter-spacing:.02em!important;padding:16px 14px!important;width:100%;box-shadow:0 0 0 2px #F5B400}'
+		. '.dcvx-produto .dcvx h2,.dcvx-produto .dcvx h3{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-transform:none;letter-spacing:normal}</style>';
+	// Copia cada regra dos estilos do montador com "body.dcvx-produto" na frente: assim elas vencem as regras do tema.
+	$js = '<script>(function(){function cv(r){if(r.selectorText){return r.selectorText.split(",").map(function(x){return "body.dcvx-produto "+x.trim();}).join(",")+"{"+r.style.cssText+"}";}'
+		. 'if(r.media&&r.cssRules){var t="";[].forEach.call(r.cssRules,function(x){t+=cv(x);});return "@media "+r.media.mediaText+"{"+t+"}";}return r.cssText;}'
+		. 'function pf(){var l=document.getElementById("dcpc-lay");if(l&&l.parentNode!==document.head){document.head.appendChild(l);}[].forEach.call(document.querySelectorAll("style"),function(s){if(s.getAttribute("data-dcpc")||s.id==="dcpc-lay"||s.textContent.indexOf("dcvx")<0){return;}s.setAttribute("data-dcpc","1");var o=[];try{[].forEach.call(s.sheet.cssRules,function(r){o.push(cv(r));});}catch(e){return;}'
+		. 'var n=document.createElement("style");n.setAttribute("data-dcpc","1");n.textContent=o.join("");document.head.appendChild(n);});}'
+		. 'function cols(){var w=document.querySelector(".dcvx .dcvx-w");if(!w){return;}var L=w.querySelector(":scope>.dcvx-L"),P=w.querySelector(":scope>.dcvx-p"),R=w.querySelector(":scope>.dcvx-R");if(!L||!P||!R){return;}'
+		. 'if(window.innerWidth>900){w.style.setProperty("grid-template-columns","minmax(0,1.15fr) minmax(0,1fr)","important");w.style.setProperty("grid-template-rows","auto 1fr","important");P.style.gridArea="1 / 1 / 3 / 2";L.style.gridArea="1 / 2";R.style.gridArea="2 / 2";}'
+		. 'else{w.style.setProperty("grid-template-columns","1fr","important");w.style.removeProperty("grid-template-rows");P.style.gridArea="";L.style.gridArea="";R.style.gridArea="";}}'
+		. 'pf();cols();setTimeout(function(){pf();cols();},600);setTimeout(function(){pf();cols();},2000);window.addEventListener("resize",function(){setTimeout(cols,0);});'
+		. 'document.addEventListener("click",function(){setTimeout(pf,50);},true);})();</script>';
+	return $css . $js;
 }
 
 add_shortcode(
