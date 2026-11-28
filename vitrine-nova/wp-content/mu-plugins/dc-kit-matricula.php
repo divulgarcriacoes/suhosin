@@ -380,7 +380,8 @@ function dckit_vitrine_destaque( $lf, $cor = '' ) {
 		. '<ul class="fx">' . $fx . '</ul>'
 		. '<div class="bts"><a class="b1" href="#montar-kit" data-dckit-abrir="1">Monte a arte do seu kit</a><a class="b2" href="' . esc_url( $link ) . '">Ver o kit</a></div></div>'
 		. '<a class="dcv-card" href="' . esc_url( $link ) . '" aria-label="Kit Matrícula"><span class="dcv-img">' . $p->get_image( 'woocommerce_single' ) . '</span></a></section>'
-		. $js_tag;
+		. $js_tag
+		. apply_filters( 'dckit_vitrine_extra', '', $lf, $cor ); // carrossel "Personalize" (dc-destaques-carrossel.php)
 }
 
 /* ------------------------------------------------------------ arte do kit no carrinho, no pagamento e no pedido */
