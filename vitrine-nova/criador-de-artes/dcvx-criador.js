@@ -199,7 +199,6 @@ sp=BRC?0:(LUM[i]-sref)/den;if(sp>0&&PRD.hlr){sp*=Math.max(0,Math.min(1,(((i/N)|0
 o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=255;
 }
 ctx.putImageData(OUT,0,0);
-if(window.__dcpcDbg&&AD){try{var dc=[],dy2;for(dy2=380;dy2<=810;dy2+=15){var di=dy2*N+440,dj=di*4;dc.push(dy2+':CA'+CA[di].toFixed(2)+' L'+LUM[di].toFixed(2)+' AD'+AD[dj]+','+AD[dj+1]+','+AD[dj+2]+' O'+OUT.data[dj]+','+OUT.data[dj+1]+','+OUT.data[dj+2]);}window.__dcpcDbg({REF:REF,GN:GN,OPA:OPA,tipo:PRD.tipo,mk:[mk.naturalWidth,mk.naturalHeight],col:dc.join(' | ')});}catch(e){}}
 if(PRD.extras&&!VAZ){kitExtras();}
 if(showSel&&selIt){var H0=hdl(selIt),cs0=H0.cs,k0,ii,U2=UN*HM(),U3=U2*(COARSE?0.6:1);ctx.save();ctx.lineJoin='round';
 ctx.setLineDash([10*U2,8*U2]);ctx.beginPath();ctx.moveTo(cs0[0].x,cs0[0].y);for(ii=1;ii<4;ii++){ctx.lineTo(cs0[ii].x,cs0[ii].y);}ctx.closePath();
