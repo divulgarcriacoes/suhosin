@@ -234,16 +234,20 @@
     var dx = u - bx.cx, dy = v - bx.cy, c = Math.cos(-bx.rot), s = Math.sin(-bx.rot), lx = dx * c - dy * s, ly = dx * s + dy * c;
     return Math.abs(lx) <= bx.hw * 1.05 + 10 && Math.abs(ly) <= bx.hh * 1.05 + 10;
   }
-  function seleciona(k) {
+  function abreSecao(sec) {
+    [].forEach.call(root.querySelectorAll('.dcmpa-sec'), function (x) { x.classList.remove('on'); x.querySelector('.dcmpa-sh').setAttribute('aria-expanded', 'false'); });
+    if (sec) { sec.classList.add('on'); sec.querySelector('.dcmpa-sh').setAttribute('aria-expanded', 'true'); }
+  }
+  function seleciona(k, abrir) {
     S.sel = k;
-    [].forEach.call(root.querySelectorAll('[data-sel]'), function (x) { x.classList.toggle('on', x.getAttribute('data-sel') === k); });
-    $('dcmpa-size').value = Math.round(S[k].w * 100); $('dcmpa-rot').value = Math.round(S[k].rot);
+    $('dcmpa-size-' + k).value = Math.round(S[k].w * 100); $('dcmpa-rot-' + k).value = Math.round(S[k].rot);
+    if (abrir) { abreSecao(root.querySelector('.dcmpa-sec[data-k="' + k + '"]')); }
   }
   cv.addEventListener('pointerdown', function (ev) {
     if (!ready) { return; }
     var p = ptFoto(ev), a = toArt(p.x, p.y);
     if (a.u < -30 || a.u > W + 30 || a.v < -30 || a.v > H + 30) { return; }
-    if (acerta('cont', a.u, a.v)) { seleciona('cont'); } else if (acerta('logo', a.u, a.v)) { seleciona('logo'); }
+    if (acerta('cont', a.u, a.v)) { seleciona('cont', true); } else if (acerta('logo', a.u, a.v)) { seleciona('logo', true); }
     else { var it = S[S.sel]; it.x = Math.max(0, Math.min(1, a.u / W)); it.y = Math.max(0, Math.min(1, a.v / H)); }
     var it2 = S[S.sel];
     drag = { du: it2.x * W - a.u, dv: it2.y * H - a.v };
@@ -260,9 +264,9 @@
   cv.addEventListener('wheel', function (ev) {
     var p = ptFoto(ev), a = toArt(p.x, p.y), k = acerta('cont', a.u, a.v) ? 'cont' : (acerta('logo', a.u, a.v) ? 'logo' : '');
     if (!k) { return; }
-    ev.preventDefault(); seleciona(k);
+    ev.preventDefault(); seleciona(k, true);
     S[k].w = Math.max(0.08, Math.min(0.9, S[k].w * (ev.deltaY < 0 ? 1.06 : 0.94)));
-    $('dcmpa-size').value = Math.round(S[k].w * 100); pede();
+    $('dcmpa-size-' + k).value = Math.round(S[k].w * 100); pede();
   }, { passive: false });
 
   /* ---- controles ---- */
@@ -322,10 +326,11 @@
     tile('auto', 'Automático', '<i>Auto</i>');
     ks.forEach(function (k) { tile(k, ROT[k], '<img src="' + D.logos[k] + '" alt="">'); });
   })();
-  $('dcmpa-size').addEventListener('input', function () { S[S.sel].w = (+this.value) / 100; pede(); });
-  $('dcmpa-rot').addEventListener('input', function () { S[S.sel].rot = +this.value; pede(); });
-  $('dcmpa-center').addEventListener('click', function () { var it = S[S.sel]; it.x = 0.5; it.y = (S.sel === 'logo') ? 0.4 : 0.8; it.rot = 0; $('dcmpa-rot').value = 0; pede(); });
-  [].forEach.call(root.querySelectorAll('[data-sel]'), function (b) { b.addEventListener('click', function () { seleciona(b.getAttribute('data-sel')); }); });
+  ['logo', 'cont'].forEach(function (k) {
+    $('dcmpa-size-' + k).addEventListener('input', function () { S.sel = k; S[k].w = (+this.value) / 100; pede(); });
+    $('dcmpa-rot-' + k).addEventListener('input', function () { S.sel = k; S[k].rot = +this.value; pede(); });
+    $('dcmpa-center-' + k).addEventListener('click', function () { S.sel = k; S[k].x = 0.5; S[k].y = (k === 'logo') ? 0.4 : 0.8; S[k].rot = 0; $('dcmpa-rot-' + k).value = 0; pede(); });
+  });
   $('dcmpa-tel').addEventListener('input', function () { S.tel = this.value; pede(); });
   $('dcmpa-ig').addEventListener('input', function () { S.ig = this.value; pede(); });
   function msg(t, ok) { var m = $('dcmpa-msg'); m.textContent = t || ''; m.className = 'dcmpa-msg' + (ok ? ' ok' : ''); }
@@ -334,8 +339,8 @@
   [].forEach.call(root.querySelectorAll('.dcmpa-sh'), function (h) {
     h.addEventListener('click', function () {
       var sec = h.parentNode, abrir = !sec.classList.contains('on');
-      [].forEach.call(root.querySelectorAll('.dcmpa-sec'), function (x) { x.classList.remove('on'); x.querySelector('.dcmpa-sh').setAttribute('aria-expanded', 'false'); });
-      if (abrir) { sec.classList.add('on'); h.setAttribute('aria-expanded', 'true'); }
+      abreSecao(abrir ? sec : null);
+      if (abrir && sec.getAttribute('data-k')) { S.sel = sec.getAttribute('data-k'); }
     });
   });
 

@@ -172,7 +172,7 @@ add_action(
 	<p class="dcmpa-sub">Escolha o fundo, coloque o logo onde quiser e veja o resultado na hora.</p>
 	<div class="dcmpa-grid">
 		<div>
-			<div class="dcmpa-prev"><canvas id="dcmpa-cv" aria-label="Prévia do mouse pad"></canvas><p class="dcmpa-dica">Arraste o logo e o telefone/Instagram, cada um para onde quiser. Clique num ponto para levar o item selecionado para lá.</p></div>
+			<div class="dcmpa-prev"><canvas id="dcmpa-cv" aria-label="Prévia do mouse pad"></canvas><p class="dcmpa-dica">Arraste o logo e o telefone/Instagram, cada um para onde quiser. O tamanho e o giro ficam dentro de cada passo.</p></div>
 		</div>
 		<div>
 			<div class="dcmpa-sec on"><button type="button" class="dcmpa-sh" aria-expanded="true"><i>1</i>Escolha o fundo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
@@ -195,21 +195,22 @@ add_action(
 				<span style="font-size:13px;color:#C9D4EA">ou cor lisa</span><input type="color" id="dcmpa-cor" value="#0B2A5B" aria-label="Cor lisa">
 			</div>
 			</div></div>
-			<div class="dcmpa-sec"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>2</i>Logo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
+			<div class="dcmpa-sec" data-k="logo"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>2</i>Logo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
 			<div class="dcmpa-lvs" id="dcmpa-lv"></div>
 			<div class="dcmpa-lin">
 				<label class="dcmpa-btn">Enviar outro logo<input type="file" id="dcmpa-logo-up" accept="image/png,image/jpeg,image/webp"></label>
 			</div>
-			<div class="dcmpa-lin"><span style="font-size:13px;color:#C9D4EA">Ajustar:</span><button type="button" class="dcmpa-btn on" data-sel="logo">Logo</button><button type="button" class="dcmpa-btn" data-sel="cont">Telefone e Instagram</button></div>
-			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size" min="8" max="90" value="34"></div>
-			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center">Centralizar</button></div>
+			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-logo" min="8" max="90" value="34"></div>
+			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-logo" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-logo">Centralizar</button></div>
 			</div></div>
-			<div class="dcmpa-sec"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>3</i>Telefone e Instagram<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
+			<div class="dcmpa-sec" data-k="cont"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>3</i>Telefone e Instagram<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
 			<div class="dcmpa-2">
 				<input type="text" id="dcmpa-tel" class="dcmpa-tx" placeholder="WhatsApp (ex.: (15) 99999-9999)" maxlength="40">
 				<input type="text" id="dcmpa-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40">
 			</div>
 			<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>
+			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-cont" min="8" max="90" value="34"></div>
+			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>
 			<button type="button" class="dcmpa-ok" id="dcmpa-done">Usar esta arte</button>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
