@@ -106,6 +106,7 @@ function dcpc_render( $prod ) {
 		// A caneca 2 pede pelo mesmo produto da caneca (a ação do pedido troca caneca2 por caneca).
 		$js[] = 'window.DCVX_PEDIR_CANECA2=(window.D&&window.D.pedir)||{};';
 		$js[] = 'window.DCVX_PROD=' . wp_json_encode( $prod ) . ';';
+	$js[] = 'window.__dcpcDbg=(function(){var t=0;return function(I){var now=Date.now();if(now-t<2500){return;}t=now;I.w=window.innerWidth;var f=new FormData();f.append("action","dcpc_dbg");f.append("i",JSON.stringify(I).slice(0,4000));if(navigator.sendBeacon){navigator.sendBeacon(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',f);}};})();'; // diagnóstico temporário
 		$o    = dcvx_css()
 			. '<style id="dcpc-css">.dcvx-pagina .dcvx-pr{display:none!important}.dcvx-pagina .dcvx-w{max-width:none}</style>'
 			. '<div class="dcvx">' . dcpc_cabecalho( $prod );
@@ -312,4 +313,16 @@ add_action(
 		echo dcpc_render( $prod ); // phpcs:ignore
 	},
 	5
+);
+
+/* Diagnóstico temporário da caneca (dcpc_dbg). */
+add_action(
+	'wp_ajax_dcpc_dbg',
+	function () {
+		$i = isset( $_POST['i'] ) ? substr( sanitize_textarea_field( wp_unslash( $_POST['i'] ) ), 0, 4000 ) : ''; // phpcs:ignore
+		$l = (array) get_option( 'dcpc_dbg', array() );
+		array_unshift( $l, gmdate( 'H:i:s' ) . ' ' . $i );
+		update_option( 'dcpc_dbg', array_slice( $l, 0, 5 ), false );
+		wp_die( '1' );
+	}
 );
