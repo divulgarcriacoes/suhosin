@@ -91,7 +91,7 @@ function dcpc_render( $prod ) {
 		$fundos = array();
 		if ( in_array( $prod, array( 'caneca', 'caneca2', 'bolsa' ), true ) && function_exists( 'dcmpa_artes' ) ) {
 			foreach ( dcmpa_artes() as $a ) {
-				$u = wp_get_attachment_image_url( (int) $a[0], 'large' );
+				$u = wp_get_attachment_url( (int) $a[0] );
 				$c = wp_get_attachment_image_url( (int) $a[0], 'medium' );
 				if ( $u ) {
 					$est[] = array( 'n' => (string) $a[1], 'k' => 'Mouse pad', 'c' => wp_make_link_relative( $c ? $c : $u ), 'u' => wp_make_link_relative( $u ), 'nome' => true, 'tex' => true );
@@ -172,7 +172,7 @@ function dcpc_layout_produto() {
 		. 'body.dcvx-produto .dcvx .dcpc-q{width:100%;border:1px solid #D0D5DD;border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 10px;background:#fff;color:#101828}'
 		. 'body.dcvx-produto .dcvx .dcpc-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}@media(max-width:600px){body.dcvx-produto .dcvx .dcpc-ts{grid-template-columns:repeat(3,1fr)}}'
 		. 'body.dcvx-produto .dcvx .dcpc-ts .dcpc-t{padding:0!important;border:2px solid #E7E9F0!important;border-radius:12px!important;overflow:hidden;background:#fff!important;display:flex;flex-direction:column;cursor:pointer;color:#0B1F3F!important}'
-		. 'body.dcvx-produto .dcvx .dcpc-t img{width:100%;aspect-ratio:1;object-fit:cover;display:block}body.dcvx-produto .dcvx .dcpc-t span{font-size:11.5px;font-weight:700;padding:5px 4px;line-height:1.2;text-align:center}'
+		. 'body.dcvx-produto .dcvx .dcpc-t img{width:100%;aspect-ratio:1;object-fit:cover;display:block}body.dcvx-produto .dcvx .dcpc-t span{font-size:11.5px;font-weight:700;padding:5px 4px;line-height:1.2;text-align:center;white-space:normal!important;overflow-wrap:anywhere}'
 		. 'body.dcvx-produto .dcvx .dcpc-ts .dcpc-t.on{border-color:#C9A24A!important;box-shadow:0 0 0 3px rgba(201,162,74,.35)}body.dcvx-produto .dcvx .dcpc-vz{font-size:13px;color:#667085;margin:8px 0 0}'
 		. 'body.dcvx-produto .dcvx .dcpc-lin{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;color:#667085;font-size:13px}'
 		. 'body.dcvx-produto .dcvx .dcpc-lin .dcpc-up{background:#0B1F3F!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:11px 16px!important}body.dcvx-produto .dcvx .dcpc-cor{width:46px;height:38px;border:1px solid #D0D5DD;border-radius:8px;padding:2px;background:#fff}'
@@ -260,6 +260,33 @@ add_action(
 			$lf                        = isset( $_GET['lf'] ) ? sanitize_text_field( wp_unslash( $_GET['lf'] ) ) : ''; // phpcs:ignore
 			$GLOBALS['dcpc_sem_extra'] = true;
 			echo dckit_vitrine_destaque( $lf, '' ); // phpcs:ignore
+			// Kit escolar: etiqueta e características no topo do quadro (igual ao mouse pad).
+			echo '<style>#dcv-kit .dcpc-kcar{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#dcv-kit .dcpc-kcar li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff;margin:0}#dcv-kit .dcpc-kcar li:before{content:none!important}#dcv-kit .dcpc-kcar b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#FFD98A;margin-bottom:2px}</style>'
+				. '<script>(function(){function f(){var s=document.getElementById("dcv-kit");if(!s){return;}[].forEach.call(s.querySelectorAll("small,span,b,i,em,div"),function(e){if(e.children.length===0&&/^kit matr.{1,3}cula$/i.test(e.textContent.replace(/\\s+/g," ").trim())){e.textContent="Kit escolar";}});'
+				. 'if(!document.getElementById("dcpc-kcar")){var u=document.createElement("ul");u.id="dcpc-kcar";u.className="dcpc-kcar";u.setAttribute("aria-label","Características do kit");u.innerHTML="<li><b>Pasta</b>Nylon, 45 x 30 cm</li><li><b>Squeeze</b>Plástico, 500 ml</li><li><b>Bloco</b>Anotações com post-it</li><li><b>Gravação</b>Pasta sublimada, colorida</li>";var ed=s.querySelector(".dckv-ed");if(!ed){return;}var pp=ed.querySelector(":scope>p");ed.insertBefore(u,pp?pp.nextSibling:ed.firstChild);}}'
+				. 'f();setTimeout(f,800);setTimeout(f,2000);var ks=document.getElementById("dcv-kit");if(ks&&window.MutationObserver){new MutationObserver(function(){f();}).observe(ks,{childList:true,subtree:true});}})();</script>'; // phpcs:ignore
+			// Pasta: as 10 artes do mouse pad no passo 1 (busca + miniaturas), como no mouse pad. A arte escolhida entra pelo campo de imagem do próprio montador.
+			$kf = array();
+			if ( function_exists( 'dcmpa_artes' ) ) {
+				foreach ( dcmpa_artes() as $a ) {
+					$u = wp_get_attachment_url( (int) $a[0] );
+					$c = wp_get_attachment_image_url( (int) $a[0], 'medium' );
+					if ( $u ) {
+						$kf[] = array( 'n' => (string) $a[1], 'k' => (string) $a[2], 'c' => wp_make_link_relative( $c ? $c : $u ), 'u' => wp_make_link_relative( $u ) );
+					}
+				}
+			}
+			echo '<style>#dcpc-kf .dcpc-kq{width:100%;border:0;border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 10px;background:#fff;color:#101828}#dcpc-kf .dcpc-kts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}@media(max-width:600px){#dcpc-kf .dcpc-kts{grid-template-columns:repeat(3,1fr)}}'
+				. '#dcpc-kf .dcpc-kt{padding:0!important;border:2px solid transparent!important;border-radius:12px!important;overflow:hidden;background:rgba(255,255,255,.08)!important;display:flex;flex-direction:column;cursor:pointer;color:#fff!important;text-transform:none!important;letter-spacing:normal!important}'
+				. '#dcpc-kf .dcpc-kt img{width:100%;aspect-ratio:1;object-fit:cover;display:block}#dcpc-kf .dcpc-kt span{font-size:11.5px;font-weight:700;padding:6px 4px;line-height:1.2;text-align:center;white-space:normal!important;overflow-wrap:anywhere}#dcpc-kf .dcpc-kt.on{border-color:#C9A24A!important}#dcpc-kf .dcpc-kt[disabled]{opacity:.6;cursor:wait}#dcpc-kf .dcpc-kvz{font-size:13px;color:#C9D3E8;margin:0 0 10px}</style>'
+				. '<script>window.DCPC_FUNDOS_KIT=' . wp_json_encode( $kf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';(function(){function sa(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");}'
+				. 'function kf(){var s=document.getElementById("dcv-kit"),F=window.DCPC_FUNDOS_KIT||[];if(!s||!F.length||document.getElementById("dcpc-kf")){return;}var ed=s.querySelector(".dckv-ed"),lb=ed&&ed.querySelector(".dckv-fd"),inp=lb&&(lb.querySelector("input[type=file]")||(lb.htmlFor&&document.getElementById(lb.htmlFor))||ed.querySelector("input[type=file]"));if(!inp){return;}'
+				. '[].forEach.call(lb.querySelectorAll("b,strong,span,div"),function(e){if(e.children.length===0&&/fundo da bolsa/i.test(e.textContent)){e.textContent="Ou envie a sua imagem";}});'
+				. 'var bx=document.createElement("div");bx.id="dcpc-kf";bx.innerHTML="<input type=\\"search\\" class=\\"dcpc-kq\\" placeholder=\\"Buscar arte (ex.: tecnologia, roxo, abstrato)\\"><div class=\\"dcpc-kts\\"></div><p class=\\"dcpc-kvz\\" hidden>Nenhuma arte com essa palavra. Tente outra, ou envie a sua imagem.</p>";lb.parentNode.insertBefore(bx,lb);var ts=bx.querySelector(".dcpc-kts");'
+				. 'F.forEach(function(f){var b=document.createElement("button");b.type="button";b.className="dcpc-kt";b.setAttribute("data-k",sa(f.n+" "+f.k));var im=document.createElement("img");im.src=f.c;im.alt="";im.loading="lazy";var sp=document.createElement("span");sp.textContent=f.n;b.appendChild(im);b.appendChild(sp);'
+				. 'b.addEventListener("click",function(){if(!window.DataTransfer){return;}b.disabled=true;fetch(f.u,{credentials:"same-origin"}).then(function(r){return r.blob();}).then(function(bl){var d=new DataTransfer();d.items.add(new File([bl],"fundo.jpg",{type:bl.type||"image/jpeg"}));inp.files=d.files;inp.dispatchEvent(new Event("change",{bubbles:true}));[].forEach.call(ts.children,function(x){x.classList.toggle("on",x===b);});b.disabled=false;}).catch(function(){b.disabled=false;});});ts.appendChild(b);});'
+				. 'var q=bx.querySelector(".dcpc-kq"),vz=bx.querySelector(".dcpc-kvz");q.addEventListener("input",function(){var p=sa(q.value).trim().split(/\\s+/).filter(Boolean),n=0;[].forEach.call(ts.children,function(b){var ok=p.every(function(w){return b.getAttribute("data-k").indexOf(w)>-1;});b.style.display=ok?"":"none";if(ok){n++;}});vz.hidden=n>0;});}'
+				. 'kf();var kn=0,ki=setInterval(function(){kf();if(document.getElementById("dcpc-kf")||++kn>40){clearInterval(ki);}},500);})();</script>'; // phpcs:ignore
 			unset( $GLOBALS['dcpc_sem_extra'] );
 			return;
 		}
