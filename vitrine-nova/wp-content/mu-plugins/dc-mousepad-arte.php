@@ -158,7 +158,7 @@ add_action(
 	<p class="dcmpa-sub">Escolha o fundo, coloque o logo onde quiser e veja o resultado na hora.</p>
 	<div class="dcmpa-grid">
 		<div>
-			<div class="dcmpa-prev"><canvas id="dcmpa-cv" aria-label="Prévia do mouse pad"></canvas><p class="dcmpa-dica">Arraste o logo no mouse pad. Clique em qualquer ponto para levar o logo para lá.</p></div>
+			<div class="dcmpa-prev"><canvas id="dcmpa-cv" aria-label="Prévia do mouse pad"></canvas><p class="dcmpa-dica">Arraste o logo e o telefone/Instagram, cada um para onde quiser. Clique num ponto para levar o item selecionado para lá.</p></div>
 		</div>
 		<div>
 			<h3><i>1</i>Escolha o fundo</h3>
@@ -187,6 +187,7 @@ add_action(
 				<button type="button" class="dcmpa-btn" data-lv="branco">Branco</button>
 				<label class="dcmpa-btn">Enviar outro logo<input type="file" id="dcmpa-logo-up" accept="image/png,image/jpeg,image/webp"></label>
 			</div>
+			<div class="dcmpa-lin"><span style="font-size:13px;color:#C9D4EA">Ajustar:</span><button type="button" class="dcmpa-btn on" data-sel="logo">Logo</button><button type="button" class="dcmpa-btn" data-sel="cont">Telefone e Instagram</button></div>
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center">Centralizar</button></div>
 			<h3><i>3</i>Telefone e Instagram</h3>
@@ -194,7 +195,7 @@ add_action(
 				<input type="text" id="dcmpa-tel" class="dcmpa-tx" placeholder="WhatsApp (ex.: (15) 99999-9999)" maxlength="40">
 				<input type="text" id="dcmpa-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40">
 			</div>
-			<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos embaixo do logo. Deixe em branco o que não quiser.</p>
+			<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>
 			<button type="button" class="dcmpa-ok" id="dcmpa-done">Usar esta arte</button>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
 		</div>
