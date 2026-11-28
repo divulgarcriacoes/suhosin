@@ -314,4 +314,7 @@
   ['cor', 'branco'].forEach(function (k) {
     if (D.logos && D.logos[k]) { load(D.logos[k], function (im) { if (im) { logos[k] = im; pede(); } }); }
   });
+  /* abre já com a primeira arte (a pessoa vê o efeito logo de cara) */
+  var t0 = root.querySelector('.dcmpa-t');
+  if (t0) { t0.click(); }
 })();

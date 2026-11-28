@@ -133,10 +133,10 @@ add_action(
 #dcmpa .dcmpa-busca{width:100%;padding:11px 14px;border-radius:10px;border:0;font-size:14px;margin-bottom:10px;color:#111}
 #dcmpa .dcmpa-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 @media(max-width:520px){#dcmpa .dcmpa-ts{grid-template-columns:repeat(3,1fr)}}
-#dcmpa .dcmpa-t{border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:#1c3a6b;padding:0;aspect-ratio:1/1;position:relative}
-#dcmpa .dcmpa-t img{width:100%;height:100%;object-fit:cover;display:block}
-#dcmpa .dcmpa-t.on{border-color:#C9A24A}
-#dcmpa .dcmpa-t span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-size:10px;padding:2px 4px;color:#fff;text-align:left;line-height:1.2}
+#dcmpa .dcmpa-t{border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.06);padding:0;display:flex;flex-direction:column}
+#dcmpa .dcmpa-t img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+#dcmpa .dcmpa-t.on{border-color:#C9A24A;background:rgba(201,162,74,.18)}
+#dcmpa .dcmpa-t span{display:block;font-size:11px;font-weight:600;padding:5px 4px 6px;color:#fff;text-align:center;line-height:1.2;white-space:normal}
 #dcmpa .dcmpa-vazio{display:none;color:#C9D4EA;font-size:13px;padding:6px 2px}
 #dcmpa .dcmpa-lin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 #dcmpa .dcmpa-btn{background:#27406b;color:#fff;border:1px solid #3b5a8f;border-radius:9px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-block}
