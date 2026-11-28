@@ -109,6 +109,7 @@ var Sd=box(box(S,N,N,5,true),N,N,5,false);
 var core=box(Ab,N,N,15,false);
 var F=new Uint8Array(NN);
 for(i=0;i<NN;i++){x=i%N;F[i]=((PRD.fiel?ext[i]:((ext[i]&&Sd[i])||core[i]))&&x<=(PRD.rmaxv||RMAX)&&((i/N)|0)>=(PRD.ytopv||YTOP))?1:0;}
+if(/dcvxdbg/.test(location.search)){var fy0=-1,fy1=-1,ay1=-1;for(i=0;i<NN;i++){if(F[i]){var yy=(i/N)|0;if(fy0<0){fy0=yy;}fy1=yy;}if(Ab[i]){ay1=(i/N)|0;}}var dg=document.getElementById('dcvx-dbg')||document.body.appendChild(document.createElement('pre'));dg.id='dcvx-dbg';dg.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#0f0;font:12px monospace;padding:8px;max-width:95vw;white-space:pre-wrap';dg.textContent='tipo='+PRD.tipo+' fiel='+(PRD.fiel||0)+' N='+N+' X0='+X0+' Y0='+Y0+' Y1='+Y1+' YTOP='+YTOP+'\nfoto='+foto.src+' '+foto.naturalWidth+'x'+foto.naturalHeight+'\nmask='+mk.src+' '+mk.naturalWidth+'x'+mk.naturalHeight+'\nmascara y ate='+ay1+'  area da arte y '+fy0+' a '+fy1;}
 CA=new Float32Array(NN);
 for(y=1;y<N-1;y++){for(x=1;x<N-1;x++){var s=0;for(var dy=-1;dy<=1;dy++){for(var dx=-1;dx<=1;dx++){s+=F[(y+dy)*N+x+dx];}}CA[y*N+x]=s/9*ALPHA*(x>=RR?0:(x>RR-4?(RR-x)/4:1));}}
 var h=new Uint32Array(256),n=0;
