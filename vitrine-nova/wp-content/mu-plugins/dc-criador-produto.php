@@ -88,16 +88,19 @@ function dcpc_render( $prod ) {
 				}
 			}
 		}
-		if ( in_array( $prod, array( 'caneca', 'caneca2' ), true ) && function_exists( 'dcmpa_artes' ) ) {
+		$fundos = array();
+		if ( in_array( $prod, array( 'caneca', 'caneca2', 'bolsa' ), true ) && function_exists( 'dcmpa_artes' ) ) {
 			foreach ( dcmpa_artes() as $a ) {
 				$u = wp_get_attachment_image_url( (int) $a[0], 'large' );
 				$c = wp_get_attachment_image_url( (int) $a[0], 'medium' );
 				if ( $u ) {
 					$est[] = array( 'n' => (string) $a[1], 'k' => 'Mouse pad', 'c' => wp_make_link_relative( $c ? $c : $u ), 'u' => wp_make_link_relative( $u ), 'nome' => true, 'tex' => true );
+					$fundos[] = array( 'n' => (string) $a[1], 'k' => (string) $a[2], 'c' => wp_make_link_relative( $c ? $c : $u ) );
 				}
 			}
 		}
 		$js[] = 'window.DCVX_EST=' . wp_json_encode( $est, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
+		$js[] = 'window.DCPC_FUNDOS=' . wp_json_encode( $fundos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 		// A caneca 2 pede pelo mesmo produto da caneca (a ação do pedido troca caneca2 por caneca).
 		$js[] = 'window.DCVX_PEDIR_CANECA2=(window.D&&window.D.pedir)||{};';
 		$js[] = 'window.DCVX_PROD=' . wp_json_encode( $prod ) . ';';
@@ -141,7 +144,7 @@ function dcpc_cabecalho( $prod ) {
 		return '';
 	}
 	$h = '<div class="dcpc-head"><span class="dcpc-tag">' . esc_html( $d[ $prod ][0] ) . '</span><h2>' . esc_html( $d[ $prod ][1] ) . '</h2>'
-		. '<p class="dcpc-sub">Escolha o curso ou uma estampa, coloque o logo onde quiser e veja o resultado na hora.</p><ul class="dcpc-car" aria-label="Características do produto">';
+		. '<p class="dcpc-sub">Escolha o fundo, coloque o logo onde quiser e veja o resultado na hora.</p><ul class="dcpc-car" aria-label="Características do produto">';
 	foreach ( $d[ $prod ][2] as $k => $v ) {
 		$h .= '<li><b>' . esc_html( $k ) . '</b>' . esc_html( $v ) . '</li>';
 	}
@@ -166,6 +169,13 @@ function dcpc_layout_produto() {
 		. 'body.dcvx-produto .dcvx .dcvx-w>.dcvx-p{background:#fff!important;border-radius:16px!important;color:#101828}'
 		. 'body.dcvx-produto .dcvx .dcvx-w .dcvx-card{border-radius:16px!important}'
 		. 'body.dcvx-produto .dcvx #dcvx-buy.dcvx-ped,body.dcvx-produto .dcvx #dcvx-buy.dcvx-ped:hover,body.dcvx-produto .dcvx #dcvx-buy.dcvx-ped:focus{background:#F5B400!important;color:#0B1F3F!important;border:3px solid #fff!important;border-radius:14px!important;font-weight:900!important;font-size:18px!important;text-transform:uppercase!important;letter-spacing:.02em!important;padding:16px 14px!important;width:100%;box-shadow:0 0 0 2px #F5B400}'
+		. 'body.dcvx-produto .dcvx .dcpc-q{width:100%;border:1px solid #D0D5DD;border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 10px;background:#fff;color:#101828}'
+		. 'body.dcvx-produto .dcvx .dcpc-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}@media(max-width:600px){body.dcvx-produto .dcvx .dcpc-ts{grid-template-columns:repeat(3,1fr)}}'
+		. 'body.dcvx-produto .dcvx .dcpc-ts .dcpc-t{padding:0!important;border:2px solid #E7E9F0!important;border-radius:12px!important;overflow:hidden;background:#fff!important;display:flex;flex-direction:column;cursor:pointer;color:#0B1F3F!important}'
+		. 'body.dcvx-produto .dcvx .dcpc-t img{width:100%;aspect-ratio:1;object-fit:cover;display:block}body.dcvx-produto .dcvx .dcpc-t span{font-size:11.5px;font-weight:700;padding:5px 4px;line-height:1.2;text-align:center}'
+		. 'body.dcvx-produto .dcvx .dcpc-ts .dcpc-t.on{border-color:#C9A24A!important;box-shadow:0 0 0 3px rgba(201,162,74,.35)}body.dcvx-produto .dcvx .dcpc-vz{font-size:13px;color:#667085;margin:8px 0 0}'
+		. 'body.dcvx-produto .dcvx .dcpc-lin{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;color:#667085;font-size:13px}'
+		. 'body.dcvx-produto .dcvx .dcpc-lin .dcpc-up{background:#0B1F3F!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:11px 16px!important}body.dcvx-produto .dcvx .dcpc-cor{width:46px;height:38px;border:1px solid #D0D5DD;border-radius:8px;padding:2px;background:#fff}'
 		. '.dcvx-produto .dcvx h2,.dcvx-produto .dcvx h3{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-transform:none;letter-spacing:normal}</style>';
 	// Copia cada regra dos estilos do montador com "body.dcvx-produto" na frente: assim elas vencem as regras do tema.
 	$js = '<script>(function(){function cv(r){if(r.selectorText){return r.selectorText.split(",").map(function(x){return "body.dcvx-produto "+x.trim();}).join(",")+"{"+r.style.cssText+"}";}'
@@ -173,9 +183,20 @@ function dcpc_layout_produto() {
 		. 'function pf(){var l=document.getElementById("dcpc-lay");if(l&&l.parentNode!==document.head){document.head.appendChild(l);}[].forEach.call(document.querySelectorAll("style"),function(s){if(s.getAttribute("data-dcpc")||s.id==="dcpc-lay"||s.textContent.indexOf("dcvx")<0){return;}s.setAttribute("data-dcpc","1");var o=[];try{[].forEach.call(s.sheet.cssRules,function(r){o.push(cv(r));});}catch(e){return;}'
 		. 'var n=document.createElement("style");n.setAttribute("data-dcpc","1");n.textContent=o.join("");document.head.appendChild(n);});}'
 		. 'function cols(){var w=document.querySelector(".dcvx .dcvx-w");if(!w){return;}var L=w.querySelector(":scope>.dcvx-L"),P=w.querySelector(":scope>.dcvx-p"),R=w.querySelector(":scope>.dcvx-R");if(!L||!P||!R){return;}'
-		. 'if(window.innerWidth>900){w.style.setProperty("grid-template-columns","minmax(0,1.15fr) minmax(0,1fr)","important");w.style.setProperty("grid-template-rows","auto 1fr","important");P.style.gridArea="1 / 1 / 3 / 2";L.style.gridArea="1 / 2";R.style.gridArea="2 / 2";}'
-		. 'else{w.style.setProperty("grid-template-columns","1fr","important");w.style.removeProperty("grid-template-rows");P.style.gridArea="";L.style.gridArea="";R.style.gridArea="";}}'
-		. 'pf();cols();setTimeout(function(){pf();cols();},600);setTimeout(function(){pf();cols();},2000);window.addEventListener("resize",function(){setTimeout(cols,0);});'
+		. 'L.style.setProperty("display","none","important");var n=2;[].forEach.call(R.querySelectorAll(".dcvx-hd3>i"),function(i){i.textContent=n++;});'
+		. 'if(window.innerWidth>900){w.style.setProperty("grid-template-columns","minmax(0,1.15fr) minmax(0,1fr)","important");w.style.removeProperty("grid-template-rows");P.style.gridArea="1 / 1";R.style.gridArea="1 / 2";}'
+		. 'else{w.style.setProperty("grid-template-columns","1fr","important");P.style.gridArea="";R.style.gridArea="";}}'
+		. 'function sa(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");}'
+		. 'function fundo(){var R=document.querySelector(".dcvx .dcvx-w>.dcvx-R"),F=window.DCPC_FUNDOS;if(!R||!F||!F.length||document.getElementById("dcpc-fd")){return;}'
+		. 'var c=document.createElement("div");c.className="dcvx-card";c.id="dcpc-fd";c.innerHTML="<h3 class=\"dcvx-hd3\"><i>2</i>Escolha o fundo</h3><input type=\"search\" class=\"dcpc-q\" placeholder=\"Buscar arte (ex.: tecnologia, roxo, abstrato)\"><div class=\"dcpc-ts\"></div><p class=\"dcpc-vz\" hidden>Nenhuma arte com essa palavra. Tente outra, ou envie a sua imagem.</p><div class=\"dcpc-lin\"><button type=\"button\" class=\"dcpc-up\">Enviar minha imagem</button><span>ou cor lisa</span><input type=\"color\" class=\"dcpc-cor\" value=\"#0B2A5B\" aria-label=\"Cor lisa\"></div>";'
+		. 'R.insertBefore(c,R.firstChild);var ts=c.querySelector(".dcpc-ts");'
+		. 'F.forEach(function(f){var b=document.createElement("button");b.type="button";b.className="dcpc-t";b.setAttribute("data-k",sa(f.n+" "+f.k));var im=document.createElement("img");im.src=f.c;im.alt="";im.loading="lazy";var sp=document.createElement("span");sp.textContent=f.n;b.appendChild(im);b.appendChild(sp);'
+		. 'b.addEventListener("click",function(){var t=null;[].forEach.call(document.querySelectorAll("#dcvx-txg button"),function(x){if(x.title===f.n){t=x;}});if(!t){return;}var era=b.classList.contains("on");t.click();[].forEach.call(ts.children,function(x){x.classList.toggle("on",x===b&&!era);});});ts.appendChild(b);});'
+		. 'var q=c.querySelector(".dcpc-q"),vz=c.querySelector(".dcpc-vz");q.addEventListener("input",function(){var p=sa(q.value).trim().split(/\\s+/).filter(Boolean),n=0;[].forEach.call(ts.children,function(b){var ok=p.every(function(w){return b.getAttribute("data-k").indexOf(w)>-1;});b.style.display=ok?"":"none";if(ok){n++;}});vz.hidden=n>0;});'
+		. 'var tf=function(){return document.getElementById("dcvx-txf");};c.querySelector(".dcpc-up").addEventListener("click",function(){var x=tf();if(x){x.click();}});'
+		. 'c.querySelector(".dcpc-cor").addEventListener("change",function(){var x=tf(),v=this.value;if(!x||!window.DataTransfer){return;}var k=document.createElement("canvas");k.width=1200;k.height=1200;var g=k.getContext("2d");g.fillStyle=v;g.fillRect(0,0,1200,1200);'
+		. 'k.toBlob(function(bl){var d=new DataTransfer();d.items.add(new File([bl],"cor-lisa.png",{type:"image/png"}));x.files=d.files;x.dispatchEvent(new Event("change",{bubbles:true}));[].forEach.call(ts.children,function(y){y.classList.remove("on");});});});}'
+				. 'pf();cols();setTimeout(function(){fundo();cols();pf();},600);setTimeout(function(){fundo();cols();pf();},2000);window.addEventListener("resize",function(){setTimeout(cols,0);});'
 		. 'document.addEventListener("click",function(){setTimeout(pf,50);},true);})();</script>';
 	return $css . $js;
 }
