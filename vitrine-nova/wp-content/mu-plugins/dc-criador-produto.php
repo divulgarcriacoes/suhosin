@@ -157,8 +157,16 @@ add_action(
 		if ( ! $prod ) {
 			return;
 		}
-		echo '<style>.elementor-column:has(.elementor-widget-woocommerce-product-images){display:none!important}.elementor-column:has(.dcvx){width:100%!important;max-width:100%!important}'
+		echo '<style>.elementor-column:has(.elementor-widget-woocommerce-product-images){display:none!important}.elementor-column:has(.dcvx),.elementor-column:has(.dckv){width:100%!important;max-width:100%!important}'
 			. '.dcvx-produto form.cart,.dcvx-produto .dcprice-box{display:none!important}</style>'; // phpcs:ignore
+		// Pasta: o montador do kit (mesmo da tela inicial: fundo, WhatsApp e Instagram, logo, quantidade de kits).
+		if ( 'pasta' === $prod && function_exists( 'dckit_vitrine_destaque' ) ) {
+			$lf                        = isset( $_GET['lf'] ) ? sanitize_text_field( wp_unslash( $_GET['lf'] ) ) : ''; // phpcs:ignore
+			$GLOBALS['dcpc_sem_extra'] = true;
+			echo dckit_vitrine_destaque( $lf, '' ); // phpcs:ignore
+			unset( $GLOBALS['dcpc_sem_extra'] );
+			return;
+		}
 		echo dcpc_render( $prod ); // phpcs:ignore
 	},
 	5

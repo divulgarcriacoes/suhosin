@@ -45,6 +45,9 @@ function dcpers_itens() {
 add_filter(
 	'dckit_vitrine_extra',
 	function ( $html, $lf ) {
+			if ( ! empty( $GLOBALS['dcpc_sem_extra'] ) ) {
+				return $html; // dentro da página do produto não repete a chamada "Personalize".
+			}
 		$itens = array_filter(
 			dcpers_itens(),
 			function ( $i ) {

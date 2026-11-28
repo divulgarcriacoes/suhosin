@@ -321,6 +321,10 @@ add_action( 'init', function () {
    1 fundo da pasta (cor, hexadecimal ou imagem), 2 frase (opcional), 3 quantidade, e "Pedir meus kits". Logos: pasta = arte completa,
    squeeze = logo vertical colorido (fundo claro), caderno = logo vertical colorido para fundo escuro. Impressão da pasta: 45 x 25 cm. */
 function dckit_vitrine_destaque( $lf, $cor = '' ) {
+	// O montador do kit mora na página do produto Pasta (dc-criador-produto.php); na tela inicial fica só a chamada "Personalize do seu jeito".
+	if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+		return apply_filters( 'dckit_vitrine_extra', '', $lf, $cor );
+	}
 	$pid = dckit_pid();
 	$p   = $pid ? wc_get_product( $pid ) : null;
 	if ( ! $p || ! $p->is_visible() ) {
