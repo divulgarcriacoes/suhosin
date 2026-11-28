@@ -89,7 +89,7 @@ function dcmpa_escola() {
 	if ( $fr > 0 ) {
 		if ( function_exists( 'dcmk_logos' ) ) {
 			$L = dcmk_logos( $fr );
-			foreach ( array( 'cor', 'branco' ) as $k ) {
+			foreach ( array( 'cor', 'branco', 'ce', 'v', 'vb', 've' ) as $k ) {
 				if ( ! empty( $L[ $k ] ) ) {
 					$o['logos'][ $k ] = dcmpa_proxy( $L[ $k ] );
 				}
@@ -130,6 +130,13 @@ add_action(
 #dcmpa .dcmpa-dica{color:#5B6478;font-size:12.5px;margin:6px 4px 2px;text-align:center}
 #dcmpa h3{margin:16px 0 8px;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px}
 #dcmpa h3 i{background:#1E6FD9;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
+#dcmpa .dcmpa-sec{background:rgba(255,255,255,.05);border-radius:12px;margin-top:10px;overflow:hidden}
+#dcmpa .dcmpa-sh{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font-weight:700;font-size:15px;padding:12px 14px;cursor:pointer;text-align:left}
+#dcmpa .dcmpa-sh i{background:#1E6FD9;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;flex:none}
+#dcmpa .dcmpa-sh .seta{margin-left:auto;transition:transform .2s;font-size:14px}
+#dcmpa .dcmpa-sec .dcmpa-sb{display:none;padding:0 14px 14px}
+#dcmpa .dcmpa-sec.on .dcmpa-sb{display:block}
+#dcmpa .dcmpa-sec.on .seta{transform:rotate(180deg)}
 #dcmpa .dcmpa-busca{width:100%;padding:11px 14px;border-radius:10px;border:0;font-size:14px;margin-bottom:10px;color:#111}
 #dcmpa .dcmpa-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 @media(max-width:520px){#dcmpa .dcmpa-ts{grid-template-columns:repeat(3,1fr)}}
@@ -137,6 +144,13 @@ add_action(
 #dcmpa .dcmpa-t img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 #dcmpa .dcmpa-t.on{border-color:#C9A24A;background:rgba(201,162,74,.18)}
 #dcmpa .dcmpa-t span{display:block;font-size:11px;font-weight:600;padding:5px 4px 6px;color:#fff;text-align:center;line-height:1.2;white-space:normal}
+#dcmpa .dcmpa-lvs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#dcmpa .dcmpa-lv{width:104px;border:2px solid transparent;border-radius:10px;background:rgba(255,255,255,.08);padding:0;cursor:pointer;overflow:hidden;text-align:center}
+#dcmpa .dcmpa-lv.on{border-color:#C9A24A;background:rgba(201,162,74,.18)}
+#dcmpa .dcmpa-lv .pv{height:56px;background:repeating-conic-gradient(#9aa6bd 0 25%,#c9d1e0 0 50%) 0 0/12px 12px;display:flex;align-items:center;justify-content:center}
+#dcmpa .dcmpa-lv .pv i{font-weight:800;color:#0B1F3F;font-size:15px}
+#dcmpa .dcmpa-lv img{max-width:92%;max-height:46px;object-fit:contain;display:block}
+#dcmpa .dcmpa-lv span{display:block;font-size:11px;font-weight:600;color:#fff;padding:4px 3px 5px;line-height:1.15}
 #dcmpa .dcmpa-vazio{display:none;color:#C9D4EA;font-size:13px;padding:6px 2px}
 #dcmpa .dcmpa-lin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 #dcmpa .dcmpa-btn{background:#27406b;color:#fff;border:1px solid #3b5a8f;border-radius:9px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-block}
@@ -161,7 +175,7 @@ add_action(
 			<div class="dcmpa-prev"><canvas id="dcmpa-cv" aria-label="Prévia do mouse pad"></canvas><p class="dcmpa-dica">Arraste o logo e o telefone/Instagram, cada um para onde quiser. Clique num ponto para levar o item selecionado para lá.</p></div>
 		</div>
 		<div>
-			<h3><i>1</i>Escolha o fundo</h3>
+			<div class="dcmpa-sec on"><button type="button" class="dcmpa-sh" aria-expanded="true"><i>1</i>Escolha o fundo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
 			<input type="search" id="dcmpa-q" class="dcmpa-busca" placeholder="Buscar arte (ex.: tecnologia, roxo, abstrato)" autocomplete="off">
 			<div class="dcmpa-ts">
 			<?php foreach ( dcmpa_artes() as $a ) : ?>
@@ -180,22 +194,23 @@ add_action(
 				<label class="dcmpa-btn">Enviar minha imagem<input type="file" id="dcmpa-up" accept="image/png,image/jpeg,image/webp"></label>
 				<span style="font-size:13px;color:#C9D4EA">ou cor lisa</span><input type="color" id="dcmpa-cor" value="#0B2A5B" aria-label="Cor lisa">
 			</div>
-			<h3><i>2</i>Logo</h3>
+			</div></div>
+			<div class="dcmpa-sec"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>2</i>Logo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
+			<div class="dcmpa-lvs" id="dcmpa-lv"></div>
 			<div class="dcmpa-lin">
-				<button type="button" class="dcmpa-btn on" data-lv="auto">Automático</button>
-				<button type="button" class="dcmpa-btn" data-lv="cor">Colorido</button>
-				<button type="button" class="dcmpa-btn" data-lv="branco">Branco</button>
 				<label class="dcmpa-btn">Enviar outro logo<input type="file" id="dcmpa-logo-up" accept="image/png,image/jpeg,image/webp"></label>
 			</div>
 			<div class="dcmpa-lin"><span style="font-size:13px;color:#C9D4EA">Ajustar:</span><button type="button" class="dcmpa-btn on" data-sel="logo">Logo</button><button type="button" class="dcmpa-btn" data-sel="cont">Telefone e Instagram</button></div>
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center">Centralizar</button></div>
-			<h3><i>3</i>Telefone e Instagram</h3>
+			</div></div>
+			<div class="dcmpa-sec"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>3</i>Telefone e Instagram<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
 			<div class="dcmpa-2">
 				<input type="text" id="dcmpa-tel" class="dcmpa-tx" placeholder="WhatsApp (ex.: (15) 99999-9999)" maxlength="40">
 				<input type="text" id="dcmpa-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40">
 			</div>
 			<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>
+			</div></div>
 			<button type="button" class="dcmpa-ok" id="dcmpa-done">Usar esta arte</button>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
 		</div>

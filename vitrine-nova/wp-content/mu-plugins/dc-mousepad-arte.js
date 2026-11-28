@@ -127,9 +127,8 @@
   function logoImg(escuro) {
     var v = S.logo.variant;
     if (S.logo.file) { return S.logo.img; }
-    if (v === 'cor') { return logos.cor || logos.branco; }
-    if (v === 'branco') { return logos.branco || logos.cor; }
-    return escuro ? (logos.branco || logos.cor) : (logos.cor || logos.branco);
+    if (v !== 'auto' && logos[v]) { return logos[v]; }
+    return escuro ? (logos.ce || logos.branco || logos.cor || logos.vb || logos.v) : (logos.cor || logos.branco || logos.v || logos.vb);
   }
   /* ícones simples (WhatsApp e Instagram) desenhados com linhas, na cor do texto */
   function desenhaIcone(c2, k, x, y, s, cor) {
@@ -163,7 +162,7 @@
     boxes = {};
     var lg = S.logo, ct = S.cont;
     var im = null, lw = 0, lh = 0, escuro;
-    if (lg.img || logos.cor || logos.branco) {
+    if (lg.img || logos.cor || logos.branco || logos.v || logos.vb) {
       escuro = luzMedia(c2, lg.x * W - lg.w * W / 2, lg.y * H - lg.w * H / 4, lg.w * W, lg.w * H / 2) < 150;
       im = lg.img && lg.file ? lg.img : logoImg(escuro);
     }
@@ -305,12 +304,24 @@
       S.logo.img = im; S.logo.file = f; pede();
     });
   });
-  [].forEach.call(root.querySelectorAll('[data-lv]'), function (b) {
-    b.addEventListener('click', function () {
-      S.logo.variant = b.getAttribute('data-lv'); S.logo.file = null;
-      [].forEach.call(root.querySelectorAll('[data-lv]'), function (x) { x.classList.toggle('on', x === b); }); pede();
-    });
-  });
+  /* versões do logo já salvas da escola (as mesmas do painel), como na pasta */
+  var ROT = { cor: 'Colorido', branco: 'Branco', ce: 'Colorido p/ fundo escuro', v: 'Vertical colorido', vb: 'Vertical branco', ve: 'Vertical colorido p/ fundo escuro' };
+  (function () {
+    var box = $('dcmpa-lv'), ks = ['cor', 'branco', 'ce', 'v', 'vb', 've'].filter(function (k) { return D.logos && D.logos[k]; });
+    if (!box) { return; }
+    if (!ks.length) { box.style.display = 'none'; return; }
+    function tile(k, rot, inner) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dcmpa-lv' + (k === 'auto' ? ' on' : ''); b.setAttribute('data-lv', k);
+      b.innerHTML = '<div class="pv">' + inner + '</div><span>' + rot + '</span>';
+      b.addEventListener('click', function () {
+        S.logo.variant = k; S.logo.file = null;
+        [].forEach.call(box.querySelectorAll('.dcmpa-lv'), function (x) { x.classList.toggle('on', x === b); }); pede();
+      });
+      box.appendChild(b);
+    }
+    tile('auto', 'Automático', '<i>Auto</i>');
+    ks.forEach(function (k) { tile(k, ROT[k], '<img src="' + D.logos[k] + '" alt="">'); });
+  })();
   $('dcmpa-size').addEventListener('input', function () { S[S.sel].w = (+this.value) / 100; pede(); });
   $('dcmpa-rot').addEventListener('input', function () { S[S.sel].rot = +this.value; pede(); });
   $('dcmpa-center').addEventListener('click', function () { var it = S[S.sel]; it.x = 0.5; it.y = (S.sel === 'logo') ? 0.4 : 0.8; it.rot = 0; $('dcmpa-rot').value = 0; pede(); });
@@ -318,6 +329,15 @@
   $('dcmpa-tel').addEventListener('input', function () { S.tel = this.value; pede(); });
   $('dcmpa-ig').addEventListener('input', function () { S.ig = this.value; pede(); });
   function msg(t, ok) { var m = $('dcmpa-msg'); m.textContent = t || ''; m.className = 'dcmpa-msg' + (ok ? ' ok' : ''); }
+
+  /* ---- sanfona: um passo aberto por vez ---- */
+  [].forEach.call(root.querySelectorAll('.dcmpa-sh'), function (h) {
+    h.addEventListener('click', function () {
+      var sec = h.parentNode, abrir = !sec.classList.contains('on');
+      [].forEach.call(root.querySelectorAll('.dcmpa-sec'), function (x) { x.classList.remove('on'); x.querySelector('.dcmpa-sh').setAttribute('aria-expanded', 'false'); });
+      if (abrir) { sec.classList.add('on'); h.setAttribute('aria-expanded', 'true'); }
+    });
+  });
 
   /* ---- salvar a arte e liberar o botão do carrinho ---- */
   function blob(c, tipo, q) { return new Promise(function (res) { c.toBlob(res, tipo, q); }); }
@@ -352,7 +372,7 @@
   function fim() { if (--falta === 0) { if (fo && mk) { prepara(fo, mk); } else { msg('Não consegui carregar a foto do mouse pad. Recarregue a página.'); } } }
   load(D.foto, function (im) { fo = im; fim(); });
   load(D.masc, function (im) { mk = im; fim(); });
-  ['cor', 'branco'].forEach(function (k) {
+  ['cor', 'branco', 'ce', 'v', 'vb', 've'].forEach(function (k) {
     if (D.logos && D.logos[k]) { load(D.logos[k], function (im) { if (im) { logos[k] = im; pede(); } }); }
   });
   /* abre já com a primeira arte (a pessoa vê o efeito logo de cara) */
