@@ -366,6 +366,8 @@
       if (!j || !j.success) { msg((j && j.data && j.data.msg) || 'Não foi possível salvar a arte. Tente de novo.'); return; }
       ['arte', 'previa', 'fundo', 'logo'].forEach(function (k) { var i = $('dcmpa_' + k); if (i) { i.value = j.data[k] || ''; } });
       var ct = $('dcmpa_contatos'); if (ct) { ct.value = [S.tel, S.ig].filter(Boolean).join(' | '); }
+      bt.classList.add('salva'); bt.textContent = 'Arte salva ✓ (toque para salvar de novo se mudar algo)';
+      var av = $('dcmpa-aviso'); if (av) { av.style.display = 'none'; }
       msg('Arte salva! Agora escolha a quantidade e clique em Adicionar ao carrinho.', true);
       var f = document.querySelector('form.cart'); if (f && f.scrollIntoView) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     }).catch(function () { bt.disabled = false; msg('Falha de conexão. Tente de novo.'); });

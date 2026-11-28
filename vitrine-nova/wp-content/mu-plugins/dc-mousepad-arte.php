@@ -161,8 +161,12 @@ add_action(
 #dcmpa .dcmpa-r input[type=range]{flex:1}
 #dcmpa .dcmpa-tx{width:100%;padding:10px 12px;border-radius:10px;border:0;font-size:14px;color:#111}
 #dcmpa .dcmpa-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#dcmpa .dcmpa-ok{width:100%;margin-top:18px;background:#C9A24A;color:#0B1F3F;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:14px;cursor:pointer}
-#dcmpa .dcmpa-ok:disabled{opacity:.6}
+#dcmpa .dcmpa-ok{width:100%;margin-top:18px;background:#F5B400;color:#0B1F3F;font-weight:900;font-size:18px;letter-spacing:.02em;text-transform:uppercase;border:3px solid #fff;border-radius:14px;padding:18px 14px;cursor:pointer;box-shadow:0 0 0 0 rgba(245,180,0,.7);animation:dcmpa-pulsa 1.6s infinite}
+#dcmpa .dcmpa-ok:hover{filter:brightness(1.07)}
+#dcmpa .dcmpa-ok:disabled{opacity:.6;animation:none}
+#dcmpa .dcmpa-ok.salva{background:#2EAA5E;color:#fff;animation:none;box-shadow:none}
+@keyframes dcmpa-pulsa{0%{box-shadow:0 0 0 0 rgba(245,180,0,.7)}70%{box-shadow:0 0 0 14px rgba(245,180,0,0)}100%{box-shadow:0 0 0 0 rgba(245,180,0,0)}}
+#dcmpa .dcmpa-aviso{margin:14px 0 0;text-align:center;font-size:13.5px;color:#FFE3A3}
 #dcmpa .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
 #dcmpa .dcmpa-msg.ok{color:#9CF0B8}
 </style>
@@ -212,7 +216,8 @@ add_action(
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-cont" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>
-			<button type="button" class="dcmpa-ok" id="dcmpa-done">Usar esta arte</button>
+			<p class="dcmpa-aviso" id="dcmpa-aviso">Quando a arte estiver do seu jeito, salve para liberar o botão de compra.</p>
+			<button type="button" class="dcmpa-ok" id="dcmpa-done">Salvar a arte para avançar a compra</button>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
 		</div>
 	</div>
@@ -332,7 +337,7 @@ add_filter(
 	'woocommerce_add_to_cart_validation',
 	function ( $ok, $pid ) {
 		if ( (int) $pid === DCMPA_PID && ! empty( $_POST['dcmpa_obrig'] ) && empty( $_POST['dcmpa_arte'] ) ) { // phpcs:ignore
-			wc_add_notice( 'Monte a arte do mouse pad e clique em "Usar esta arte" antes de adicionar ao carrinho.', 'error' );
+			wc_add_notice( 'Monte a arte do mouse pad e clique em "Salvar a arte para avançar a compra" antes de adicionar ao carrinho.', 'error' );
 			return false;
 		}
 		return $ok;
