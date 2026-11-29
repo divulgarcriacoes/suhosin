@@ -515,6 +515,29 @@ add_filter(
 	2
 );
 
+/* Checkout ("Seu pedido"): o snippet do checkout rapido poe a foto do produto; nos itens com arte (Criador e mouse pad) troca pela previa. */
+add_filter(
+	'woocommerce_cart_item_name',
+	function ( $name, $it, $key = '' ) {
+		if ( false === strpos( (string) $name, 'dc-cr-item' ) ) {
+			return $name;
+		}
+		$pv = 0;
+		if ( ! empty( $it['dcvx']['previa'] ) ) {
+			$pv = (int) $it['dcvx']['previa'];
+		} elseif ( ! empty( $it['dcmpa']['previa'] ) ) {
+			$pv = (int) $it['dcmpa']['previa'];
+		}
+		if ( ! $pv || ! wp_attachment_is_image( $pv ) ) {
+			return $name;
+		}
+		$img = wp_get_attachment_image( $pv, array( 112, 112 ) );
+		return $img ? preg_replace( '/<img\b[^>]*>/i', $img, (string) $name, 1 ) : $name;
+	},
+	120,
+	3
+);
+
 /* Carrinho e checkout: a miniatura do item do Criador e a previa da arte (igual ao mouse pad). */
 add_filter(
 	'woocommerce_cart_item_thumbnail',
