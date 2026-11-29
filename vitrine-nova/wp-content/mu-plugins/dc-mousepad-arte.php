@@ -31,6 +31,8 @@ function dcmpa_artes() {
 		array( 122166, 'Laranja pontilhado', 'laranja pontilhado pontos abstrato quente vermelho' ),
 		array( 122163, 'Hexágonos brilhantes', 'hexagonos brilhantes azul amarelo escuro luz tecnologia' ),
 		array( 122164, 'Cyberpunk roxo', 'cyberpunk geometrico roxo gamer neon' ),
+		array( 122187, 'Tecnologia verde', 'tecnologia verde brilho ondas escuro' ),
+		array( 122188, 'Circuitos verdes', 'circuitos verdes futurista placa tecnologia' ),
 	);
 }
 
@@ -118,7 +120,7 @@ add_action(
 #dcmpa *{box-sizing:border-box}
 #dcmpa button,#dcmpa input,#dcmpa label,#dcmpa span,#dcmpa h2,#dcmpa h3{text-transform:none;letter-spacing:0;font-family:inherit}
 #dcmpa .dcmpa-top{letter-spacing:.06em;text-transform:uppercase}
-@container (max-width:760px){#dcmpa .dcmpa-grid{grid-template-columns:1fr}#dcmpa .dcmpa-ts{grid-template-columns:repeat(5,1fr)}}
+@container (max-width:760px){#dcmpa .dcmpa-grid{grid-template-columns:1fr}#dcmpa .dcmpa-ts{grid-template-columns:repeat(6,1fr)}}
 @container (max-width:480px){#dcmpa .dcmpa-ts{grid-template-columns:repeat(3,1fr)}#dcmpa .dcmpa-2{grid-template-columns:1fr}}
 #dcmpa .dcmpa-top{display:inline-block;background:#1E6FD9;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:99px;margin-bottom:8px}
 #dcmpa h2{margin:0 0 4px;font-size:26px;color:#fff;line-height:1.15}
@@ -138,7 +140,7 @@ add_action(
 #dcmpa .dcmpa-sec.on .dcmpa-sb{display:block}
 #dcmpa .dcmpa-sec.on .seta{transform:rotate(180deg)}
 #dcmpa .dcmpa-busca{width:100%;padding:11px 14px;border-radius:10px;border:0;font-size:14px;margin-bottom:10px;color:#111}
-#dcmpa .dcmpa-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#dcmpa .dcmpa-ts{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 @media(max-width:520px){#dcmpa .dcmpa-ts{grid-template-columns:repeat(3,1fr)}}
 #dcmpa .dcmpa-t{border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.06);padding:0;display:flex;flex-direction:column}
 #dcmpa .dcmpa-t img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
