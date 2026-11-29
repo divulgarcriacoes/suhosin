@@ -24,13 +24,13 @@ function dcmpa_artes() {
 		array( 122047, 'Tecnologia azul brilhante', 'tecnologia azul circuito digital brilhante computador' ),
 		array( 122048, 'Circuito futurista', 'circuito futurista tecnologia azul ciano computador' ),
 		array( 122049, 'Placa-mãe azul', 'placa mae computador azul roxo circuito tecnologia informatica' ),
-		array( 122050, 'Microchip', 'microchip chip processador escuro azul tecnologia informatica' ),
 		array( 122051, 'Rede de conexões', 'rede conexoes pontos linhas verde ciano tecnologia internet' ),
 		array( 122052, 'Tecnologia abstrata', 'tecnologia abstrata pontos laranja azul rede' ),
-		array( 122053, 'Tinta colorida', 'tinta colorida arco-iris abstrato fluido alegre' ),
-		array( 122054, 'Abstrato 3D roxo', 'abstrato 3d roxo verde degrade moderno' ),
-		array( 122055, 'Tinta roxa', 'tinta roxa abstrato fluido marmore' ),
-		array( 122056, 'Ondas vermelho e laranja', 'ondas vermelho laranja rosa abstrato quente' ),
+		array( 122165, 'Tecnológico azul', 'tecnologico azul circuito digital tecnologia' ),
+		array( 122161, 'Tecnologia moderna', 'tecnologia moderna azul linhas digital' ),
+		array( 122166, 'Laranja pontilhado', 'laranja pontilhado pontos abstrato quente vermelho' ),
+		array( 122163, 'Hexágonos brilhantes', 'hexagonos brilhantes azul amarelo escuro luz tecnologia' ),
+		array( 122164, 'Cyberpunk roxo', 'cyberpunk geometrico roxo gamer neon' ),
 	);
 }
 
