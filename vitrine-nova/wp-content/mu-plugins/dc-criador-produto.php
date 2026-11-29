@@ -318,6 +318,10 @@ DCSTDCSS;
 		. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcstd-size-cont" min="8" max="90" value="34"></div>'
 		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-cont">Centralizar</button></div></div></div>';
 	$h .= '<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-qch" id="dcstd-qch"></div><div class="dcmpa-tot" id="dcstd-tot"></div></div></div>';
+	$skus = array( 'caneca' => 'ARTE-CANECA', 'bolsa' => 'ARTE-BOLSA' );
+	if ( isset( $skus[ $prod ] ) && function_exists( 'wc_get_product_id_by_sku' ) ) {
+		$h .= dcpc_artes_anteriores( (int) wc_get_product_id_by_sku( $skus[ $prod ] ), 5 );
+	}
 	$h .= '<button type="button" class="dcmpa-ok" id="dcstd-ok">Pedir</button><div class="dcmpa-msg" id="dcstd-msg" role="status"></div></div></div></section>';
 	return $h;
 }
@@ -459,41 +463,137 @@ add_filter(
 		return array_values( array_unique( array_merge( (array) $s, array( 'completed', 'processing', 'on-hold' ) ) ) );
 	}
 );
-add_filter(
-	'woocommerce_order_again_cart_item_data',
-	function ( $data, $item ) {
-		$arte = (int) $item->get_meta( '_dcvx_arte' );
-		if ( ! $arte || ! wp_get_attachment_url( $arte ) ) {
-			return $data;
-		}
-		$pid    = (int) $item->get_product_id();
-		$previa = (int) $item->get_meta( '_dcvx_previa' );
-		if ( defined( 'DCMPA_PID' ) && DCMPA_PID === $pid ) {
-			$data['dcmpa']     = array(
+/* Dados do carrinho para repetir um item ja pedido com a MESMA arte (mouse pad, kit, caneca, bolsa, pasta). null = item sem arte. */
+function dcpc_dados_item( $item ) {
+	$arte = (int) $item->get_meta( '_dcvx_arte' );
+	if ( ! $arte || ! wp_get_attachment_url( $arte ) ) {
+		return null;
+	}
+	$pid    = (int) $item->get_product_id();
+	$previa = (int) $item->get_meta( '_dcvx_previa' );
+	if ( defined( 'DCMPA_PID' ) && DCMPA_PID === $pid ) {
+		return array(
+			'dcmpa'     => array(
 				'arte'     => $arte,
 				'previa'   => $previa,
 				'fundo'    => (int) $item->get_meta( '_dcvx_fundo' ),
 				'logo'     => (int) $item->get_meta( '_dcvx_logo' ),
 				'contatos' => (string) $item->get_meta( 'Contatos no mouse pad' ),
-			);
-			$data['dcmpa_uid'] = md5( uniqid( 'dcmpa', true ) );
-			return $data;
-		}
-		$kit          = function_exists( 'dckit_eh_kit' ) && dckit_eh_kit( $pid );
-		$data['dcvx'] = array(
-			'arte'   => $arte,
-			'previa' => $previa,
-			'curso'  => (string) $item->get_meta( '_dcvx_curso' ),
-			'prod'   => $kit ? 'kit' : ( $item->get_meta( '_dcvx_prod' ) ? (string) $item->get_meta( '_dcvx_prod' ) : 'caneca' ),
+			),
+			'dcmpa_uid' => md5( uniqid( 'dcmpa', true ) ),
 		);
-		if ( $kit ) {
-			$data['dcvx']['fundo'] = (int) $item->get_meta( '_dckit_fundo' );
-			$data['dcvx']['logo']  = (int) $item->get_meta( '_dckit_logo' );
-		}
-		return $data;
+	}
+	$kit = function_exists( 'dckit_eh_kit' ) && dckit_eh_kit( $pid );
+	$d   = array(
+		'arte'   => $arte,
+		'previa' => $previa,
+		'curso'  => (string) $item->get_meta( '_dcvx_curso' ),
+		'prod'   => $kit ? 'kit' : ( $item->get_meta( '_dcvx_prod' ) ? (string) $item->get_meta( '_dcvx_prod' ) : 'caneca' ),
+	);
+	if ( $kit ) {
+		$d['fundo'] = (int) $item->get_meta( '_dckit_fundo' );
+		$d['logo']  = (int) $item->get_meta( '_dckit_logo' );
+	}
+	return array( 'dcvx' => $d );
+}
+
+add_filter(
+	'woocommerce_order_again_cart_item_data',
+	function ( $data, $item ) {
+		$x = dcpc_dados_item( $item );
+		return $x ? array_merge( (array) $data, $x ) : $data;
 	},
 	10,
 	2
+);
+
+/* "Meus pedidos anteriores" na pagina do produto: o cliente (que nao ve Minha conta > Pedidos) repete um pedido com a mesma arte. */
+function dcpc_artes_anteriores( $pid, $n = 5 ) {
+	$pid = (int) $pid;
+	if ( ! $pid || ! is_user_logged_in() || ! function_exists( 'wc_get_orders' ) ) {
+		return '';
+	}
+	$ords = wc_get_orders(
+		array(
+			'customer_id' => get_current_user_id(),
+			'limit'       => 40,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+			'status'      => array( 'wc-pending', 'wc-processing', 'wc-on-hold', 'wc-completed' ),
+		)
+	);
+	$vis = array();
+	$out = '';
+	foreach ( $ords as $o ) {
+		foreach ( $o->get_items() as $iid => $it ) {
+			if ( (int) $it->get_product_id() !== $pid ) {
+				continue;
+			}
+			$arte = (int) $it->get_meta( '_dcvx_arte' );
+			$pv   = (int) $it->get_meta( '_dcvx_previa' );
+			if ( ! $arte || isset( $vis[ $arte ] ) || ! $pv || ! wp_get_attachment_url( $pv ) || ! wp_get_attachment_url( $arte ) ) {
+				continue;
+			}
+			$vis[ $arte ] = 1;
+			$url          = wp_nonce_url( add_query_arg( 'dcpc_de_novo', (int) $iid, home_url( '/' ) ), 'dcpc_de_novo_' . (int) $iid );
+			$out         .= '<div class="dcpc-an-i"><img src="' . esc_url( wp_get_attachment_url( $pv ) ) . '" alt="Arte do pedido ' . esc_attr( $o->get_order_number() ) . '" loading="lazy"><span>Pedido ' . esc_html( $o->get_order_number() ) . ' · ' . (int) $it->get_quantity() . ' unid.<br>' . esc_html( $o->get_date_created() ? $o->get_date_created()->date_i18n( 'd/m/Y' ) : '' ) . '</span><a class="dcpc-an-b" href="' . esc_url( $url ) . '">Pedir de novo</a></div>';
+			if ( count( $vis ) >= 8 ) {
+				break 2;
+			}
+		}
+	}
+	if ( '' === $out ) {
+		return '';
+	}
+	return '<style>.dcpc-an p{margin:0 0 10px;font-size:13px;color:#C9D4EA}.dcpc-an-l{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.dcpc-an-i{flex:0 0 150px;background:rgba(255,255,255,.08);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.dcpc-an-i img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#fff;display:block}.dcpc-an-i span{font-size:11.5px;color:#C9D4EA;line-height:1.35}.dcpc-an .dcpc-an-b{display:block;text-align:center;background:#F5B400;color:#0B2A5B!important;font-weight:800;font-size:13px;border-radius:8px;padding:8px;text-decoration:none}</style>'
+		. '<div class="dcmpa-sec dcpc-an" data-k="anteriores"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>' . (int) $n . '</i>Meus pedidos anteriores<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><p>Quer repetir? Clique em "Pedir de novo" e o produto vai para o carrinho com a mesma arte.</p><div class="dcpc-an-l">' . $out . '</div></div></div>';
+}
+
+/* Mouse pad: "Meus pedidos anteriores" entra como passo 5 do painel (antes do botao Pedir). */
+add_action(
+	'woocommerce_before_add_to_cart_form',
+	function () {
+		if ( ! function_exists( 'dcmpa_ativo' ) || ! dcmpa_ativo() || ! defined( 'DCMPA_PID' ) ) {
+			return;
+		}
+		$b = dcpc_artes_anteriores( DCMPA_PID, 5 );
+		if ( ! $b ) {
+			return;
+		}
+		echo '<template id="dcpc-an-mp">' . $b . '</template>'; // phpcs:ignore
+		echo '<script>(function(){var t=document.getElementById("dcpc-an-mp"),ok=document.getElementById("dcmpa-done"),R=document.getElementById("dcmpa");if(!t||!ok||!R){return;}var f=t.content.cloneNode(true);var st=f.querySelector("style");if(st){document.head.appendChild(st);}var sec=f.querySelector(".dcmpa-sec");ok.parentNode.insertBefore(sec,ok);sec.querySelector(".dcmpa-sh").addEventListener("click",function(){var ab=!sec.classList.contains("on");[].forEach.call(R.querySelectorAll(".dcmpa-sec"),function(x){x.classList.remove("on");x.querySelector(".dcmpa-sh").setAttribute("aria-expanded","false");});if(ab){sec.classList.add("on");this.setAttribute("aria-expanded","true");}});})();</script>';
+	},
+	5
+);
+
+/* Clique em "Pedir de novo": confere que o pedido e do cliente, poe no carrinho com a mesma arte e abre o carrinho. */
+add_action(
+	'wp_loaded',
+	function () {
+		if ( empty( $_GET['dcpc_de_novo'] ) ) { // phpcs:ignore
+			return;
+		}
+		$iid = absint( $_GET['dcpc_de_novo'] ); // phpcs:ignore
+		if ( ! is_user_logged_in() || ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'dcpc_de_novo_' . $iid ) || ! function_exists( 'wc_get_order_id_by_order_item_id' ) ) { // phpcs:ignore
+			wp_safe_redirect( home_url( '/' ) );
+			exit;
+		}
+		$oid = (int) wc_get_order_id_by_order_item_id( $iid );
+		$o   = $oid ? wc_get_order( $oid ) : null;
+		$it  = $o ? $o->get_item( $iid ) : null;
+		$x   = $it ? dcpc_dados_item( $it ) : null;
+		if ( ! $o || ! $it || ! $x || (int) $o->get_customer_id() !== get_current_user_id() ) {
+			wp_safe_redirect( home_url( '/' ) );
+			exit;
+		}
+		if ( null === WC()->cart ) {
+			wc_load_cart();
+		}
+		WC()->cart->add_to_cart( (int) $it->get_product_id(), max( 1, (int) $it->get_quantity() ), 0, array(), $x );
+		wp_safe_redirect( wc_get_cart_url() );
+		exit;
+	},
+	30
 );
 
 /* Checkout ("Seu pedido"): o snippet do checkout rapido poe a foto do produto; nos itens com arte (Criador e mouse pad) troca pela previa. */
