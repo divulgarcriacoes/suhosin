@@ -372,7 +372,7 @@ var fs=80,ic=fs*1.05,gi=fs*0.35,gp=fs*1.4,tw=0,i,c=document.createElement('canva
 c.width=Math.ceil(tw+20);c.height=Math.ceil(fs*1.9);g2=c.getContext('2d');var cr=escuro?'#FFFFFF':'#111111',x=10,y=Math.round(fs*0.85);g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';g2.textAlign='left';g2.textBaseline='middle';g2.fillStyle=cr;
 for(i=0;i<it.length;i++){ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);x+=it[i].w+gp;}A.ct(c,tamCont());if(QC&&A.iquad){A.iquad('ct',QC,fitCont());}}
 /* areas de impressao do telefone/Instagram e da frase da lateral (bolsa: mascaras enviadas sobre a foto) */
-var QC={bolsa:[[437.2,906.5],[1009.5,842.0],[1007.2,920.0],[437.2,1014.5]]}[window.DCVX_PROD]||null,QT={bolsa:[[212.9,455.0],[341.9,463.3],[332.9,1029.5],[204.6,989.0]]}[window.DCVX_PROD]||null;
+var QC={bolsa:[[437.2,906.5],[1009.5,842.0],[1007.2,920.0],[437.2,1014.5]]}[window.DCVX_PROD]||null,QT={bolsa:[[210.2,436.7],[339.2,445.0],[330.2,1011.2],[201.9,970.7]]}[window.DCVX_PROD]||null;
 function fitCont(){return Math.max(0.3,Math.min(1,(+$('dcstd-size-cont').value)/34*0.92));}
 function tamCont(){var L=A.lay();return (+$('dcstd-size-cont').value)/34*L.wrap*0.62;}
 tel.addEventListener('input',poeCont);ig.addEventListener('input',poeCont);
