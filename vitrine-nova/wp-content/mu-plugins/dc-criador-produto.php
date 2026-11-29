@@ -357,7 +357,7 @@ $('dcstd-lgup').addEventListener('change',function(){var f=this.files&&this.file
 $('dcstd-size-logo').addEventListener('input',function(){A.lset({k:(+this.value)/34});});
 $('dcstd-rot-logo').addEventListener('input',function(){A.lset({r:(+this.value)*Math.PI/180});});
 /* area de impressao do logo (bolsa: mascara MASCARA-LOGO + medidas do Corel): o logo abre encaixado nela, com a perspectiva da frente */
-var QL={bolsa:[[431.4,454.3],[991.2,454.3],[998.1,798.5],[433.7,839.8]]}[window.DCVX_PROD]||null;
+var QL={bolsa:[[430.5,451.7],[991.5,460.7],[999.0,795.9],[433.5,838.7]]}[window.DCVX_PROD]||null;
 function encaixa(){if(QL&&A.lquad&&A.lquad(QL)){$('dcstd-size-logo').value=Math.round(A.k()*34);$('dcstd-rot-logo').value=0;}}
 window.__dcvxLogoOk=encaixa;
 $('dcstd-center-logo').addEventListener('click',function(){if(QL){encaixa();return;}A.lset({c:1});$('dcstd-rot-logo').value=0;});
@@ -372,7 +372,7 @@ var fs=80,ic=fs*1.05,gi=fs*0.35,gp=fs*1.4,tw=0,i,c=document.createElement('canva
 c.width=Math.ceil(tw+20);c.height=Math.ceil(fs*1.9);g2=c.getContext('2d');var cr=escuro?'#FFFFFF':'#111111',x=10,y=Math.round(fs*0.85);g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';g2.textAlign='left';g2.textBaseline='middle';g2.fillStyle=cr;
 for(i=0;i<it.length;i++){ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);x+=it[i].w+gp;}A.ct(c,tamCont());if(QC&&A.iquad){A.iquad('ct',QC,fitCont());}}
 /* areas de impressao do telefone/Instagram e da frase da lateral (bolsa: mascaras enviadas sobre a foto) */
-var QC={bolsa:[[422.2,910.9],[1039.4,839.8],[1037.1,915.5],[424.5,1014.1]]}[window.DCVX_PROD]||null,QT={bolsa:[[222.6,461.2],[332.7,468.1],[328.1,1023.3],[208.8,984.3]]}[window.DCVX_PROD]||null;
+var QC={bolsa:[[445.2,905.8],[1017.5,841.3],[1015.2,919.3],[445.2,1013.8]]}[window.DCVX_PROD]||null,QT={bolsa:[[212.9,455.0],[341.9,463.3],[332.9,1029.5],[204.6,989.0]]}[window.DCVX_PROD]||null;
 function fitCont(){return Math.max(0.3,Math.min(1,(+$('dcstd-size-cont').value)/34*0.92));}
 function tamCont(){var L=A.lay();return (+$('dcstd-size-cont').value)/34*L.wrap*0.62;}
 tel.addEventListener('input',poeCont);ig.addEventListener('input',poeCont);
