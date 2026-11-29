@@ -57,6 +57,12 @@ function dcpc_render( $prod ) {
 			'mascara' => dcvx_rel( (string) wp_get_attachment_url( 122138 ) ),
 			'pedir'   => dcvx_pedir_dados(),
 		);
+		// Caneca: pedido minimo e preco por faixa de quantidade (metas _dcvx_min_qty e _dcvx_faixas do produto ARTE-CANECA).
+		if ( ! empty( $dados['pedir']['ok'] ) && function_exists( 'dcvx_faixas' ) && function_exists( 'wc_get_product_id_by_sku' ) ) {
+			$cpid                     = (int) wc_get_product_id_by_sku( 'ARTE-CANECA' );
+			$dados['pedir']['min']    = max( 1, (int) get_post_meta( $cpid, '_dcvx_min_qty', true ) );
+			$dados['pedir']['faixas'] = dcvx_faixas( $cpid );
+		}
 		$js = array();
 		if ( function_exists( 'dcvx_skus' ) && function_exists( 'wc_get_product_id_by_sku' ) ) {
 			$skus = dcvx_skus();
