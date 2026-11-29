@@ -186,6 +186,7 @@ add_action(
 #dcmpa .dcmpa-aviso{margin:14px 0 0;text-align:center;font-size:13.5px;color:#FFE3A3}
 #dcmpa .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
 #dcmpa .dcmpa-msg.ok{color:#9CF0B8}
+#dcmpa .dcpc-fd{display:flex;align-items:center;gap:14px;border:2px dashed rgba(255,255,255,.55);border-radius:16px;padding:14px 16px;cursor:pointer;background:rgba(255,255,255,.06);color:#fff;margin-top:10px}#dcmpa .dcpc-fd:hover{border-color:#F5B400;background:rgba(255,255,255,.12)}#dcmpa .dcpc-fd i{flex:0 0 64px;height:44px;border-radius:8px;background:rgba(255,255,255,.15) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-style:normal}#dcmpa .dcpc-fd b{display:block;font-size:16px;color:#fff!important}#dcmpa .dcpc-fd small{display:block;color:#C9D3E8!important;font-size:12.5px;margin-top:2px;line-height:1.4}#dcmpa .dcpc-fsub{margin:12px 0 0;font-size:13px;font-weight:700;color:#C9D4EA}
 </style>
 <section id="dcmpa" aria-label="Monte a arte do seu mouse pad">
 	<span class="dcmpa-top">MOUSE PAD PERSONALIZADO</span>
@@ -217,9 +218,10 @@ add_action(
 			<?php endforeach; ?>
 			</div>
 			<p class="dcmpa-vazio" id="dcmpa-vazio">Nenhuma arte com essa palavra. Tente outra, ou envie a sua imagem.</p>
+			<label class="dcpc-fd"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></i><span><b>Ou envie a sua imagem</b><small>Uma imagem do seu computador ou celular. O mouse pad tem 23 x 22 cm: use imagem de boa qualidade.</small></span><input type="file" id="dcmpa-up" accept="image/png,image/jpeg,image/webp"></label>
+			<p class="dcpc-fsub">Ou use só uma cor (digite o código ou clique no quadrado)</p>
 			<div class="dcmpa-lin">
-				<label class="dcmpa-btn">Enviar minha imagem<input type="file" id="dcmpa-up" accept="image/png,image/jpeg,image/webp"></label>
-				<span style="font-size:13px;color:#C9D4EA">ou cor lisa</span><input type="color" id="dcmpa-cor" value="#0B2A5B" aria-label="Cor lisa"><input type="text" id="dcmpa-hex" class="dcmpa-hex" value="#0B2A5B" maxlength="7" spellcheck="false" aria-label="Código da cor (hexadecimal)" placeholder="#0B2A5B">
+				<input type="color" id="dcmpa-cor" value="#0B2A5B" aria-label="Cor lisa"><input type="text" id="dcmpa-hex" class="dcmpa-hex" value="#0B2A5B" maxlength="7" spellcheck="false" aria-label="Código da cor (hexadecimal)" placeholder="#0B2A5B">
 			</div>
 			</div></div>
 			<div class="dcmpa-sec" data-k="logo"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>2</i>Logo<b class="seta">&#9662;</b></button><div class="dcmpa-sb">
