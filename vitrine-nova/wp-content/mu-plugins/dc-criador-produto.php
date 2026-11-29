@@ -436,6 +436,85 @@ add_action(
 	999
 );
 
+/* Pedido: grava a arte e a previa do item do Criador (caneca, caneca 2, bolsa, pasta) para a producao, as telas de Pedidos de Arte e o "Comprar de novo". O kit grava pelo dc-kit-matricula. */
+add_action(
+	'woocommerce_checkout_create_order_line_item',
+	function ( $oi, $key, $v ) {
+		if ( empty( $v['dcvx'] ) || ! is_array( $v['dcvx'] ) ) {
+			return;
+		}
+		if ( function_exists( 'dckit_eh_kit' ) && dckit_eh_kit( $v['product_id'] ) ) {
+			return;
+		}
+		$d  = $v['dcvx'];
+		$k  = isset( $d['prod'] ) ? (string) $d['prod'] : 'caneca';
+		$nm = array( 'caneca' => 'da caneca', 'caneca2' => 'da caneca', 'pasta' => 'da pasta', 'bolsa' => 'da bolsa' );
+		$nm = isset( $nm[ $k ] ) ? $nm[ $k ] : '';
+		if ( ! empty( $d['arte'] ) ) {
+			$oi->add_meta_data( '_dcvx_arte', (int) $d['arte'], true );
+			$u = wp_get_attachment_url( (int) $d['arte'] );
+			if ( $u ) {
+				$oi->add_meta_data( 'Arte ' . $nm, $u, true );
+			}
+		}
+		if ( ! empty( $d['previa'] ) ) {
+			$oi->add_meta_data( '_dcvx_previa', (int) $d['previa'], true );
+			$u = wp_get_attachment_url( (int) $d['previa'] );
+			if ( $u ) {
+				$oi->add_meta_data( 'Prévia ' . $nm, $u, true );
+			}
+		}
+		$oi->add_meta_data( '_dcvx_curso', isset( $d['curso'] ) ? (string) $d['curso'] : '', true );
+		$oi->add_meta_data( '_dcvx_prod', $k, true );
+	},
+	30,
+	3
+);
+
+/* "Comprar de novo" (Minha conta > Pedidos): o botao aparece tambem em pedido em andamento, e o item volta para o carrinho com a MESMA arte. */
+add_filter(
+	'woocommerce_valid_order_statuses_for_order_again',
+	function ( $s ) {
+		return array_values( array_unique( array_merge( (array) $s, array( 'completed', 'processing', 'on-hold' ) ) ) );
+	}
+);
+add_filter(
+	'woocommerce_order_again_cart_item_data',
+	function ( $data, $item ) {
+		$arte = (int) $item->get_meta( '_dcvx_arte' );
+		if ( ! $arte || ! wp_get_attachment_url( $arte ) ) {
+			return $data;
+		}
+		$pid    = (int) $item->get_product_id();
+		$previa = (int) $item->get_meta( '_dcvx_previa' );
+		if ( defined( 'DCMPA_PID' ) && DCMPA_PID === $pid ) {
+			$data['dcmpa']     = array(
+				'arte'     => $arte,
+				'previa'   => $previa,
+				'fundo'    => (int) $item->get_meta( '_dcvx_fundo' ),
+				'logo'     => (int) $item->get_meta( '_dcvx_logo' ),
+				'contatos' => (string) $item->get_meta( 'Contatos no mouse pad' ),
+			);
+			$data['dcmpa_uid'] = md5( uniqid( 'dcmpa', true ) );
+			return $data;
+		}
+		$kit          = function_exists( 'dckit_eh_kit' ) && dckit_eh_kit( $pid );
+		$data['dcvx'] = array(
+			'arte'   => $arte,
+			'previa' => $previa,
+			'curso'  => (string) $item->get_meta( '_dcvx_curso' ),
+			'prod'   => $kit ? 'kit' : ( $item->get_meta( '_dcvx_prod' ) ? (string) $item->get_meta( '_dcvx_prod' ) : 'caneca' ),
+		);
+		if ( $kit ) {
+			$data['dcvx']['fundo'] = (int) $item->get_meta( '_dckit_fundo' );
+			$data['dcvx']['logo']  = (int) $item->get_meta( '_dckit_logo' );
+		}
+		return $data;
+	},
+	10,
+	2
+);
+
 /* Carrinho e checkout: a miniatura do item do Criador e a previa da arte (igual ao mouse pad). */
 add_filter(
 	'woocommerce_cart_item_thumbnail',
