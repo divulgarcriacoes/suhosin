@@ -37,7 +37,7 @@ function dcpc_render( $prod ) {
 		if ( ! function_exists( 'dcvx_css' ) || ! function_exists( 'dcvx_cursos' ) ) {
 			return '<p style="background:#F4F5F8;border-radius:12px;padding:14px">O montador está em manutenção. Tente de novo em alguns minutos.</p>';
 		}
-		if ( ! is_user_logged_in() || ! function_exists( 'dcomp_fr' ) || ! dcomp_fr() ) {
+		if ( ! is_user_logged_in() || ! ( ( function_exists( 'dcomp_fr' ) && dcomp_fr() ) || ( function_exists( 'dcom_fr_atual' ) && (int) dcom_fr_atual() > 0 ) ) ) {
 			return '<div style="background:#0F2547;color:#fff;border-radius:20px;padding:28px;text-align:center"><h2 style="color:#fff;margin:0 0 8px">Entre na sua conta para montar a arte</h2><p style="margin:0 0 16px;color:#C9D3E8">O montador usa o logo e os cursos da sua escola.</p><a href="' . esc_url( wp_login_url( get_permalink() ) ) . '" style="display:inline-block;background:#F5B400;color:#0B2A5B;font-weight:800;border-radius:12px;padding:13px 22px;text-decoration:none">Entrar</a></div>';
 		}
 		$up  = wp_upload_dir();
