@@ -22,10 +22,10 @@ const DCMPA_H    = 1320;
 function dcmpa_artes() {
 	return array(
 		array( 122047, 'Tecnologia azul brilhante', 'tecnologia azul circuito digital brilhante computador' ),
-		array( 122048, 'Circuito futurista', 'circuito futurista tecnologia azul ciano computador' ),
+		array( 122180, 'Azulejos vermelhos 3D', 'azulejos vermelhos 3d futurista parede tecnologia' ),
 		array( 122049, 'Placa-mãe azul', 'placa mae computador azul roxo circuito tecnologia informatica' ),
 		array( 122051, 'Rede de conexões', 'rede conexoes pontos linhas verde ciano tecnologia internet' ),
-		array( 122052, 'Tecnologia abstrata', 'tecnologia abstrata pontos laranja azul rede' ),
+		array( 122179, 'Vermelho com linhas', 'vermelho escuro linhas particulas abstrato tecnologia' ),
 		array( 122165, 'Tecnológico azul', 'tecnologico azul circuito digital tecnologia' ),
 		array( 122161, 'Tecnologia moderna', 'tecnologia moderna azul linhas digital' ),
 		array( 122166, 'Laranja pontilhado', 'laranja pontilhado pontos abstrato quente vermelho' ),
