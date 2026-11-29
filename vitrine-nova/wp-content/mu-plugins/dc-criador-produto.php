@@ -53,8 +53,8 @@ function dcpc_render( $prod ) {
 		$dados = array(
 			'cursos'  => $cursos,
 			'escola'  => dcvx_escola(),
-			'foto'    => dcvx_rel( (string) wp_get_attachment_url( 120770 ) ),
-			'mascara' => dcvx_rel( (string) wp_get_attachment_url( 120769 ) ),
+			'foto'    => dcvx_rel( (string) wp_get_attachment_url( 122139 ) ),
+			'mascara' => dcvx_rel( (string) wp_get_attachment_url( 122138 ) ),
 			'pedir'   => dcvx_pedir_dados(),
 		);
 		$js = array();
