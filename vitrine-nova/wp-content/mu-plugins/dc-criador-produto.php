@@ -417,25 +417,6 @@ add_action(
 	5
 );
 
-/* DIAGNOSTICO TEMPORARIO: guarda os avisos de erro do carrinho (texto) para achar o que trava o checkout. */
-add_action(
-	'woocommerce_check_cart_items',
-	function () {
-		if ( ! function_exists( 'wc_get_notices' ) ) {
-			return;
-		}
-		$n = wc_get_notices( 'error' );
-		if ( $n ) {
-			$t = array();
-			foreach ( $n as $x ) {
-				$t[] = wp_strip_all_tags( is_array( $x ) ? $x['notice'] : $x );
-			}
-			update_option( 'dcpc_dbg', array( 'quando' => current_time( 'mysql' ), 'erros' => $t ), false );
-		}
-	},
-	999
-);
-
 /* Pedido: grava a arte e a previa do item do Criador (caneca, caneca 2, bolsa, pasta) para a producao, as telas de Pedidos de Arte e o "Comprar de novo". O kit grava pelo dc-kit-matricula. */
 add_action(
 	'woocommerce_checkout_create_order_line_item',
