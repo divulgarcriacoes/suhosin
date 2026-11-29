@@ -372,9 +372,13 @@ var ch=$('dcstd-qch'),tot=$('dcstd-tot'),ok=$('dcstd-ok');
 function sinc(){var oq=$('dcvx-qch'),ot=$('dcvx-tot'),ob=$('dcvx-buy');if(!oq||!ob){return;}
 if(ch.children.length!==oq.children.length){ch.innerHTML='';[].forEach.call(oq.children,function(o){var b=document.createElement('button');b.type='button';b.addEventListener('click',function(){o.click();sinc();});ch.appendChild(b);});}
 [].forEach.call(oq.children,function(o,i){var b=ch.children[i];if(b.innerHTML!==o.innerHTML){b.innerHTML=o.innerHTML;}b.classList.toggle('on',o.classList.contains('on'));});
-var h=ot?ot.innerHTML.replace(/^(\d+) x /,'$1 unid. × '):'';if(tot.innerHTML!==h){tot.innerHTML=h;}if(ok.textContent!==ob.textContent){ok.textContent=ob.textContent;}ok.disabled=ob.disabled;}
+var h=ot?ot.innerHTML.replace(/^(\d+) x /,'$1 unid. × '):'';if(tot.innerHTML!==h){tot.innerHTML=h;}if(ok.textContent!==ob.textContent){ok.textContent=ob.textContent;}ok.disabled=ob.disabled;if(typeof barra==='function'){barra(ob.disabled);}}
 var bx=$('dcvx-buybox');if(bx&&window.MutationObserver){new MutationObserver(sinc).observe(bx,{subtree:true,childList:true,characterData:true,attributes:true});}
 ok.addEventListener('click',function(){var ob=$('dcvx-buy');if(ob&&!ob.disabled){ob.click();}});
+/* barra de carregamento enquanto o pedido sobe (arte + previa) */
+var br=document.createElement('div');br.id='dcstd-bar';br.innerHTML='<div class="tr"><i></i></div><p></p>';ok.parentNode.insertBefore(br,ok.nextSibling);var bst=document.createElement('style');bst.textContent='#dcstd-bar{display:none;margin-top:10px}#dcstd-bar.on{display:block}#dcstd-bar .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}#dcstd-bar i{display:block;height:100%;width:0;background:#F5B400;border-radius:99px;transition:width .4s}#dcstd-bar p{margin:6px 0 0;font-size:13px;color:#C9D4EA;text-align:center}';document.head.appendChild(bst);
+var bt0=0,btm=null;function barra(on){var i=br.querySelector('i'),t=br.querySelector('p');if(on&&!btm){bt0=Date.now();br.classList.add('on');btm=setInterval(function(){var s=(Date.now()-bt0)/1000,pc=Math.min(95,100*(1-Math.exp(-s/8)));i.style.width=pc.toFixed(0)+'%';t.textContent=(s<3?'Preparando a arte…':(s<12?'Enviando a arte e a prévia…':'Colocando no carrinho…'))+' '+pc.toFixed(0)+'%';},300);}else if(!on&&btm){clearInterval(btm);btm=null;i.style.width='100%';setTimeout(function(){br.classList.remove('on');i.style.width='0';},600);}}
+window.addEventListener('pagehide',function(){if(btm){br.querySelector('i').style.width='100%';}});
 /* comeca igual ao mouse pad: primeira arte, logo automatico e o contato da escola */
 sinc();setTimeout(sinc,500);poeLogo();poeCont();var tn=0;(function ini(){var t0=ts.firstChild;if(t0&&document.querySelector('#dcvx-txg button')){t0.click();return;}if(++tn<40){setTimeout(ini,250);}})();
 })();
@@ -411,6 +415,25 @@ add_action(
 		}
 	},
 	5
+);
+
+/* DIAGNOSTICO TEMPORARIO: guarda os avisos de erro do carrinho (texto) para achar o que trava o checkout. */
+add_action(
+	'woocommerce_check_cart_items',
+	function () {
+		if ( ! function_exists( 'wc_get_notices' ) ) {
+			return;
+		}
+		$n = wc_get_notices( 'error' );
+		if ( $n ) {
+			$t = array();
+			foreach ( $n as $x ) {
+				$t[] = wp_strip_all_tags( is_array( $x ) ? $x['notice'] : $x );
+			}
+			update_option( 'dcpc_dbg', array( 'quando' => current_time( 'mysql' ), 'erros' => $t ), false );
+		}
+	},
+	999
 );
 
 /* Carrinho: mostra a arte e a previa do item do Criador, igual ao mouse pad. */
