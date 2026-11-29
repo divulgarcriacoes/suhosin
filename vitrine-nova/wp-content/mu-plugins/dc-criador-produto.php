@@ -357,7 +357,7 @@ $('dcstd-lgup').addEventListener('change',function(){var f=this.files&&this.file
 $('dcstd-size-logo').addEventListener('input',function(){A.lset({k:(+this.value)/34});});
 $('dcstd-rot-logo').addEventListener('input',function(){A.lset({r:(+this.value)*Math.PI/180});});
 /* area de impressao do logo (bolsa: mascara MASCARA-LOGO + medidas do Corel): o logo abre encaixado nela, com a perspectiva da frente */
-var QL={bolsa:[[430.5,451.7],[991.5,460.7],[999.0,795.9],[433.5,838.7]]}[window.DCVX_PROD]||null;
+var QL={bolsa:[[432.7,454.0],[993.7,463.0],[1001.2,798.3],[435.7,841.0]]}[window.DCVX_PROD]||null;
 function encaixa(){if(QL&&A.lquad&&A.lquad(QL)){$('dcstd-size-logo').value=Math.round(A.k()*34);$('dcstd-rot-logo').value=0;}}
 window.__dcvxLogoOk=encaixa;
 $('dcstd-center-logo').addEventListener('click',function(){if(QL){encaixa();return;}A.lset({c:1});$('dcstd-rot-logo').value=0;});
