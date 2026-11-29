@@ -361,9 +361,10 @@ var QL={bolsa:[[432.7,454.0],[993.7,463.0],[1001.2,798.3],[435.7,841.0]]}[window
 function encaixa(){if(QL&&A.lquad&&A.lquad(QL)){$('dcstd-size-logo').value=Math.round(A.k()*34);$('dcstd-rot-logo').value=0;}}
 window.__dcvxLogoOk=encaixa;
 $('dcstd-center-logo').addEventListener('click',function(){if(QL){encaixa();return;}A.lset({c:1});$('dcstd-rot-logo').value=0;});
-/* 3 telefone e instagram (mesmo desenho do mouse pad: icone + texto, numa linha) */
+/* 3 telefone e instagram: icone + texto, numa linha (icone do WhatsApp igual ao da pasta do kit) */
+function icWa(g,x,y,s,c){g.save();g.translate(x,y);var u=s/100;g.strokeStyle=c;g.fillStyle=c;/* balao: circulo com o rabinho embaixo a esquerda */g.lineWidth=8*u;g.lineJoin='round';g.beginPath();g.arc(0,0,40*u,Math.PI*0.80,Math.PI*0.66+Math.PI*2,false);g.lineTo(-43*u,44*u);g.closePath();g.stroke();/* telefone */g.beginPath();g.moveTo(-17*u,-23*u);g.bezierCurveTo(-23*u,-22*u,-27*u,-15*u,-25*u,-7*u);g.bezierCurveTo(-21*u,9*u,-9*u,21*u,7*u,25*u);g.bezierCurveTo(15*u,27*u,22*u,23*u,23*u,17*u);g.lineTo(24*u,12*u);g.bezierCurveTo(24*u,10*u,23*u,8*u,21*u,7*u);g.lineTo(12*u,3*u);g.bezierCurveTo(10*u,2*u,8*u,3*u,7*u,4*u);g.lineTo(3*u,9*u);g.bezierCurveTo(-5*u,5*u,-11*u,-1*u,-15*u,-9*u);g.lineTo(-10*u,-13*u);g.bezierCurveTo(-9*u,-14*u,-8*u,-16*u,-9*u,-18*u);g.lineTo(-13*u,-27*u);g.bezierCurveTo(-14*u,-28*u,-15*u,-29*u,-17*u,-23*u);g.closePath();g.fill();g.restore();}
 function ico(c2,k,x,y,s,cr){var cx=x+s/2,r;c2.save();c2.strokeStyle=cr;c2.fillStyle=cr;c2.lineWidth=s*0.1;c2.lineCap='round';c2.lineJoin='round';
-if(k==='wa'){r=s*0.44;c2.beginPath();c2.arc(cx,y,r,0,Math.PI*2);c2.stroke();c2.beginPath();c2.moveTo(x+s*0.1,y+s*0.5);c2.lineTo(x+s*0.04,y+s*0.82);c2.lineTo(x+s*0.34,y+s*0.68);c2.stroke();c2.lineWidth=s*0.15;c2.beginPath();c2.arc(cx+s*0.02,y-s*0.02,s*0.17,Math.PI*0.12,Math.PI*0.78);c2.stroke();}
+if(k==='wa'){c2.restore();icWa(c2,cx,y,s,cr);return;}
 else{var q=s*0.84,x0=x+(s-q)/2,y0=y-q/2,rr=q*0.28;c2.beginPath();c2.moveTo(x0+rr,y0);c2.lineTo(x0+q-rr,y0);c2.arcTo(x0+q,y0,x0+q,y0+rr,rr);c2.lineTo(x0+q,y0+q-rr);c2.arcTo(x0+q,y0+q,x0+q-rr,y0+q,rr);c2.lineTo(x0+rr,y0+q);c2.arcTo(x0,y0+q,x0,y0+q-rr,rr);c2.lineTo(x0,y0+rr);c2.arcTo(x0,y0,x0+rr,y0,rr);c2.closePath();c2.stroke();c2.beginPath();c2.arc(cx,y,q*0.2,0,Math.PI*2);c2.stroke();c2.beginPath();c2.arc(x0+q*0.78,y0+q*0.22,q*0.05,0,Math.PI*2);c2.fill();}
 c2.restore();}
 var tel=$('dcstd-tel'),ig=$('dcstd-ig');tel.value=E.tel||'';ig.value=E.ig||'';
