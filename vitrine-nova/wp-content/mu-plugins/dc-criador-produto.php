@@ -145,7 +145,7 @@ function dcpc_cab_dados() {
 	return array(
 		'caneca'  => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Tamanho' => '325 ml', 'Material' => 'Cerâmica branca AAA', 'Gravação' => 'Sublimação, colorido', 'Arte' => '21 x 9,5 cm (300 dpi)' ) ),
 		'caneca2' => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Modelo' => 'Caneca empilhável', 'Material' => 'Cerâmica', 'Gravação' => 'Sublimação, colorido', 'Arte' => '19,8 x 12,9 cm (300 dpi)' ) ),
-		'bolsa'   => array( 'Bolsa personalizada', 'Monte a arte da sua bolsa', array( 'Tamanho' => '40 x 33 cm', 'Material' => 'Nylon', 'Gravação' => 'Sublimação, colorido', 'Arte' => '40 x 33 cm (120 dpi)' ) ),
+		'bolsa'   => array( 'Bolsa personalizada', 'Monte a arte da sua bolsa', array( 'Tamanho' => '45 x 30 x 8 cm', 'Material' => 'Nylon 600 (estrutura) e 300 (estampa)', 'Gravação' => 'Sublimação, colorido', 'Estampa' => '100% personalizada' ) ),
 	);
 }
 
