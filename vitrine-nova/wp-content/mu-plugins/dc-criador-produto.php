@@ -355,7 +355,11 @@ if(ks.length){tile('auto','Automático','<i>Auto</i>');ks.forEach(function(k){ti
 $('dcstd-lgup').addEventListener('change',function(){var f=this.files&&this.files[0],x=$('dcvx-lgin');if(!f||!x||!window.DataTransfer){return;}var d=new DataTransfer();d.items.add(f);x.files=d.files;x.dispatchEvent(new Event('change',{bubbles:true}));lv='file';[].forEach.call(lvb.children,function(y){y.classList.remove('on');});this.value='';});
 $('dcstd-size-logo').addEventListener('input',function(){A.lset({k:(+this.value)/34});});
 $('dcstd-rot-logo').addEventListener('input',function(){A.lset({r:(+this.value)*Math.PI/180});});
-$('dcstd-center-logo').addEventListener('click',function(){A.lset({c:1});$('dcstd-rot-logo').value=0;});
+/* area de impressao do logo (bolsa: mascara MASCARA-LOGO + medidas do Corel): o logo abre encaixado nela, com a perspectiva da frente */
+var QL={bolsa:[[481.3,530.7],[970.8,504.6],[977.7,792.1],[483.7,859.2]]}[window.DCVX_PROD]||null;
+function encaixa(){if(QL&&A.lquad&&A.lquad(QL)){$('dcstd-size-logo').value=Math.round(A.k()*34);$('dcstd-rot-logo').value=0;}}
+window.__dcvxLogoOk=encaixa;
+$('dcstd-center-logo').addEventListener('click',function(){if(QL){encaixa();return;}A.lset({c:1});$('dcstd-rot-logo').value=0;});
 /* 3 telefone e instagram (mesmo desenho do mouse pad: icone + texto, numa linha) */
 function ico(c2,k,x,y,s,cr){var cx=x+s/2,r;c2.save();c2.strokeStyle=cr;c2.fillStyle=cr;c2.lineWidth=s*0.1;c2.lineCap='round';c2.lineJoin='round';
 if(k==='wa'){r=s*0.44;c2.beginPath();c2.arc(cx,y,r,0,Math.PI*2);c2.stroke();c2.beginPath();c2.moveTo(x+s*0.1,y+s*0.5);c2.lineTo(x+s*0.04,y+s*0.82);c2.lineTo(x+s*0.34,y+s*0.68);c2.stroke();c2.lineWidth=s*0.15;c2.beginPath();c2.arc(cx+s*0.02,y-s*0.02,s*0.17,Math.PI*0.12,Math.PI*0.78);c2.stroke();}
