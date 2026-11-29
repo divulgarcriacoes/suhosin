@@ -2,7 +2,7 @@
 /**
  * "PERSONALIZE DO SEU JEITO" na página inicial das lojas Ouro (28/11/2026), logo abaixo do destaque do Kit Matrícula.
  * Cartões dos produtos que a escola personaliza no painel (Criador de Artes): pasta, bolsa, caneca, caneca 2 e mouse pad.
- * Mostra 4 e o resto abre em "Ver mais produtos" (fotos com loading=lazy: as escondidas só carregam quando abrem).
+ * Mostra todos a vista, 5 por linha (o "Ver mais produtos" so entra acima de 20) (fotos com loading=lazy: as escondidas só carregam quando abrem).
  * Cada cartão abre o painel já no produto (?prod=...); o mouse pad abre a página do produto, onde está o montador.
  * Entra pelo filtro dckit_vitrine_extra (fim de dckit_vitrine_destaque, em dc-kit-matricula.php).
  * Para acrescentar um produto: uma linha em dcpers_itens().
@@ -60,7 +60,7 @@ add_filter(
 		$lf  = (int) $lf;
 		$out = '<style id="dcpers-css">.dcpers{background:linear-gradient(120deg,#0F2547,#0B1830);color:#fff;border-radius:24px;padding:28px 30px 30px;margin:0 0 18px}'
 			. '.dcpers h2{font-size:34px;line-height:1.1;margin:0 0 6px;color:#fff;letter-spacing:.01em;text-transform:uppercase}.dcpers .sub{margin:0 0 20px;color:#C9D3E8;font-size:15px}'
-			. '.dcpers-g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}'
+			. '.dcpers-g{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}@media(max-width:1200px){.dcpers-g{grid-template-columns:repeat(3,1fr)}}'
 			. '.dcpers-c{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none!important;color:#0B1F3F!important;transition:transform .15s,box-shadow .15s}.dcpers-c:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.28)}'
 			. '.dcpers-c[hidden]{display:none}'
 			. '.dcpers-c .im{aspect-ratio:1/1;background:#F2F4F8;display:block}.dcpers-c img{width:100%;height:100%;object-fit:cover;display:block}'
@@ -74,12 +74,12 @@ add_filter(
 		foreach ( $itens as $i ) {
 			++$n;
 			$link = ( false !== strpos( $i[3], '/produto/' ) && $lf ) ? add_query_arg( 'lf', $lf, $i[3] ) : $i[3];
-			$out .= '<a class="dcpers-c" href="' . esc_url( $link ) . '"' . ( $n > 4 ? ' hidden data-mais="1"' : '' ) . '>'
+			$out .= '<a class="dcpers-c" href="' . esc_url( $link ) . '"' . ( $n > 20 ? ' hidden data-mais="1"' : '' ) . '>'
 				. '<span class="im">' . ( $i[2] ? '<img src="' . esc_url( $i[2] ) . '" alt="' . esc_attr( $i[0] ) . '" loading="lazy" decoding="async">' : '' ) . '</span>'
 				. '<span class="tx"><b>' . esc_html( $i[0] ) . '</b><span class="d">' . esc_html( $i[1] ) . '</span><span class="bt">' . esc_html( $i[4] ) . '</span></span></a>';
 		}
 		$out .= '</div>';
-		if ( $n > 4 ) {
+		if ( $n > 20 ) {
 			$out .= '<button type="button" class="dcpers-m" id="dcpers-m" aria-expanded="false">Ver mais produtos</button>'
 				. '<script>(function(){var b=document.getElementById("dcpers-m");if(!b){return;}b.addEventListener("click",function(){[].forEach.call(document.querySelectorAll("#dcpers [data-mais]"),function(c){c.hidden=false;});b.style.display="none";b.setAttribute("aria-expanded","true");});})();</script>';
 		}
