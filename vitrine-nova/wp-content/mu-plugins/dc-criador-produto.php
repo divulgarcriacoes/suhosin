@@ -436,6 +436,19 @@ add_action(
 	999
 );
 
+/* Carrinho e checkout: a miniatura do item do Criador e a previa da arte (igual ao mouse pad). */
+add_filter(
+	'woocommerce_cart_item_thumbnail',
+	function ( $thumb, $it ) {
+		if ( ! empty( $it['dcvx']['previa'] ) && wp_attachment_is_image( (int) $it['dcvx']['previa'] ) ) {
+			return wp_get_attachment_image( (int) $it['dcvx']['previa'], 'woocommerce_thumbnail' );
+		}
+		return $thumb;
+	},
+	99,
+	2
+);
+
 /* Carrinho: mostra a arte e a previa do item do Criador, igual ao mouse pad. */
 add_filter(
 	'woocommerce_get_item_data',
