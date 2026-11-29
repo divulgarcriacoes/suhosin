@@ -375,7 +375,7 @@ if(bb){bb.addEventListener('click',function(){
 if(erro||!FD||!P.ok){alert('A prévia ainda não carregou. Tente de novo em instantes.');return;}
 var q=Math.max(P.min||1,Math.min(5000,parseInt(bq.value,10)||(P.min||1))),c=D.cursos[sel]||SEM;
 bb.disabled=true;bb.textContent='Enviando o pedido...';
-showSel=false;draw();var cp=document.createElement('canvas');cp.width=N;cp.height=N;cp.getContext('2d').drawImage(cv,0,0);showSel=true;draw();
+showSel=false;draw();var cp=document.createElement('canvas');cp.width=Math.min(N,992);cp.height=cp.width;cp.getContext('2d').drawImage(cv,0,0,cp.width,cp.height);showSel=true;draw();
 Promise.all([blobDe(cp),blobDe(impressao(c))]).then(function(bl){
 var fd=new FormData();fd.append('action',P.action||'dcvx_pedir');fd.append('n',P.nonce);fd.append('qtd',q);fd.append('curso',(c.n||'').trim()||'Sem curso');fd.append('prod',PRD.tipo);fd.append('previa',bl[0],'previa.png');fd.append('arte',bl[1],'arte.png');
 return fetch(P.url,{method:'POST',body:fd,credentials:'same-origin'});

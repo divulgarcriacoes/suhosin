@@ -382,6 +382,40 @@ DCSTDJS;
 	return '<script>' . $js . '</script>';
 }
 
+/* Pedido do Criador (caneca, pasta, bolsa): a arte e a previa sobem sem gerar miniaturas (o upload fica rapido). */
+add_filter(
+	'intermediate_image_sizes_advanced',
+	function ( $s ) {
+		if ( wp_doing_ajax() && isset( $_POST['action'] ) && 'dcvx_pedir' === $_POST['action'] ) { // phpcs:ignore
+			return array();
+		}
+		return $s;
+	}
+);
+
+/* Carrinho: mostra a arte e a previa do item do Criador, igual ao mouse pad. */
+add_filter(
+	'woocommerce_get_item_data',
+	function ( $d, $it ) {
+		if ( empty( $it['dcvx'] ) || ! is_array( $it['dcvx'] ) ) {
+			return $d;
+		}
+		$nm = array( 'caneca' => 'da caneca', 'caneca2' => 'da caneca', 'pasta' => 'da pasta', 'bolsa' => 'da bolsa' );
+		$k  = isset( $it['dcvx']['prod'] ) ? (string) $it['dcvx']['prod'] : 'caneca';
+		$a  = ! empty( $it['dcvx']['arte'] ) ? wp_get_attachment_url( (int) $it['dcvx']['arte'] ) : '';
+		$p  = ! empty( $it['dcvx']['previa'] ) ? wp_get_attachment_url( (int) $it['dcvx']['previa'] ) : '';
+		if ( $a ) {
+			$d[] = array( 'key' => 'Arte ' . ( isset( $nm[ $k ] ) ? $nm[ $k ] : '' ), 'display' => '<a href="' . esc_url( $a ) . '" target="_blank" rel="noopener"><b>ver arte</b></a>' );
+		}
+		if ( $p ) {
+			$d[] = array( 'key' => 'Prévia', 'display' => '<a href="' . esc_url( $p ) . '" target="_blank" rel="noopener"><b>ver prévia</b></a>' );
+		}
+		return $d;
+	},
+	10,
+	2
+);
+
 add_shortcode(
 	'dcvx_produto',
 	function ( $a ) {
