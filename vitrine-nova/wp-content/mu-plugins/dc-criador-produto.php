@@ -319,7 +319,7 @@ DCSTDCSS;
 function dcpc_std_js() {
 	$js = <<<'DCSTDJS'
 (function(){
-var R=document.getElementById('dcstd'),A=window.__dcvx;if(!R||!A){return;}
+var R=document.getElementById('dcstd'),A=window.__dcvx;if(!R||!A){return;}window.__dcvxSemAlca=1;
 var $=function(i){return document.getElementById(i);},E=window.DCPC_ESC||{},LG=E.logos||{},F=window.DCPC_FUNDOS||[],escuro=true,lv='auto';
 var cv=$('dcvx-cv');if(cv){R.querySelector('.dcmpa-prev').insertBefore(cv,R.querySelector('.dcmpa-dica'));}
 function abre(sec){[].forEach.call(R.querySelectorAll('.dcmpa-sec'),function(x){x.classList.toggle('on',x===sec);x.querySelector('.dcmpa-sh').setAttribute('aria-expanded',x===sec?'true':'false');});}
