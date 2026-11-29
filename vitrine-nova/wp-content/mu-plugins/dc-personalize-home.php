@@ -34,7 +34,7 @@ function dcpers_itens() {
 		return $u ? $u : add_query_arg( 'prod', $prod, $painel );
 	};
 	return array(
-		array( 'Kit escolar', 'Pasta em nylon, squeeze 500 ml e bloco com post-it', '/wp-content/uploads/2026/11/pasta-escolar.jpg', $pg( 'ARTE-PASTA', 'pasta' ), 'Montar o meu kit' ),
+		array( 'Kit escolar', 'Pasta em nylon, squeeze 500 ml e bloco com post-it', '/wp-content/uploads/2026/11/Kit-promocional-TECH-em-estudio-clean.jpg', $pg( 'ARTE-PASTA', 'pasta' ), 'Montar o meu kit' ),
 		array( 'Bolsa escolar', 'Bolsa com o logo e as cores da escola', '/wp-content/uploads/2026/11/pastabolsa.jpg', $pg( 'ARTE-BOLSA', 'bolsa', 'ARTE-PASTA' ), 'Montar a minha bolsa' ),
 		array( 'Mochila saco', 'Mochila saco em nylon 300 com a arte da escola', '/wp-content/uploads/2026/11/mochila-saco-1.jpg', $pg( 'ARTE-MOCHILA', 'mochila' ), 'Montar a minha mochila' ),
 		array( 'Caneca', 'Caneca com a arte da escola', '/wp-content/uploads/2026/11/imgi_67_caneca-live.jpg', $pg( 'ARTE-CANECA', 'caneca' ), 'Montar a minha caneca' ),
