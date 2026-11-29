@@ -165,6 +165,7 @@ add_action(
 #dcmpa .dcmpa-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #dcmpa .dcmpa-ok{display:block;width:100%;margin-top:14px;background:#F5B400;color:#0B2A5B;font-weight:900;font-size:18px;border:0;border-radius:6px;padding:16px;cursor:pointer;text-transform:none;letter-spacing:normal}
 #dcmpa .dcmpa-ok:hover{filter:brightness(1.07)}
+#dcmpa .dcpc-vt{margin-top:10px;text-align:center;color:#fff;font-size:15px}#dcmpa .dcpc-vt b{color:#fff;font-size:20px;font-weight:800}
 #dcmpa .dcmpa-ok:disabled{opacity:.6;animation:none}
 #dcmpa .dcmpa-ok.salva{background:#2EAA5E;color:#fff;animation:none;box-shadow:none}
 @keyframes dcmpa-pulsa{0%{box-shadow:0 0 0 0 rgba(245,180,0,.7)}70%{box-shadow:0 0 0 14px rgba(245,180,0,0)}100%{box-shadow:0 0 0 0 rgba(245,180,0,0)}}
@@ -242,7 +243,7 @@ add_action(
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>
 			<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-qch" id="dcmpa-qch"></div><div class="dcmpa-tot" id="dcmpa-tot"></div></div></div>
-			<button type="button" class="dcmpa-ok" id="dcmpa-done">Pedir</button>
+			<button type="button" class="dcmpa-ok" id="dcmpa-done">Pedir</button><div class="dcpc-vt" id="dcmpa-vt"></div>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
 		</div>
 	</div>

@@ -415,6 +415,7 @@
         var q2 = r.value, tt = bg ? bg.textContent.trim() : '';
         var h2 = q2 + ' unid. × ' + un(q2) + (tt ? ' = <b>' + tt + '</b>' : '');
         if (tot && tot.innerHTML !== h2) { tot.innerHTML = h2; }
+        var vt = $('dcmpa-vt'); if (vt && vt.innerHTML !== h2) { vt.innerHTML = h2; }
         if (bt && !bt.disabled) { bt.textContent = 'Pedir ' + q2 + ' unidades'; }
       }
     }
