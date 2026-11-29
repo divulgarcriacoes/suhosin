@@ -161,7 +161,7 @@ add_action(
 #dcmpa .dcmpa-r input[type=range]{flex:1}
 #dcmpa .dcmpa-tx{width:100%;padding:10px 12px;border-radius:10px;border:0;font-size:14px;color:#111}
 #dcmpa .dcmpa-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#dcmpa .dcmpa-ok{width:100%;margin-top:18px;background:#F5B400;color:#0B1F3F;font-weight:900;font-size:18px;letter-spacing:.02em;text-transform:uppercase;border:3px solid #fff;border-radius:14px;padding:18px 14px;cursor:pointer;box-shadow:0 0 0 0 rgba(245,180,0,.7);animation:dcmpa-pulsa 1.6s infinite}
+#dcmpa .dcmpa-ok{display:block;width:100%;margin-top:14px;background:#F5B400;color:#0B2A5B;font-weight:900;font-size:18px;border:0;border-radius:6px;padding:16px;cursor:pointer;text-transform:none;letter-spacing:normal}
 #dcmpa .dcmpa-ok:hover{filter:brightness(1.07)}
 #dcmpa .dcmpa-ok:disabled{opacity:.6;animation:none}
 #dcmpa .dcmpa-ok.salva{background:#2EAA5E;color:#fff;animation:none;box-shadow:none}
@@ -172,6 +172,16 @@ add_action(
 @media(max-width:700px){#dcmpa .dcmpa-car{grid-template-columns:repeat(2,1fr)}}
 #dcmpa #dcmpa-q,#dcmpa #dcmpa-vazio{display:none!important}
 #dcmpa .dcmpa-hex{width:110px;border:0;border-radius:10px;padding:9px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;color:#101828;background:#fff}
+#dcmpa ~ form.cart{position:absolute!important;left:-99999px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important}
+#dcmpa .dcmpa-q4{margin-top:18px}
+#dcmpa .dcmpa-h4{display:flex;align-items:center;gap:8px;color:#fff;font-size:17px;font-weight:800;margin:0 0 10px}
+#dcmpa .dcmpa-h4 i{background:#1E6FD9;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;flex:none}
+#dcmpa .dcmpa-qch{display:flex;flex-wrap:wrap;gap:8px}
+#dcmpa .dcmpa-qch button{background:rgba(255,255,255,.1)!important;border:2px solid rgba(255,255,255,.25)!important;color:#fff!important;border-radius:12px!important;padding:8px 12px!important;font-size:12.5px!important;cursor:pointer;line-height:1.25!important;text-align:left!important;text-transform:none!important;letter-spacing:normal!important;font-weight:400!important}
+#dcmpa .dcmpa-qch button b{display:block;font-size:15px;font-weight:800}
+#dcmpa .dcmpa-qch button.on{background:#fff!important;color:#0B2A5B!important;border-color:#F5B400!important}
+#dcmpa .dcmpa-tot{margin-top:10px;color:#C9D3E8;font-size:15px}
+#dcmpa .dcmpa-tot b{color:#fff;font-size:24px;font-weight:800}
 #dcmpa .dcmpa-aviso{margin:14px 0 0;text-align:center;font-size:13.5px;color:#FFE3A3}
 #dcmpa .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
 #dcmpa .dcmpa-msg.ok{color:#9CF0B8}
@@ -228,8 +238,8 @@ add_action(
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-cont" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>
-			<p class="dcmpa-aviso" id="dcmpa-aviso">Quando a arte estiver do seu jeito, salve para liberar o botão de compra.</p>
-			<button type="button" class="dcmpa-ok" id="dcmpa-done">Salvar a arte para avançar a compra</button>
+			<div class="dcmpa-q4"><h3 class="dcmpa-h4"><i>4</i>Quantas unidades?</h3><div class="dcmpa-qch" id="dcmpa-qch"></div><div class="dcmpa-tot" id="dcmpa-tot"></div></div>
+			<button type="button" class="dcmpa-ok" id="dcmpa-done">Pedir</button>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
 		</div>
 	</div>
@@ -349,7 +359,7 @@ add_filter(
 	'woocommerce_add_to_cart_validation',
 	function ( $ok, $pid ) {
 		if ( (int) $pid === DCMPA_PID && ! empty( $_POST['dcmpa_obrig'] ) && empty( $_POST['dcmpa_arte'] ) ) { // phpcs:ignore
-			wc_add_notice( 'Monte a arte do mouse pad e clique em "Salvar a arte para avançar a compra" antes de adicionar ao carrinho.', 'error' );
+			wc_add_notice( 'Monte a arte do mouse pad e clique em "Pedir" antes de adicionar ao carrinho.', 'error' );
 			return false;
 		}
 		return $ok;
