@@ -375,8 +375,13 @@
       ['arte', 'previa', 'fundo', 'logo'].forEach(function (k) { var i = $('dcmpa_' + k); if (i) { i.value = j.data[k] || ''; } });
       var ct = $('dcmpa_contatos'); if (ct) { ct.value = [S.tel, S.ig].filter(Boolean).join(' | '); }
       msg('Arte salva! Colocando no carrinho…', true); bt.disabled = true;
-      var f = document.querySelector('form.cart'), sb = f && (f.querySelector('.single_add_to_cart_button') || f.querySelector('[type=submit]'));
-      if (sb) { sb.click(); } else if (f) { f.submit(); }
+      var f = document.querySelector('form.cart'); if (!f) { bt.disabled = false; msg('Não encontrei o formulário de compra. Recarregue a página.'); return; }
+      var sb = f.querySelector('.single_add_to_cart_button') || f.querySelector('[type=submit]'), fd2 = new FormData(f);
+      if (sb && sb.name && !fd2.has(sb.name)) { fd2.append(sb.name, sb.value); }
+      if (!fd2.has('add-to-cart')) { fd2.append('add-to-cart', D.pid); }
+      fetch(f.getAttribute('action') || location.href, { method: 'POST', body: fd2, credentials: 'same-origin' })
+        .then(function () { location.href = D.carrinho || '/carrinho/'; })
+        .catch(function () { bt.disabled = false; msg('Falha de conexão. Tente de novo.'); });
     }).catch(function () { bt.disabled = false; msg('Falha de conexão. Tente de novo.'); });
   });
 

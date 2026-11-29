@@ -173,7 +173,6 @@ add_action(
 #dcmpa #dcmpa-q,#dcmpa #dcmpa-vazio{display:none!important}
 #dcmpa .dcmpa-hex{width:110px;border:0;border-radius:10px;padding:9px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;color:#101828;background:#fff}
 #dcmpa ~ form.cart{position:absolute!important;left:-99999px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important}
-#dcmpa .dcmpa-q4{margin-top:18px}
 #dcmpa .dcmpa-h4{display:flex;align-items:center;gap:8px;color:#fff;font-size:17px;font-weight:800;margin:0 0 10px}
 #dcmpa .dcmpa-h4 i{background:#1E6FD9;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;flex:none}
 #dcmpa .dcmpa-qch{display:flex;flex-wrap:wrap;gap:8px}
@@ -238,7 +237,7 @@ add_action(
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-cont" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>
-			<div class="dcmpa-q4"><h3 class="dcmpa-h4"><i>4</i>Quantas unidades?</h3><div class="dcmpa-qch" id="dcmpa-qch"></div><div class="dcmpa-tot" id="dcmpa-tot"></div></div>
+			<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-qch" id="dcmpa-qch"></div><div class="dcmpa-tot" id="dcmpa-tot"></div></div></div>
 			<button type="button" class="dcmpa-ok" id="dcmpa-done">Pedir</button>
 			<div class="dcmpa-msg" id="dcmpa-msg" role="status"></div>
 		</div>
@@ -269,6 +268,8 @@ add_action(
 			'login'  => function_exists( 'wc_get_page_permalink' ) ? wp_make_link_relative( wc_get_page_permalink( 'myaccount' ) ) : '',
 			'nonce'  => wp_create_nonce( 'dcmpa' ),
 			'ajax'   => '/wp-admin/admin-ajax.php',
+			'pid'    => DCMPA_PID,
+			'carrinho' => function_exists( 'wc_get_cart_url' ) ? wp_make_link_relative( wc_get_cart_url() ) : '/carrinho/',
 		);
 		$js = file_get_contents( __DIR__ . '/dc-mousepad-arte.js' ); // phpcs:ignore
 		if ( ! $js ) {
