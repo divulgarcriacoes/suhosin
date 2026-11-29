@@ -112,8 +112,8 @@ function dcpc_render( $prod ) {
 		// A caneca 2 pede pelo mesmo produto da caneca (a ação do pedido troca caneca2 por caneca).
 		$js[] = 'window.DCVX_PEDIR_CANECA2=(window.D&&window.D.pedir)||{};';
 		$js[] = 'window.DCVX_PROD=' . wp_json_encode( $prod ) . ';';
-		// Caneca na pagina do produto: tela padrao (igual ao mouse pad). O montador antigo fica escondido e so desenha a previa.
-		$std = ( 'caneca' === $prod ) && dcpc_prod_da_pagina();
+		// Caneca e bolsa na pagina do produto: tela padrao (igual ao mouse pad). O montador antigo fica escondido e so desenha a previa.
+		$std = in_array( $prod, array( 'caneca', 'bolsa' ), true ) && dcpc_prod_da_pagina();
 		$o   = dcvx_css()
 			. '<style id="dcpc-css">.dcvx-pagina .dcvx-pr{display:none!important}.dcvx-pagina .dcvx-w{max-width:none}</style>'
 			. ( $std ? dcpc_std_html( $prod ) . '<div class="dcvx" style="display:none!important">' : '<div class="dcvx">' . dcpc_cabecalho( $prod ) );
@@ -582,8 +582,8 @@ function dcpc_prod_da_pagina() {
 		return '';
 	}
 	$q = isset( $_GET['prod'] ) ? sanitize_key( wp_unslash( $_GET['prod'] ) ) : ''; // phpcs:ignore
-	// A caneca 2 abre na pagina da caneca; a bolsa, enquanto o produto dela nao esta publicado, na da pasta.
-	if ( in_array( $q, dcpc_prods(), true ) && ( $q === $base || ( 'caneca2' === $q && 'caneca' === $base ) || ( 'bolsa' === $q && 'pasta' === $base ) ) ) {
+	// A caneca 2 saiu do site (?prod=caneca2 abre a caneca); a bolsa, enquanto o produto dela nao esta publicado, na da pasta.
+	if ( in_array( $q, dcpc_prods(), true ) && ( $q === $base || ( 'bolsa' === $q && 'pasta' === $base ) ) ) {
 		return $q;
 	}
 	return $base;
