@@ -393,6 +393,26 @@ add_filter(
 	}
 );
 
+/* Carrinho: item do Criador abaixo do minimo do produto sobe sozinho para o minimo (nao trava o checkout). */
+add_action(
+	'woocommerce_check_cart_items',
+	function () {
+		if ( null === WC()->cart ) {
+			return;
+		}
+		foreach ( WC()->cart->get_cart() as $key => $it ) {
+			if ( empty( $it['dcvx'] ) ) {
+				continue;
+			}
+			$m = (int) get_post_meta( (int) $it['product_id'], '_dcvx_min_qty', true );
+			if ( $m > 1 && (int) $it['quantity'] < $m ) {
+				WC()->cart->set_quantity( $key, $m, true );
+			}
+		}
+	},
+	5
+);
+
 /* Carrinho: mostra a arte e a previa do item do Criador, igual ao mouse pad. */
 add_filter(
 	'woocommerce_get_item_data',
