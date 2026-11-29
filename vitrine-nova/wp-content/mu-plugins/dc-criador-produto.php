@@ -315,6 +315,7 @@ DCSTDCSS;
 	$h .= '<div class="dcmpa-sec" data-k="cont"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>3</i>Telefone e Instagram<b class="seta">&#9662;</b></button><div class="dcmpa-sb">'
 		. '<div class="dcmpa-2"><input type="text" id="dcstd-tel" class="dcmpa-tx" placeholder="WhatsApp (ex.: (15) 99999-9999)" maxlength="40"><input type="text" id="dcstd-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40"></div>'
 		. '<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>'
+		. ( 'bolsa' === $prod ? '<input type="text" id="dcstd-lat" class="dcmpa-tx" style="margin-top:10px" placeholder="Escrito na lateral (opcional). Ex.: Jesus nossa torre forte" maxlength="40" aria-label="Escrito na lateral da bolsa"><p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Sai em pé na lateral da bolsa, de baixo para cima. Deixe em branco se não quiser.</p>' : '' )
 		. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcstd-size-cont" min="8" max="90" value="34"></div>'
 		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-cont">Centralizar</button></div></div></div>';
 	$h .= '<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-qch" id="dcstd-qch"></div><div class="dcmpa-tot" id="dcstd-tot"></div></div></div>';
@@ -335,7 +336,7 @@ var cv=$('dcvx-cv');if(cv){R.querySelector('.dcmpa-prev').insertBefore(cv,R.quer
 function abre(sec){[].forEach.call(R.querySelectorAll('.dcmpa-sec'),function(x){x.classList.toggle('on',x===sec);x.querySelector('.dcmpa-sh').setAttribute('aria-expanded',x===sec?'true':'false');});}
 [].forEach.call(R.querySelectorAll('.dcmpa-sh'),function(h){h.addEventListener('click',function(){var s=h.parentNode;abre(s.classList.contains('on')?null:s);var k=s.getAttribute('data-k');if(k==='logo'){A.lset({});}else if(k==='cont'){A.cset({});}});});
 function luz(img){try{var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d');g.drawImage(img,0,0,16,16);var d=g.getImageData(0,0,16,16).data,t=0,i;for(i=0;i<d.length;i+=4){t+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];}return t/(d.length/4);}catch(e){return 0;}}
-function fundoMudou(l){escuro=l<150;if(lv==='auto'){poeLogo();}poeCont();}
+function fundoMudou(l){escuro=l<150;if(lv==='auto'){poeLogo();}poeCont();if(window.__dcstdLat){window.__dcstdLat();}}
 /* 1 fundo */
 var ts=$('dcstd-ts'),txf=function(){return $('dcvx-txf');},atual=null;
 F.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='dcmpa-t';b.title=f.n;var im=document.createElement('img');im.src=f.c;im.alt=f.n;im.loading='lazy';var sp=document.createElement('span');sp.textContent=f.n;b.appendChild(im);b.appendChild(sp);
@@ -372,6 +373,8 @@ c.width=Math.ceil(tw+20);c.height=Math.ceil(fs*1.5);g2=c.getContext('2d');var cr
 for(i=0;i<it.length;i++){ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);x+=it[i].w+gp;}A.ct(c,tamCont());}
 function tamCont(){var L=A.lay();return (+$('dcstd-size-cont').value)/34*L.wrap*0.62;}
 tel.addEventListener('input',poeCont);ig.addEventListener('input',poeCont);
+/* bolsa: frase opcional na lateral (em pe, de baixo para cima) */
+var lat=$('dcstd-lat');if(lat&&A.lat){var poeLat=function(){var t=lat.value.trim();if(!t){A.lat(null);return;}var fs=90,c=document.createElement('canvas'),g=c.getContext('2d');g.font='700 '+fs+'px Arial, Helvetica, sans-serif';c.width=Math.ceil(g.measureText(t).width+24);c.height=Math.ceil(fs*1.35);g=c.getContext('2d');g.font='700 '+fs+'px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=escuro?'#FFFFFF':'#111111';g.fillText(t,c.width/2,c.height/2+fs*0.04);A.lat(c,{x:274,y:724,w:100,h:560});};lat.addEventListener('input',poeLat);window.__dcstdLat=poeLat;}
 $('dcstd-size-cont').addEventListener('input',function(){A.cset({w:tamCont()});});
 $('dcstd-rot-cont').addEventListener('input',function(){A.cset({r:(+this.value)*Math.PI/180});});
 $('dcstd-center-cont').addEventListener('click',function(){A.cset({c:1});$('dcstd-rot-cont').value=0;});
