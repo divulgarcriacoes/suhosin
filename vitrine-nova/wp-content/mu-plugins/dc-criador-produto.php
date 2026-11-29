@@ -101,14 +101,16 @@ function dcpc_render( $prod ) {
 		}
 		$js[] = 'window.DCVX_EST=' . wp_json_encode( $est, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 		$esc  = function_exists( 'dcmpa_escola' ) ? dcmpa_escola() : array();
-		$js[] = 'window.DCPC_ESC=' . wp_json_encode( array( 'tel' => isset( $esc['tel'] ) ? $esc['tel'] : '', 'ig' => isset( $esc['ig'] ) ? $esc['ig'] : '' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
+		$js[] = 'window.DCPC_ESC=' . wp_json_encode( array( 'tel' => isset( $esc['tel'] ) ? $esc['tel'] : '', 'ig' => isset( $esc['ig'] ) ? $esc['ig'] : '', 'logos' => (object) ( isset( $esc['logos'] ) ? $esc['logos'] : array() ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 		$js[] = 'window.DCPC_FUNDOS=' . wp_json_encode( $fundos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 		// A caneca 2 pede pelo mesmo produto da caneca (a ação do pedido troca caneca2 por caneca).
 		$js[] = 'window.DCVX_PEDIR_CANECA2=(window.D&&window.D.pedir)||{};';
 		$js[] = 'window.DCVX_PROD=' . wp_json_encode( $prod ) . ';';
-		$o    = dcvx_css()
+		// Caneca na pagina do produto: tela padrao (igual ao mouse pad). O montador antigo fica escondido e so desenha a previa.
+		$std = ( 'caneca' === $prod ) && dcpc_prod_da_pagina();
+		$o   = dcvx_css()
 			. '<style id="dcpc-css">.dcvx-pagina .dcvx-pr{display:none!important}.dcvx-pagina .dcvx-w{max-width:none}</style>'
-			. '<div class="dcvx">' . dcpc_cabecalho( $prod );
+			. ( $std ? dcpc_std_html( $prod ) . '<div class="dcvx" style="display:none!important">' : '<div class="dcvx">' . dcpc_cabecalho( $prod ) );
 		$o   .= '<div class="dcvx-w"><div class="dcvx-p"><canvas id="dcvx-cv" aria-label="Prévia da arte no produto" role="img"></canvas><button type="button" class="dcvx-dl" id="dcvx-dl">Baixar arte (PNG)</button>';
 		$o   .= '<div class="dcvx-buy" id="dcvx-buybox"><label>Quantidade<input type="number" id="dcvx-qtd" min="1" max="5000" value="1"></label><span id="dcvx-tot"></span><button type="button" class="dcvx-dl dcvx-ped" id="dcvx-buy">Pedir</button></div>';
 		$o   .= '<div class="dcvx-ctl"><label class="dcvx-b">Trocar logo<input type="file" id="dcvx-lgin" accept="image/*" hidden></label><label class="dcvx-b">Importar sticker<input type="file" id="dcvx-imp" accept="image/*" hidden></label></div>';
@@ -128,20 +130,24 @@ function dcpc_render( $prod ) {
 		$o .= '</div></div></div></div>';
 		$o .= '<script>window.D=' . wp_json_encode( $dados, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';' . implode( '', $js ) . '</script>'
 			. '<script src="' . esc_url( trailingslashit( $up['baseurl'] ) . 'dcvx-criador.js?v=' . (int) filemtime( $arq ) ) . '"></script>'
-		. dcpc_layout_produto();
+		. ( $std ? dcpc_std_js() : dcpc_layout_produto() );
 		return $o;
 }
 
 /* Cabeçalho igual ao do mouse pad: etiqueta, título, frase e as características do produto. */
-function dcpc_cabecalho( $prod ) {
-	if ( ! dcpc_prod_da_pagina() ) {
-		return '';
-	}
-	$d = array(
+function dcpc_cab_dados() {
+	return array(
 		'caneca'  => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Tamanho' => '325 ml', 'Material' => 'Cerâmica branca AAA', 'Gravação' => 'Sublimação, colorido', 'Arte' => '21 x 9,5 cm (300 dpi)' ) ),
 		'caneca2' => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Modelo' => 'Caneca empilhável', 'Material' => 'Cerâmica', 'Gravação' => 'Sublimação, colorido', 'Arte' => '19,8 x 12,9 cm (300 dpi)' ) ),
 		'bolsa'   => array( 'Bolsa personalizada', 'Monte a arte da sua bolsa', array( 'Tamanho' => '40 x 33 cm', 'Material' => 'Nylon', 'Gravação' => 'Sublimação, colorido', 'Arte' => '40 x 33 cm (120 dpi)' ) ),
 	);
+}
+
+function dcpc_cabecalho( $prod ) {
+	if ( ! dcpc_prod_da_pagina() ) {
+		return '';
+	}
+	$d = dcpc_cab_dados();
 	if ( ! isset( $d[ $prod ] ) ) {
 		return '';
 	}
@@ -215,6 +221,159 @@ function dcpc_layout_produto() {
 		. 'pf();cols();setTimeout(function(){fundo();padrao();cols();pf();},600);setTimeout(function(){fundo();padrao();cols();pf();},2000);window.addEventListener("resize",function(){setTimeout(cols,0);});'
 		. 'document.addEventListener("click",function(){setTimeout(pf,50);},true);})();</script>';
 	return $css . $js;
+}
+
+/* Tela padrao (copia exata do mouse pad): 1 fundo, 2 logo, 3 telefone e Instagram, 4 quantas unidades e o botao Pedir. */
+function dcpc_std_html( $prod ) {
+	$d = dcpc_cab_dados();
+	$d = isset( $d[ $prod ] ) ? $d[ $prod ] : $d['caneca'];
+	$css = <<<'DCSTDCSS'
+<style id="dcstd-css">
+#dcstd{background:linear-gradient(160deg,#0B1F3F,#102C57);border-radius:18px;padding:22px;margin:0 0 22px;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;container-type:inline-size}
+#dcstd *{box-sizing:border-box}
+#dcstd button,#dcstd input,#dcstd label,#dcstd span,#dcstd h2,#dcstd h3{text-transform:none;letter-spacing:0;font-family:inherit}
+#dcstd .dcmpa-top{letter-spacing:.06em;text-transform:uppercase}
+@container (max-width:760px){#dcstd .dcmpa-grid{grid-template-columns:1fr}#dcstd .dcmpa-ts{grid-template-columns:repeat(5,1fr)}}
+@container (max-width:480px){#dcstd .dcmpa-ts{grid-template-columns:repeat(3,1fr)}#dcstd .dcmpa-2{grid-template-columns:1fr}}
+#dcstd .dcmpa-top{display:inline-block;background:#1E6FD9;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+#dcstd h2{margin:0 0 4px;font-size:26px;color:#fff;line-height:1.15}
+#dcstd .dcmpa-sub{margin:0 0 16px;color:#C9D4EA;font-size:14px}
+#dcstd .dcmpa-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){#dcstd .dcmpa-grid{grid-template-columns:1fr}}
+#dcstd .dcmpa-prev{background:#fff;border-radius:14px;padding:8px}
+#dcstd canvas{width:100%;height:auto;display:block;border-radius:10px;touch-action:none;cursor:grab}
+#dcstd .dcmpa-dica{color:#5B6478;font-size:12.5px;margin:6px 4px 2px;text-align:center}
+#dcstd h3{margin:16px 0 8px;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px}
+#dcstd h3 i{background:#1E6FD9;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
+#dcstd .dcmpa-sec{background:rgba(255,255,255,.05);border-radius:12px;margin-top:10px;overflow:hidden}
+#dcstd .dcmpa-sh{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font-weight:700;font-size:15px;padding:12px 14px;cursor:pointer;text-align:left}
+#dcstd .dcmpa-sh i{background:#1E6FD9;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;flex:none}
+#dcstd .dcmpa-sh .seta{margin-left:auto;transition:transform .2s;font-size:14px}
+#dcstd .dcmpa-sec .dcmpa-sb{display:none;padding:0 14px 14px}
+#dcstd .dcmpa-sec.on .dcmpa-sb{display:block}
+#dcstd .dcmpa-sec.on .seta{transform:rotate(180deg)}
+#dcstd .dcmpa-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+@media(max-width:520px){#dcstd .dcmpa-ts{grid-template-columns:repeat(3,1fr)}}
+#dcstd .dcmpa-t{border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.06);padding:0;display:flex;flex-direction:column}
+#dcstd .dcmpa-t img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+#dcstd .dcmpa-t.on{border-color:#C9A24A;background:rgba(201,162,74,.18)}
+#dcstd .dcmpa-t span{display:block;font-size:11px;font-weight:600;padding:5px 4px 6px;color:#fff;text-align:center;line-height:1.2;white-space:normal}
+#dcstd .dcmpa-lvs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#dcstd .dcmpa-lv{width:104px;border:2px solid transparent;border-radius:10px;background:rgba(255,255,255,.08);padding:0;cursor:pointer;overflow:hidden;text-align:center}
+#dcstd .dcmpa-lv.on{border-color:#C9A24A;background:rgba(201,162,74,.18)}
+#dcstd .dcmpa-lv .pv{height:56px;background:repeating-conic-gradient(#9aa6bd 0 25%,#c9d1e0 0 50%) 0 0/12px 12px;display:flex;align-items:center;justify-content:center}
+#dcstd .dcmpa-lv .pv i{font-weight:800;color:#0B1F3F;font-size:15px}
+#dcstd .dcmpa-lv img{max-width:92%;max-height:46px;object-fit:contain;display:block}
+#dcstd .dcmpa-lv span{display:block;font-size:11px;font-weight:600;color:#fff;padding:4px 3px 5px;line-height:1.15}
+#dcstd .dcmpa-lin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#dcstd .dcmpa-btn{background:#27406b;color:#fff;border:1px solid #3b5a8f;border-radius:9px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-block}
+#dcstd .dcmpa-btn.on{background:#fff;color:#0B1F3F;border-color:#C9A24A}
+#dcstd input[type=file]{display:none}
+#dcstd input[type=color]{width:44px;height:38px;padding:0;border:0;border-radius:8px;background:none}
+#dcstd .dcmpa-r{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:#C9D4EA}
+#dcstd .dcmpa-r input[type=range]{flex:1}
+#dcstd .dcmpa-tx{width:100%;padding:10px 12px;border-radius:10px;border:0;font-size:14px;color:#111}
+#dcstd .dcmpa-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dcstd .dcmpa-ok{display:block;width:100%;margin-top:14px;background:#F5B400;color:#0B2A5B;font-weight:900;font-size:18px;border:0;border-radius:6px;padding:16px;cursor:pointer;text-transform:none;letter-spacing:normal}
+#dcstd .dcmpa-ok:hover{filter:brightness(1.07)}
+#dcstd .dcmpa-ok:disabled{opacity:.6;animation:none}
+#dcstd .dcmpa-ok.salva{background:#2EAA5E;color:#fff;animation:none;box-shadow:none}
+@keyframes dcstd-pulsa{0%{box-shadow:0 0 0 0 rgba(245,180,0,.7)}70%{box-shadow:0 0 0 14px rgba(245,180,0,0)}100%{box-shadow:0 0 0 0 rgba(245,180,0,0)}}
+#dcstd .dcmpa-car{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#dcstd .dcmpa-car li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
+#dcstd .dcmpa-car b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#FFD98A;margin-bottom:2px}
+@media(max-width:700px){#dcstd .dcmpa-car{grid-template-columns:repeat(2,1fr)}}
+#dcstd .dcmpa-hex{width:110px;border:0;border-radius:10px;padding:9px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;color:#101828;background:#fff}
+#dcstd .dcmpa-qch{display:flex;flex-wrap:wrap;gap:8px}
+#dcstd .dcmpa-qch button{background:rgba(255,255,255,.1)!important;border:2px solid rgba(255,255,255,.25)!important;color:#fff!important;border-radius:12px!important;padding:8px 12px!important;font-size:12.5px!important;cursor:pointer;line-height:1.25!important;text-align:left!important;text-transform:none!important;letter-spacing:normal!important;font-weight:400!important}
+#dcstd .dcmpa-qch button b{display:block;font-size:15px;font-weight:800}
+#dcstd .dcmpa-qch button.on{background:#fff!important;color:#0B2A5B!important;border-color:#F5B400!important}
+#dcstd .dcmpa-tot{margin-top:10px;color:#C9D3E8;font-size:15px}
+#dcstd .dcmpa-tot b{color:#fff;font-size:24px;font-weight:800}
+#dcstd .dcmpa-msg{margin-top:10px;font-size:14px;color:#FFD9A8;min-height:20px}
+#dcstd .dcmpa-msg.ok{color:#9CF0B8}
+</style>
+DCSTDCSS;
+	$h  = $css . '<section id="dcstd" aria-label="' . esc_attr( $d[1] ) . '"><span class="dcmpa-top">' . esc_html( $d[0] ) . '</span><h2>' . esc_html( $d[1] ) . '</h2>';
+	$h .= '<p class="dcmpa-sub">Escolha o fundo, coloque o logo onde quiser e veja o resultado na hora.</p><ul class="dcmpa-car" aria-label="Características do produto">';
+	foreach ( $d[2] as $k => $v ) {
+		$h .= '<li><b>' . esc_html( $k ) . '</b>' . esc_html( $v ) . '</li>';
+	}
+	$h .= '</ul><div class="dcmpa-grid"><div><div class="dcmpa-prev"><p class="dcmpa-dica">Arraste o logo e o telefone/Instagram, cada um para onde quiser. O tamanho e o giro ficam dentro de cada passo.</p></div></div><div>';
+	$h .= '<div class="dcmpa-sec on"><button type="button" class="dcmpa-sh" aria-expanded="true"><i>1</i>Escolha o fundo<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-ts" id="dcstd-ts"></div>'
+		. '<div class="dcmpa-lin"><label class="dcmpa-btn">Enviar minha imagem<input type="file" id="dcstd-up" accept="image/png,image/jpeg,image/webp"></label><span style="font-size:13px;color:#C9D4EA">ou cor lisa</span><input type="color" id="dcstd-cor" value="#0B2A5B" aria-label="Cor lisa"><input type="text" id="dcstd-hex" class="dcmpa-hex" value="#0B2A5B" maxlength="7" spellcheck="false" aria-label="Código da cor (hexadecimal)" placeholder="#0B2A5B"></div></div></div>';
+	$h .= '<div class="dcmpa-sec" data-k="logo"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>2</i>Logo<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-lvs" id="dcstd-lv"></div>'
+		. '<div class="dcmpa-lin"><label class="dcmpa-btn">Enviar outro logo<input type="file" id="dcstd-lgup" accept="image/png,image/jpeg,image/webp"></label></div>'
+		. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcstd-size-logo" min="8" max="90" value="34"></div>'
+		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-logo" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-logo">Centralizar</button></div></div></div>';
+	$h .= '<div class="dcmpa-sec" data-k="cont"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>3</i>Telefone e Instagram<b class="seta">&#9662;</b></button><div class="dcmpa-sb">'
+		. '<div class="dcmpa-2"><input type="text" id="dcstd-tel" class="dcmpa-tx" placeholder="WhatsApp (ex.: (15) 99999-9999)" maxlength="40"><input type="text" id="dcstd-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40"></div>'
+		. '<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>'
+		. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcstd-size-cont" min="8" max="90" value="34"></div>'
+		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-cont">Centralizar</button></div></div></div>';
+	$h .= '<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-qch" id="dcstd-qch"></div><div class="dcmpa-tot" id="dcstd-tot"></div></div></div>';
+	$h .= '<button type="button" class="dcmpa-ok" id="dcstd-ok">Pedir</button><div class="dcmpa-msg" id="dcstd-msg" role="status"></div></div></div></section>';
+	return $h;
+}
+
+function dcpc_std_js() {
+	$js = <<<'DCSTDJS'
+(function(){
+var R=document.getElementById('dcstd'),A=window.__dcvx;if(!R||!A){return;}
+var $=function(i){return document.getElementById(i);},E=window.DCPC_ESC||{},LG=E.logos||{},F=window.DCPC_FUNDOS||[],escuro=true,lv='auto';
+var cv=$('dcvx-cv');if(cv){R.querySelector('.dcmpa-prev').insertBefore(cv,R.querySelector('.dcmpa-dica'));}
+function abre(sec){[].forEach.call(R.querySelectorAll('.dcmpa-sec'),function(x){x.classList.toggle('on',x===sec);x.querySelector('.dcmpa-sh').setAttribute('aria-expanded',x===sec?'true':'false');});}
+[].forEach.call(R.querySelectorAll('.dcmpa-sh'),function(h){h.addEventListener('click',function(){var s=h.parentNode;abre(s.classList.contains('on')?null:s);var k=s.getAttribute('data-k');if(k==='logo'){A.lset({});}else if(k==='cont'){A.cset({});}});});
+function luz(img){try{var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d');g.drawImage(img,0,0,16,16);var d=g.getImageData(0,0,16,16).data,t=0,i;for(i=0;i<d.length;i+=4){t+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];}return t/(d.length/4);}catch(e){return 0;}}
+function fundoMudou(l){escuro=l<150;if(lv==='auto'){poeLogo();}poeCont();}
+/* 1 fundo */
+var ts=$('dcstd-ts'),txf=function(){return $('dcvx-txf');},atual=null;
+F.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='dcmpa-t';b.title=f.n;var im=document.createElement('img');im.src=f.c;im.alt=f.n;im.loading='lazy';var sp=document.createElement('span');sp.textContent=f.n;b.appendChild(im);b.appendChild(sp);
+b.addEventListener('click',function(){if(atual===b){return;}var t=null;[].forEach.call(document.querySelectorAll('#dcvx-txg button'),function(x){if(x.title===f.n){t=x;}});if(!t){return;}t.click();atual=b;[].forEach.call(ts.children,function(x){x.classList.toggle('on',x===b);});if(im.complete&&im.naturalWidth){fundoMudou(luz(im));}else{im.onload=function(){fundoMudou(luz(im));};}});ts.appendChild(b);});
+function manda(file){var x=txf();if(!x||!window.DataTransfer){return;}var d=new DataTransfer();d.items.add(file);x.files=d.files;x.dispatchEvent(new Event('change',{bubbles:true}));atual=null;[].forEach.call(ts.children,function(y){y.classList.remove('on');});}
+$('dcstd-up').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f){return;}manda(f);var u=URL.createObjectURL(f),i=new Image();i.onload=function(){fundoMudou(luz(i));URL.revokeObjectURL(u);};i.src=u;this.value='';});
+var co=$('dcstd-cor'),hx=$('dcstd-hex');
+function cor(v){var k=document.createElement('canvas');k.width=k.height=1200;var g=k.getContext('2d');g.fillStyle=v;g.fillRect(0,0,1200,1200);k.toBlob(function(bl){manda(new File([bl],'cor-lisa.png',{type:'image/png'}));var r=parseInt(v.substr(1,2),16),gg=parseInt(v.substr(3,2),16),bb=parseInt(v.substr(5,2),16);fundoMudou(0.299*r+0.587*gg+0.114*bb);});}
+co.addEventListener('input',function(){hx.value=co.value.toUpperCase();});co.addEventListener('change',function(){hx.value=co.value.toUpperCase();cor(co.value);});
+hx.addEventListener('input',function(){var v=hx.value.trim();if(v&&v.charAt(0)!=='#'){v='#'+v;}if(!/^#[0-9a-fA-F]{6}$/.test(v)){return;}co.value=v.toLowerCase();cor(co.value);});
+/* 2 logo */
+var ROT={cor:'Colorido',branco:'Branco',ce:'Colorido p/ fundo escuro',v:'Vertical colorido',vb:'Vertical branco',ve:'Vertical colorido p/ fundo escuro'},lvb=$('dcstd-lv'),ks=['cor','branco','ce','v','vb','ve'].filter(function(k){return LG[k];});
+function urlLogo(){if(lv!=='auto'){return LG[lv];}var u=escuro?(LG.ce||LG.branco||LG.cor||LG.vb||LG.v):(LG.cor||LG.branco||LG.v||LG.vb);return u||((window.D&&D.escola&&D.escola.logo)||'');}
+function poeLogo(){if(lv==='file'){return;}var u=urlLogo();if(u){A.lgu(u);}}
+function tile(k,nome,inner){var b=document.createElement('button');b.type='button';b.className='dcmpa-lv'+(k==='auto'?' on':'');b.innerHTML='<div class="pv">'+inner+'</div><span>'+nome+'</span>';b.addEventListener('click',function(){lv=k;[].forEach.call(lvb.children,function(x){x.classList.toggle('on',x===b);});poeLogo();});lvb.appendChild(b);}
+if(ks.length){tile('auto','Automático','<i>Auto</i>');ks.forEach(function(k){tile(k,ROT[k],'<img src="'+LG[k]+'" alt="">');});}else{lvb.style.display='none';}
+$('dcstd-lgup').addEventListener('change',function(){var f=this.files&&this.files[0],x=$('dcvx-lgin');if(!f||!x||!window.DataTransfer){return;}var d=new DataTransfer();d.items.add(f);x.files=d.files;x.dispatchEvent(new Event('change',{bubbles:true}));lv='file';[].forEach.call(lvb.children,function(y){y.classList.remove('on');});this.value='';});
+$('dcstd-size-logo').addEventListener('input',function(){A.lset({k:(+this.value)/34});});
+$('dcstd-rot-logo').addEventListener('input',function(){A.lset({r:(+this.value)*Math.PI/180});});
+$('dcstd-center-logo').addEventListener('click',function(){A.lset({c:1});$('dcstd-rot-logo').value=0;});
+/* 3 telefone e instagram (mesmo desenho do mouse pad: icone + texto, numa linha) */
+function ico(c2,k,x,y,s,cr){var cx=x+s/2,r;c2.save();c2.strokeStyle=cr;c2.fillStyle=cr;c2.lineWidth=s*0.1;c2.lineCap='round';c2.lineJoin='round';
+if(k==='wa'){r=s*0.44;c2.beginPath();c2.arc(cx,y,r,0,Math.PI*2);c2.stroke();c2.beginPath();c2.moveTo(x+s*0.1,y+s*0.5);c2.lineTo(x+s*0.04,y+s*0.82);c2.lineTo(x+s*0.34,y+s*0.68);c2.stroke();c2.lineWidth=s*0.15;c2.beginPath();c2.arc(cx+s*0.02,y-s*0.02,s*0.17,Math.PI*0.12,Math.PI*0.78);c2.stroke();}
+else{var q=s*0.84,x0=x+(s-q)/2,y0=y-q/2,rr=q*0.28;c2.beginPath();c2.moveTo(x0+rr,y0);c2.lineTo(x0+q-rr,y0);c2.arcTo(x0+q,y0,x0+q,y0+rr,rr);c2.lineTo(x0+q,y0+q-rr);c2.arcTo(x0+q,y0+q,x0+q-rr,y0+q,rr);c2.lineTo(x0+rr,y0+q);c2.arcTo(x0,y0+q,x0,y0+q-rr,rr);c2.lineTo(x0,y0+rr);c2.arcTo(x0,y0,x0+rr,y0,rr);c2.closePath();c2.stroke();c2.beginPath();c2.arc(cx,y,q*0.2,0,Math.PI*2);c2.stroke();c2.beginPath();c2.arc(x0+q*0.78,y0+q*0.22,q*0.05,0,Math.PI*2);c2.fill();}
+c2.restore();}
+var tel=$('dcstd-tel'),ig=$('dcstd-ig');tel.value=E.tel||'';ig.value=E.ig||'';
+function poeCont(){var t=tel.value.trim(),g=ig.value.trim(),it=[];if(t){it.push({k:'wa',t:t});}if(g){it.push({k:'ig',t:g.charAt(0)==='@'?g:'@'+g});}if(!it.length){A.ct(null);return;}
+var fs=80,ic=fs*1.05,gi=fs*0.35,gp=fs*1.4,tw=0,i,c=document.createElement('canvas'),g2=c.getContext('2d');g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';for(i=0;i<it.length;i++){it[i].w=ic+gi+g2.measureText(it[i].t).width;tw+=it[i].w+(i?gp:0);}
+c.width=Math.ceil(tw+20);c.height=Math.ceil(fs*1.5);g2=c.getContext('2d');var cr=escuro?'#FFFFFF':'#111111',x=10,y=c.height/2;g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';g2.textAlign='left';g2.textBaseline='middle';g2.fillStyle=cr;
+for(i=0;i<it.length;i++){ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);x+=it[i].w+gp;}A.ct(c,tamCont());}
+function tamCont(){var L=A.lay();return (+$('dcstd-size-cont').value)/34*L.wrap*0.62;}
+tel.addEventListener('input',poeCont);ig.addEventListener('input',poeCont);
+$('dcstd-size-cont').addEventListener('input',function(){A.cset({w:tamCont()});});
+$('dcstd-rot-cont').addEventListener('input',function(){A.cset({r:(+this.value)*Math.PI/180});});
+$('dcstd-center-cont').addEventListener('click',function(){A.cset({c:1});$('dcstd-rot-cont').value=0;});
+/* 4 quantas unidades + pedir: usam o pedido do montador (salva a arte e coloca no carrinho) */
+var ch=$('dcstd-qch'),tot=$('dcstd-tot'),ok=$('dcstd-ok');
+function sinc(){var oq=$('dcvx-qch'),ot=$('dcvx-tot'),ob=$('dcvx-buy');if(!oq||!ob){return;}
+if(ch.children.length!==oq.children.length){ch.innerHTML='';[].forEach.call(oq.children,function(o){var b=document.createElement('button');b.type='button';b.addEventListener('click',function(){o.click();sinc();});ch.appendChild(b);});}
+[].forEach.call(oq.children,function(o,i){var b=ch.children[i];if(b.innerHTML!==o.innerHTML){b.innerHTML=o.innerHTML;}b.classList.toggle('on',o.classList.contains('on'));});
+var h=ot?ot.innerHTML.replace(/^(\d+) x /,'$1 unid. × '):'';if(tot.innerHTML!==h){tot.innerHTML=h;}if(ok.textContent!==ob.textContent){ok.textContent=ob.textContent;}ok.disabled=ob.disabled;}
+var bx=$('dcvx-buybox');if(bx&&window.MutationObserver){new MutationObserver(sinc).observe(bx,{subtree:true,childList:true,characterData:true,attributes:true});}
+ok.addEventListener('click',function(){var ob=$('dcvx-buy');if(ob&&!ob.disabled){ob.click();}});
+/* comeca igual ao mouse pad: primeira arte, logo automatico e o contato da escola */
+sinc();setTimeout(sinc,500);poeLogo();poeCont();var tn=0;(function ini(){var t0=ts.firstChild;if(t0&&document.querySelector('#dcvx-txg button')){t0.click();return;}if(++tn<40){setTimeout(ini,250);}})();
+})();
+DCSTDJS;
+	return '<script>' . $js . '</script>';
 }
 
 add_shortcode(
