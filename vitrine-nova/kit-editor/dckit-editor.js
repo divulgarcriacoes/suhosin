@@ -3,7 +3,7 @@
 (function(){
 var K=window.DCKIT,sec=document.getElementById('dcv-kit');if(!K||!sec){return;}
 var N=1200,MB={x:77,y:395,w:828,h:545};
-var EX=[{k:'sq',x:925.5,y:668.1,w:143,h:158.6,src:K.sq,modo:'cor',fit:0.92},{k:'bl',x:726.8,y:965.6,w:195.9,h:97.4,src:K.bl,modo:'esc',fit:0.85}];
+var EX=[{k:'sq',x:925.5,y:668.1,w:143,h:158.6,src:K.sq,modo:'cor',fit:0.92},{k:'bl',x:736.3,y:960,w:180.7,h:105.5,src:K.bl,modo:'esc',fit:0.85}];
 var CORES=[K.cor,'#FFFFFF','#0B2A5B','#1565C0','#00897B','#2E7D32','#F9A825','#E65100','#C62828','#AD1457','#6A1B9A','#212121'].filter(function(c,i,a){return /^#[0-9a-fA-F]{6}$/.test(c||'')&&a.indexOf(c)===i;});
 var st={cor:CORES[0],wa:fone(K.tel||''),ig:arroba(K.ig||''),q:K.min},LG={dx:0,dy:0,k:1},LBOX=null,ARR=null,BG=null,BGF=null,LGF=null;/* arquivos originais que a escola importou: vao junto no pedido */
 /* arquivo de impressao da pasta: 45 x 25 cm a 150 dpi, recortado do centro da pasta */
