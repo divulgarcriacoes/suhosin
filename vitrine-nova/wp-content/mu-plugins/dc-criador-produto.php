@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function dcpc_prods() {
-	return array( 'pasta', 'bolsa', 'caneca', 'caneca2', 'mochila' );
+	return array( 'pasta', 'bolsa', 'caneca', 'caneca2', 'mochila', 'camiseta' );
 }
 
 function dcpc_tem() {
@@ -95,7 +95,7 @@ function dcpc_render( $prod ) {
 			}
 		}
 		$fundos = array();
-		if ( in_array( $prod, array( 'caneca', 'caneca2', 'bolsa', 'mochila' ), true ) && function_exists( 'dcmpa_artes' ) ) {
+		if ( in_array( $prod, array( 'caneca', 'caneca2', 'bolsa', 'mochila', 'camiseta' ), true ) && function_exists( 'dcmpa_artes' ) ) {
 			foreach ( dcmpa_artes() as $a ) {
 				$u = wp_get_attachment_url( (int) $a[0] );
 				$c = wp_get_attachment_image_url( (int) $a[0], 'medium' );
@@ -113,9 +113,10 @@ function dcpc_render( $prod ) {
 		$js[] = 'window.DCVX_PEDIR_CANECA2=(window.D&&window.D.pedir)||{};';
 		// Mochila saco: pedido pela acao dcpc_pedir (deste arquivo), com preco por faixa e minimo do produto ARTE-MOCHILA.
 		$js[] = 'window.DCVX_PEDIR_MOCHILA=' . wp_json_encode( dcpc_pedir_dados( 'ARTE-MOCHILA' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
+		$js[] = 'window.DCVX_PEDIR_CAMISETA=' . wp_json_encode( dcpc_pedir_dados( 'ARTE-CAMISETA' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 		$js[] = 'window.DCVX_PROD=' . wp_json_encode( $prod ) . ';';
 		// Caneca e bolsa na pagina do produto: tela padrao (igual ao mouse pad). O montador antigo fica escondido e so desenha a previa.
-		$std = in_array( $prod, array( 'caneca', 'bolsa', 'mochila' ), true ) && dcpc_prod_da_pagina();
+		$std = in_array( $prod, array( 'caneca', 'bolsa', 'mochila', 'camiseta' ), true ) && dcpc_prod_da_pagina();
 		$o   = dcvx_css()
 			. '<style id="dcpc-css">.dcvx-pagina .dcvx-pr{display:none!important}.dcvx-pagina .dcvx-w{max-width:none}</style>'
 			. ( $std ? dcpc_std_html( $prod ) . '<div class="dcvx" style="display:none!important">' : '<div class="dcvx">' . dcpc_cabecalho( $prod ) );
@@ -148,6 +149,7 @@ function dcpc_cab_dados() {
 		'caneca'  => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Tamanho' => '325 ml', 'Material' => 'Cerâmica branca AAA', 'Gravação' => 'Sublimação, colorido', 'Arte' => '21 x 9,5 cm (300 dpi)' ) ),
 		'caneca2' => array( 'Caneca personalizada', 'Monte a arte da sua caneca', array( 'Modelo' => 'Caneca empilhável', 'Material' => 'Cerâmica', 'Gravação' => 'Sublimação, colorido', 'Arte' => '19,8 x 12,9 cm (300 dpi)' ) ),
 		'mochila' => array( 'Mochila saco personalizada', 'Monte a arte da sua mochila', array( 'Tamanho' => '46 x 30 cm', 'Material' => 'Nylon 300', 'Gravação' => '100% personalizada', 'Destaque' => 'Super resistente' ) ),
+		'camiseta' => array( 'Camiseta Dry Fit 100% personalizada', 'Monte a arte da sua camiseta', array( 'Tecido' => '100% poliéster dry fit', 'Modelo' => 'Unissex, gola redonda', 'Gravação' => '100% personalizada', 'Tamanhos' => 'P ao XL4' ) ),
 		'bolsa'   => array( 'Bolsa personalizada', 'Monte a arte da sua bolsa', array( 'Tamanho' => '45 x 30 x 12 cm', 'Material' => 'Nylon 600 (estrutura) e 300 (estampa)', 'Gravação' => 'Sublimação, colorido', 'Estampa' => '100% personalizada' ) ),
 	);
 }
@@ -236,7 +238,7 @@ function dcpc_layout_produto() {
 function dcpc_std_html( $prod ) {
 	$d = dcpc_cab_dados();
 	$d = isset( $d[ $prod ] ) ? $d[ $prod ] : $d['caneca'];
-	$fdtams = array( 'caneca' => 'A arte da caneca tem 21 x 9,5 cm: use imagem deitada e de boa qualidade.', 'bolsa' => 'A bolsa tem 45 x 30 cm: use imagem deitada e de boa qualidade.', 'mochila' => 'A mochila tem 30 x 46 cm: use imagem em pé e de boa qualidade.' );
+	$fdtams = array( 'caneca' => 'A arte da caneca tem 21 x 9,5 cm: use imagem deitada e de boa qualidade.', 'bolsa' => 'A bolsa tem 45 x 30 cm: use imagem deitada e de boa qualidade.', 'mochila' => 'A mochila tem 30 x 46 cm: use imagem em pé e de boa qualidade.', 'camiseta' => 'A imagem cobre a frente e as costas da camiseta: use imagem deitada e de boa qualidade.' );
 	$fdtam  = isset( $fdtams[ $prod ] ) ? $fdtams[ $prod ] : 'Use imagem de boa qualidade.';
 	$css = <<<'DCSTDCSS'
 <style id="dcstd-css">
@@ -297,6 +299,17 @@ function dcpc_std_html( $prod ) {
 @media(max-width:700px){#dcstd .dcmpa-car{grid-template-columns:repeat(2,1fr)}}
 #dcstd .dcmpa-hex{width:110px;border:0;border-radius:10px;padding:9px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;color:#101828;background:#fff}
 #dcstd .dcmpa-qch{display:flex;flex-wrap:wrap;gap:8px}
+#dcstd .dcmpa-qch[hidden]{display:none!important}
+#dcstd .dcpc-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#dcstd .dcpc-grade label{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 6px;color:#fff}
+#dcstd .dcpc-grade label b{font-size:14px;font-weight:800}
+#dcstd .dcpc-grade input{width:100%;max-width:80px;text-align:center;font-size:16px;font-weight:700;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:#fff;color:#0B2A5B;padding:6px 4px}
+#dcstd .dcpc-gtot{margin:10px 0 0;color:#fff;font-size:15px}#dcstd .dcpc-gtot b{font-size:18px}
+#dcstd .dcpc-med{margin-top:12px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;color:#fff;overflow-x:auto}
+#dcstd .dcpc-med small{color:#C9D4EA;font-size:11.5px}
+#dcstd .dcpc-med table{border-collapse:collapse;margin:8px 0 4px;width:100%;font-size:13px}
+#dcstd .dcpc-med th,#dcstd .dcpc-med td{padding:4px 5px;text-align:center;color:#fff}
+#dcstd .dcpc-med tr:first-child th{font-weight:800}
 #dcstd .dcmpa-qch button{background:rgba(255,255,255,.1)!important;border:2px solid rgba(255,255,255,.25)!important;color:#fff!important;border-radius:12px!important;padding:8px 12px!important;font-size:12.5px!important;cursor:pointer;line-height:1.25!important;text-align:left!important;text-transform:none!important;letter-spacing:normal!important;font-weight:400!important}
 #dcstd .dcmpa-qch button b{display:block;font-size:15px;font-weight:800}
 #dcstd .dcmpa-qch button.on{background:#fff!important;color:#0B2A5B!important;border-color:#F5B400!important}
@@ -325,8 +338,8 @@ DCSTDCSS;
 		. ( 'bolsa' === $prod ? '<input type="text" id="dcstd-lat" class="dcmpa-tx" style="margin-top:10px" placeholder="Escrito na lateral (opcional). Ex.: Jesus nossa torre forte" maxlength="40" aria-label="Escrito na lateral da bolsa"><p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Sai em pé na lateral da bolsa, de baixo para cima. Deixe em branco se não quiser.</p>' : '' )
 		. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcstd-size-cont" min="8" max="90" value="34"></div>'
 		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-cont">Centralizar</button></div></div></div>';
-	$h .= '<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb"><div class="dcmpa-qch" id="dcstd-qch"></div><div class="dcmpa-tot" id="dcstd-tot"></div></div></div>';
-	$skus = array( 'caneca' => 'ARTE-CANECA', 'bolsa' => 'ARTE-BOLSA', 'mochila' => 'ARTE-MOCHILA' );
+	$h .= '<div class="dcmpa-sec dcmpa-q4"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>4</i>Quantas unidades?<b class="seta">&#9662;</b></button><div class="dcmpa-sb">' . ( 'camiseta' === $prod ? '<p class="dcpc-fsub" style="margin-top:0">Quantas camisetas de cada tamanho? (mínimo 5 no total)</p><div class="dcpc-grade" id="dcstd-grade">' . implode( '', array_map( function ( $t ) { return '<label><b>' . $t . '</b><input type="number" min="0" max="999" step="1" inputmode="numeric" value="" placeholder="0" data-t="' . $t . '" aria-label="Quantidade no tamanho ' . $t . '"></label>'; }, array( 'P', 'M', 'G', 'GG', 'XL1', 'XL2', 'XL3', 'XL4' ) ) ) . '</div><p class="dcpc-gtot" id="dcstd-gtot">Total: 0 camisetas</p>' . '<div class="dcpc-med"><b>Medidas (cm)</b> <small>podem variar até 2 cm, para mais ou para menos</small><table><tr><th></th><th>P</th><th>M</th><th>G</th><th>GG</th><th>XL1</th><th>XL2</th><th>XL3</th><th>XL4</th></tr><tr><th>A</th><td>77</td><td>80</td><td>82</td><td>84</td><td>87</td><td>88</td><td>90</td><td>92</td></tr><tr><th>L</th><td>49</td><td>52</td><td>55</td><td>57</td><td>60</td><td>64</td><td>66</td><td>69</td></tr></table><small>A = altura (comprimento) · L = largura</small></div>' : '' ) . '<div class="dcmpa-qch" id="dcstd-qch"' . ( 'camiseta' === $prod ? ' hidden' : '' ) . '></div><div class="dcmpa-tot" id="dcstd-tot"></div></div></div>';
+	$skus = array( 'caneca' => 'ARTE-CANECA', 'bolsa' => 'ARTE-BOLSA', 'mochila' => 'ARTE-MOCHILA', 'camiseta' => 'ARTE-CAMISETA' );
 	if ( isset( $skus[ $prod ] ) && function_exists( 'wc_get_product_id_by_sku' ) ) {
 		$h .= dcpc_artes_anteriores( (int) wc_get_product_id_by_sku( $skus[ $prod ] ), 5 );
 	}
@@ -396,7 +409,13 @@ var ch=$('dcstd-qch'),tot=$('dcstd-tot'),ok=$('dcstd-ok');
 function sinc(){var oq=$('dcvx-qch'),ot=$('dcvx-tot'),ob=$('dcvx-buy');if(!oq||!ob){return;}
 if(ch.children.length!==oq.children.length){ch.innerHTML='';[].forEach.call(oq.children,function(o){var b=document.createElement('button');b.type='button';b.addEventListener('click',function(){o.click();sinc();});ch.appendChild(b);});}
 [].forEach.call(oq.children,function(o,i){var b=ch.children[i];if(b.innerHTML!==o.innerHTML){b.innerHTML=o.innerHTML;}b.classList.toggle('on',o.classList.contains('on'));});
-var h=ot?ot.innerHTML.replace(/^(\d+) x /,'$1 unid. × '):'';if(tot.innerHTML!==h){tot.innerHTML=h;}var vt=$('dcstd-vt');if(vt&&vt.innerHTML!==h){vt.innerHTML=h;}if(ok.textContent!==ob.textContent){ok.textContent=ob.textContent;}ok.disabled=ob.disabled;if(typeof barra==='function'){barra(ob.disabled);}}
+var h=ot?ot.innerHTML.replace(/^(\d+) x /,'$1 unid. × '):'';if(tot.innerHTML!==h){tot.innerHTML=h;}var vt=$('dcstd-vt');if(vt&&vt.innerHTML!==h){vt.innerHTML=h;}if(ok.textContent!==ob.textContent){ok.textContent=ob.textContent;}ok.disabled=ob.disabled;if(typeof barra==='function'){barra(ob.disabled);}if(window.__dcpcGradeChk){window.__dcpcGradeChk();}}
+/* camiseta: quantas de cada tamanho; a soma vira a quantidade do pedido e os tamanhos vao junto */
+(function(){var gd=$('dcstd-grade');if(!gd){return;}var ins=gd.querySelectorAll('input'),gt=$('dcstd-gtot');function soma(){var s=0;[].forEach.call(ins,function(i){s+=Math.max(0,parseInt(i.value,10)||0);});return s;}
+window.__dcvxExtra=function(){var o={};[].forEach.call(ins,function(i){var n=Math.max(0,parseInt(i.value,10)||0);if(n){o[i.getAttribute('data-t')]=n;}});return {tamanhos:JSON.stringify(o)};};
+window.__dcpcGradeChk=function(){var s=soma(),ob=$('dcvx-buy');if(s<5&&!(ob&&/Enviando|Colocando/i.test(ob.textContent))){ok.disabled=true;ok.textContent=s?'Faltam '+(5-s)+' para o mínimo de 5':'Escolha os tamanhos';}};
+function muda(){var s=soma();gt.innerHTML='Total: <b>'+s+'</b> '+(s===1?'camiseta':'camisetas')+(s&&s<5?' · mínimo 5':'');var bq=$('dcvx-qtd');if(bq&&s>=5){bq.value=s;bq.dispatchEvent(new Event('input',{bubbles:true}));bq.dispatchEvent(new Event('change',{bubbles:true}));}sinc();window.__dcpcGradeChk();}
+[].forEach.call(ins,function(i){i.addEventListener('input',muda);});setTimeout(muda,0);})();
 var bx=$('dcvx-buybox');if(bx&&window.MutationObserver){new MutationObserver(sinc).observe(bx,{subtree:true,childList:true,characterData:true,attributes:true});}
 ok.addEventListener('click',function(){var ob=$('dcvx-buy');if(ob&&!ob.disabled){ob.click();}});
 /* barra de carregamento enquanto o pedido sobe (arte + previa) */
@@ -453,7 +472,7 @@ add_action(
 		}
 		$d  = $v['dcvx'];
 		$k  = isset( $d['prod'] ) ? (string) $d['prod'] : 'caneca';
-		$nm = array( 'caneca' => 'da caneca', 'caneca2' => 'da caneca', 'pasta' => 'da pasta', 'bolsa' => 'da bolsa', 'mochila' => 'da mochila' );
+		$nm = array( 'caneca' => 'da caneca', 'caneca2' => 'da caneca', 'pasta' => 'da pasta', 'bolsa' => 'da bolsa', 'mochila' => 'da mochila', 'camiseta' => 'da camiseta' );
 		$nm = isset( $nm[ $k ] ) ? $nm[ $k ] : '';
 		if ( ! empty( $d['arte'] ) ) {
 			$oi->add_meta_data( '_dcvx_arte', (int) $d['arte'], true );
@@ -471,6 +490,9 @@ add_action(
 		}
 		$oi->add_meta_data( '_dcvx_curso', isset( $d['curso'] ) ? (string) $d['curso'] : '', true );
 		$oi->add_meta_data( '_dcvx_prod', $k, true );
+		if ( ! empty( $d['tam'] ) ) {
+			$oi->add_meta_data( 'Tamanhos', (string) $d['tam'], true );
+		}
 	},
 	30,
 	3
@@ -659,7 +681,7 @@ add_filter(
 		if ( empty( $it['dcvx'] ) || ! is_array( $it['dcvx'] ) ) {
 			return $d;
 		}
-		$nm = array( 'caneca' => 'da caneca', 'caneca2' => 'da caneca', 'pasta' => 'da pasta', 'bolsa' => 'da bolsa', 'mochila' => 'da mochila' );
+		$nm = array( 'caneca' => 'da caneca', 'caneca2' => 'da caneca', 'pasta' => 'da pasta', 'bolsa' => 'da bolsa', 'mochila' => 'da mochila', 'camiseta' => 'da camiseta' );
 		$k  = isset( $it['dcvx']['prod'] ) ? (string) $it['dcvx']['prod'] : 'caneca';
 		$a  = ! empty( $it['dcvx']['arte'] ) ? wp_get_attachment_url( (int) $it['dcvx']['arte'] ) : '';
 		$p  = ! empty( $it['dcvx']['previa'] ) ? wp_get_attachment_url( (int) $it['dcvx']['previa'] ) : '';
@@ -668,6 +690,9 @@ add_filter(
 		}
 		if ( $p ) {
 			$d[] = array( 'key' => 'Prévia', 'display' => '<a href="' . esc_url( $p ) . '" target="_blank" rel="noopener"><b>ver prévia</b></a>' );
+		}
+		if ( ! empty( $it['dcvx']['tam'] ) ) {
+			$d[] = array( 'key' => 'Tamanhos', 'display' => esc_html( (string) $it['dcvx']['tam'] ) );
 		}
 		return $d;
 	},
@@ -708,7 +733,7 @@ add_action(
 			wp_send_json_error( array( 'msg' => 'Aguarde alguns segundos e tente de novo.' ), 429 );
 		}
 		set_transient( 'dcvx_p_' . $uid, 1, 5 );
-		$mapa = array( 'mochila' => 'ARTE-MOCHILA' );
+		$mapa = array( 'mochila' => 'ARTE-MOCHILA', 'camiseta' => 'ARTE-CAMISETA' );
 		$prod = isset( $_POST['prod'] ) ? sanitize_key( wp_unslash( $_POST['prod'] ) ) : ''; // phpcs:ignore
 		if ( ! isset( $mapa[ $prod ] ) ) {
 			wp_send_json_error( array( 'msg' => 'Produto inválido.' ), 400 );
@@ -724,6 +749,24 @@ add_action(
 			wp_send_json_error( array( 'msg' => 'A quantidade mínima deste produto é de ' . $min . ' unidades.' ), 400 );
 		}
 		$curso = isset( $_POST['curso'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST['curso'] ) ), 0, 120 ) : ''; // phpcs:ignore
+		// Camiseta: quantas de cada tamanho (a soma tem que bater com a quantidade do pedido).
+		$grade = '';
+		if ( 'camiseta' === $prod ) {
+			$g  = isset( $_POST['tamanhos'] ) ? json_decode( wp_unslash( $_POST['tamanhos'] ), true ) : null; // phpcs:ignore
+			$pt = array();
+			$sm = 0;
+			foreach ( array( 'P', 'M', 'G', 'GG', 'XL1', 'XL2', 'XL3', 'XL4' ) as $t ) {
+				$n = is_array( $g ) && isset( $g[ $t ] ) ? absint( $g[ $t ] ) : 0;
+				if ( $n > 0 ) {
+					$pt[] = $t . ': ' . $n;
+					$sm  += $n;
+				}
+			}
+			if ( $sm !== $qtd ) {
+				wp_send_json_error( array( 'msg' => 'Confira os tamanhos: a soma deles tem que dar ' . $qtd . ' camisetas.' ), 400 );
+			}
+			$grade = implode( ' · ', $pt );
+		}
 		$arte  = dcvx_png_salvar( 'arte', 'arte-impressao' );
 		if ( is_wp_error( $arte ) ) {
 			wp_send_json_error( array( 'msg' => $arte->get_error_message() ), 400 );
@@ -736,7 +779,7 @@ add_action(
 		if ( null === WC()->cart ) {
 			wc_load_cart();
 		}
-		$key = WC()->cart->add_to_cart( $pid, $qtd, 0, array(), array( 'dcvx' => array( 'arte' => $arte, 'previa' => $previa, 'curso' => $curso, 'prod' => $prod ) ) );
+		$key = WC()->cart->add_to_cart( $pid, $qtd, 0, array(), array( 'dcvx' => array( 'arte' => $arte, 'previa' => $previa, 'curso' => $curso, 'prod' => $prod, 'tam' => $grade ) ) );
 		if ( ! $key ) {
 			wp_delete_attachment( $arte, true );
 			wp_delete_attachment( $previa, true );
@@ -767,6 +810,7 @@ function dcpc_prod_da_pagina() {
 		'ARTE-PASTA'  => 'pasta',
 		'ARTE-BOLSA'  => 'bolsa',
 		'ARTE-MOCHILA' => 'mochila',
+		'ARTE-CAMISETA' => 'camiseta',
 		'ARTE-CANECA' => 'caneca',
 	);
 	$base = isset( $mapa[ $p->get_sku() ] ) ? $mapa[ $p->get_sku() ] : '';

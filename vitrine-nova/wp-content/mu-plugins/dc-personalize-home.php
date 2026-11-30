@@ -37,6 +37,7 @@ function dcpers_itens() {
 		array( 'Kit escolar', 'Pasta em nylon, squeeze 500 ml e bloco com post-it', '/wp-content/uploads/2026/11/Kit-promocional-TECH-em-estudio-clean.jpg', $pg( 'ARTE-PASTA', 'pasta' ), 'Montar o meu kit' ),
 		array( 'Bolsa escolar', 'Bolsa com o logo e as cores da escola', '/wp-content/uploads/2026/11/pastabolsa.jpg', $pg( 'ARTE-BOLSA', 'bolsa', 'ARTE-PASTA' ), 'Montar a minha bolsa' ),
 		array( 'Mochila saco', 'Mochila saco em nylon 300 com a arte da escola', '/wp-content/uploads/2026/11/mochila-saco-1.jpg', $pg( 'ARTE-MOCHILA', 'mochila' ), 'Montar a minha mochila' ),
+		array( 'Camiseta', 'Camiseta dry fit 100% personalizada, frente e costas', '/wp-content/uploads/2026/11/camiseta-100.jpg', $pg( 'ARTE-CAMISETA', 'camiseta' ), 'Montar a minha camiseta' ),
 		array( 'Caneca', 'Caneca com a arte da escola', '/wp-content/uploads/2026/11/imgi_67_caneca-live.jpg', $pg( 'ARTE-CANECA', 'caneca' ), 'Montar a minha caneca' ),
 		array( 'Mouse pad', 'Fundo à escolha, logo onde você quiser', $mpi, $mp ? get_permalink( 60350 ) : '', 'Montar o meu mouse pad' ),
 	);
