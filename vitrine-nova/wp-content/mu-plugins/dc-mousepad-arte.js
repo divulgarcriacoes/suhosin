@@ -135,10 +135,14 @@
     var cx = x + s / 2, r;
     c2.save(); c2.strokeStyle = cor; c2.fillStyle = cor; c2.lineWidth = s * 0.1; c2.lineCap = 'round'; c2.lineJoin = 'round';
     if (k === 'wa') {
-      r = s * 0.44;
-      c2.beginPath(); c2.arc(cx, y, r, 0, Math.PI * 2); c2.stroke();
-      c2.beginPath(); c2.moveTo(x + s * 0.1, y + s * 0.5); c2.lineTo(x + s * 0.04, y + s * 0.82); c2.lineTo(x + s * 0.34, y + s * 0.68); c2.stroke();
-      c2.lineWidth = s * 0.15; c2.beginPath(); c2.arc(cx + s * 0.02, y - s * 0.02, s * 0.17, Math.PI * 0.12, Math.PI * 0.78); c2.stroke();
+      /* mesmo ícone da bolsa e do kit: balão com o rabinho embaixo à esquerda e o telefone cheio dentro */
+      var u = s * 1.1 / 100, g = c2;
+      g.translate(cx, y); g.lineWidth = 8 * u;
+      g.beginPath(); g.arc(0, 0, 40 * u, Math.PI * 0.80, Math.PI * 0.66 + Math.PI * 2, false); g.lineTo(-43 * u, 44 * u); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(-17 * u, -23 * u); g.bezierCurveTo(-23 * u, -22 * u, -27 * u, -15 * u, -25 * u, -7 * u); g.bezierCurveTo(-21 * u, 9 * u, -9 * u, 21 * u, 7 * u, 25 * u); g.bezierCurveTo(15 * u, 27 * u, 22 * u, 23 * u, 23 * u, 17 * u);
+      g.lineTo(24 * u, 12 * u); g.bezierCurveTo(24 * u, 10 * u, 23 * u, 8 * u, 21 * u, 7 * u); g.lineTo(12 * u, 3 * u); g.bezierCurveTo(10 * u, 2 * u, 8 * u, 3 * u, 7 * u, 4 * u); g.lineTo(3 * u, 9 * u);
+      g.bezierCurveTo(-5 * u, 5 * u, -11 * u, -1 * u, -15 * u, -9 * u); g.lineTo(-10 * u, -13 * u); g.bezierCurveTo(-9 * u, -14 * u, -8 * u, -16 * u, -9 * u, -18 * u); g.lineTo(-13 * u, -27 * u); g.bezierCurveTo(-14 * u, -28 * u, -15 * u, -29 * u, -17 * u, -23 * u);
+      g.closePath(); g.fill();
     } else {
       var q = s * 0.84, x0 = x + (s - q) / 2, y0 = y - q / 2, rr = q * 0.28;
       c2.beginPath(); c2.moveTo(x0 + rr, y0); c2.lineTo(x0 + q - rr, y0); c2.arcTo(x0 + q, y0, x0 + q, y0 + rr, rr); c2.lineTo(x0 + q, y0 + q - rr); c2.arcTo(x0 + q, y0 + q, x0 + q - rr, y0 + q, rr);
