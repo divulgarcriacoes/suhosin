@@ -184,7 +184,7 @@
       var fs = Math.max(22, ct.w * W * 0.075), ic = fs * 1.05, gi = fs * 0.35, gp = fs * 1.4, tw = 0, i2;
       c2.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif';
       for (i2 = 0; i2 < itens.length; i2++) { itens[i2].w = ic + gi + c2.measureText(itens[i2].t).width; tw += itens[i2].w + (i2 ? gp : 0); }
-      var esc2 = luzMedia(c2, ct.x * W - tw / 2, ct.y * H - fs * 0.7, tw, fs * 1.4) < 150, cor2 = esc2 ? '#FFFFFF' : '#111111', xx0 = -tw / 2;
+      var esc2 = luzMedia(c2, ct.x * W - tw / 2, ct.y * H - fs * 0.7, tw, fs * 1.4) < 150, cor2 = S.ccor || (esc2 ? '#FFFFFF' : '#111111'), xx0 = -tw / 2;
       c2.save(); c2.translate(ct.x * W, ct.y * H); c2.rotate(ct.rot * Math.PI / 180);
       c2.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle'; c2.fillStyle = cor2;
       for (i2 = 0; i2 < itens.length; i2++) {
@@ -345,6 +345,14 @@
   });
   $('dcmpa-tel').addEventListener('input', function () { S.tel = this.value; pede(); });
   $('dcmpa-ig').addEventListener('input', function () { S.ig = this.value; pede(); });
+  /* cor da letra e do icone do telefone/Instagram (vazio = automatica: branca no fundo escuro, preta no claro) */
+  (function () {
+    var cc = $('dcmpa-ccor'), ch = $('dcmpa-chex'), ca = $('dcmpa-cauto'); if (!cc || !ch || !ca) { return; }
+    function usa(v) { S.ccor = v; ca.classList.toggle('on', !v); pede(); }
+    cc.addEventListener('input', function () { ch.value = cc.value.toUpperCase(); usa(ch.value); });
+    ch.addEventListener('input', function () { var v = ch.value.trim(); if (v && v.charAt(0) !== '#') { v = '#' + v; } if (/^#[0-9a-fA-F]{6}$/.test(v)) { cc.value = v.toLowerCase(); usa(v.toUpperCase()); } });
+    ca.addEventListener('click', function () { ch.value = ''; usa(null); });
+  })();
   function msg(t, ok) { var m = $('dcmpa-msg'); m.textContent = t || ''; m.className = 'dcmpa-msg' + (ok ? ' ok' : ''); }
 
   /* ---- sanfona: um passo aberto por vez ---- */

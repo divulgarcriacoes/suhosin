@@ -239,6 +239,7 @@ add_action(
 				<input type="text" id="dcmpa-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40">
 			</div>
 			<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>
+			<p style="margin:12px 0 0;font-size:13px;font-weight:700;color:#C9D4EA">Cor da letra e do ícone</p><div class="dcmpa-lin"><input type="color" id="dcmpa-ccor" value="#ffffff" aria-label="Cor da letra e do ícone"><input type="text" id="dcmpa-chex" class="dcmpa-hex" value="" maxlength="7" spellcheck="false" placeholder="Automática" aria-label="Código da cor da letra (hexadecimal)"><button type="button" class="dcmpa-btn on" id="dcmpa-cauto">Automática</button></div>
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-cont" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>

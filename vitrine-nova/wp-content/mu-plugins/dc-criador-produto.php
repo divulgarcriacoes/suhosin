@@ -245,7 +245,7 @@ function dcpc_cam_cores() {
 		array( '154', 'Azul turquesa', '#5CBFD3' ),
 		array( '105', 'Vermelha', '#DD2A34' ),
 		array( '115', 'Vinho', '#801710' ),
-		array( '102', 'Rosa pink', '#F4007E' ),
+		array( '102', 'Rosa pink', '#F5188A' ),
 		array( '112', 'Rosa bebê', '#EC86A8' ),
 		array( '128', 'Laranja', '#EF941B' ),
 		array( '108', 'Amarela', '#F4E745' ),
@@ -381,7 +381,7 @@ DCSTDCSS;
 		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-logo" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-logo">Centralizar</button></div></div></div>';
 	$h .= '<div class="dcmpa-sec" data-k="cont"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>' . ( 'camiseta' === $prod ? 4 : 3 ) . '</i>Telefone e Instagram<b class="seta">&#9662;</b></button><div class="dcmpa-sb">'
 		. '<div class="dcmpa-2"><input type="text" id="dcstd-tel" class="dcmpa-tx" placeholder="WhatsApp (ex.: (15) 99999-9999)" maxlength="40"><input type="text" id="dcstd-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40"></div>'
-		. '<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>'
+		. '<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>' . '<p class="dcpc-fsub">Cor da letra e do ícone</p><div class="dcmpa-lin"><input type="color" id="dcstd-ccor" value="#ffffff" aria-label="Cor da letra e do ícone"><input type="text" id="dcstd-chex" class="dcmpa-hex" value="" maxlength="7" spellcheck="false" placeholder="Automática" aria-label="Código da cor da letra (hexadecimal)"><button type="button" class="dcmpa-btn on" id="dcstd-cauto">Automática</button></div>'
 		. ( 'bolsa' === $prod ? '<input type="text" id="dcstd-lat" class="dcmpa-tx" style="margin-top:10px" placeholder="Escrito na lateral (opcional). Ex.: Jesus nossa torre forte" maxlength="40" aria-label="Escrito na lateral da bolsa"><p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Sai em pé na lateral da bolsa, de baixo para cima. Deixe em branco se não quiser.</p>' : '' )
 		. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcstd-size-cont" min="8" max="90" value="34"></div>'
 		. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcstd-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcstd-center-cont">Centralizar</button></div></div></div>';
@@ -438,13 +438,14 @@ var tel=$('dcstd-tel'),ig=$('dcstd-ig');tel.value=E.tel||'';ig.value=E.ig||'';
 function poeCont(){var t=tel.value.trim(),g=ig.value.trim(),it=[];if(t){it.push({k:'wa',t:t});}if(g){it.push({k:'ig',t:g.charAt(0)==='@'?g:'@'+g});}if(!it.length){A.ct(null);return;}
 var fs=80,ic=fs*1.05,gi=fs*0.35,gp=fs*1.4,tw=0,i,c=document.createElement('canvas'),g2=c.getContext('2d');g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';for(i=0;i<it.length;i++){it[i].w=ic+gi+g2.measureText(it[i].t).width;tw+=it[i].w+(i?gp:0);}
 /* camiseta: telefone e Instagram um em cada linha */var col=!!$('dcstd-cores'),lh=fs*1.45,mw=0;for(i=0;i<it.length;i++){mw=Math.max(mw,it[i].w);}
-c.width=Math.ceil((col?mw:tw)+20);c.height=Math.ceil(col?(it.length-1)*lh+fs*1.9:fs*1.9);g2=c.getContext('2d');var cr=escuro?'#FFFFFF':'#111111',x=10,y=Math.round(fs*0.85);g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';g2.textAlign='left';g2.textBaseline='middle';g2.fillStyle=cr;
+c.width=Math.ceil((col?mw:tw)+20);c.height=Math.ceil(col?(it.length-1)*lh+fs*1.9:fs*1.9);g2=c.getContext('2d');var cr=window.__dcpcCC||(escuro?'#FFFFFF':'#111111'),x=10,y=Math.round(fs*0.85);g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';g2.textAlign='left';g2.textBaseline='middle';g2.fillStyle=cr;
 for(i=0;i<it.length;i++){if(col){x=10+(mw-it[i].w)/2;}ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);if(col){y+=lh;}else{x+=it[i].w+gp;}}A.ct(c,tamCont());if(QC&&A.iquad){A.iquad('ct',QC,fitCont());}}
 /* areas de impressao do telefone/Instagram e da frase da lateral (bolsa: mascaras enviadas sobre a foto) */
 var QC={bolsa:[[437.2,906.5],[1009.5,842.0],[1007.2,920.0],[437.2,1014.5]]}[window.DCVX_PROD]||null,QT={bolsa:[[210.2,436.7],[339.2,445.0],[330.2,1011.2],[201.9,970.7]]}[window.DCVX_PROD]||null;
 function fitCont(){return Math.max(0.3,Math.min(1,(+$('dcstd-size-cont').value)/34*0.92));}
 function tamCont(){var L=A.lay();return (+$('dcstd-size-cont').value)/34*L.wrap*0.62;}
 tel.addEventListener('input',poeCont);ig.addEventListener('input',poeCont);
+(function(){var cc=$('dcstd-ccor'),ch=$('dcstd-chex'),ca=$('dcstd-cauto');if(!cc||!ch||!ca){return;}function usa(v){window.__dcpcCC=v;ca.classList.toggle('on',!v);poeCont();}cc.addEventListener('input',function(){ch.value=cc.value.toUpperCase();usa(ch.value);});ch.addEventListener('input',function(){var v=ch.value.trim();if(v&&v.charAt(0)!=='#'){v='#'+v;}if(/^#[0-9a-fA-F]{6}$/.test(v)){cc.value=v.toLowerCase();usa(v.toUpperCase());}});ca.addEventListener('click',function(){ch.value='';usa(null);});})();
 /* bolsa: frase opcional na lateral (em pe, de baixo para cima) */
 var lat=$('dcstd-lat');if(lat&&A.lat){var poeLat=function(){var t=lat.value.trim();if(!t){A.lat(null);return;}var fs=90,c=document.createElement('canvas'),g=c.getContext('2d');g.font='700 '+fs+'px Arial, Helvetica, sans-serif';c.width=Math.ceil(g.measureText(t).width+24);c.height=Math.ceil(fs*1.35);g=c.getContext('2d');g.font='700 '+fs+'px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=escuro?'#FFFFFF':'#111111';g.fillText(t,c.width/2,c.height/2+fs*0.04);var rc=document.createElement('canvas');rc.width=c.height;rc.height=c.width;var rg=rc.getContext('2d');rg.translate(0,rc.height);rg.rotate(-Math.PI/2);rg.drawImage(c,0,0);A.lat(rc,{x:274,y:724,w:100,h:560,r:0});if(QT&&A.iquad){A.iquad('lt',QT,0.92);}};lat.addEventListener('input',poeLat);window.__dcstdLat=poeLat;}
 /* bolsa: arte opcional so da lateral (cobre a area da lateral, recortada no formato dela) */
