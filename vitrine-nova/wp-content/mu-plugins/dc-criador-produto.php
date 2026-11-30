@@ -265,10 +265,10 @@ function dcpc_cam_cores_html() {
 
 function dcpc_cam_areas_html() {
 	$h = '';
-	foreach ( array( array( 'f', 2, 'Arte da frente', '28 x 35 cm' ), array( 'c', 3, 'Arte das costas', '30 x 40 cm' ) ) as $a ) {
+	foreach ( array( array( 'f', 2, 'Arte da frente', '46 x 25 cm' ), array( 'c', 3, 'Arte das costas', '46 x 31 cm' ) ) as $a ) {
 		$h .= '<div class="dcmpa-sec" data-k="a' . $a[0] . '"><button type="button" class="dcmpa-sh" aria-expanded="false"><i>' . $a[1] . '</i>' . $a[2] . '<b class="seta">&#9662;</b></button><div class="dcmpa-sb">'
 			. '<div class="dcmpa-lin"><button type="button" class="dcmpa-btn" data-aa="' . $a[0] . '" data-src="logo">Logo da escola</button><label class="dcmpa-btn" data-aa="' . $a[0] . '" data-src="file">Enviar imagem<input type="file" data-aaf="' . $a[0] . '" accept="image/png,image/jpeg,image/webp"></label><button type="button" class="dcmpa-btn" data-aa="' . $a[0] . '" data-src="x">Sem arte</button></div><div class="dcmpa-lvs" data-alv="' . $a[0] . '"></div>'
-			. '<p style="font-size:12px;color:#C9D4EA;margin:8px 0 0">Área da arte: até ' . $a[3] . '. Arraste para posicionar. Para não sair um quadrado em volta, use PNG com fundo transparente.</p>'
+			. '<p style="font-size:12px;color:#C9D4EA;margin:8px 0 0">Área da arte: até ' . $a[3] . '. Arraste para posicionar. O que passar da área não sai na camiseta. Para não sair um quadrado em volta, use PNG com fundo transparente.</p>'
 			. '<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" data-as="' . $a[0] . '" min="20" max="150" value="100"></div>'
 			. '<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" data-ar="' . $a[0] . '" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" data-ac="' . $a[0] . '">Centralizar</button></div></div></div>';
 	}
