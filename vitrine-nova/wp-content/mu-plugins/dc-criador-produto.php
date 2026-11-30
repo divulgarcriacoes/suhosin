@@ -439,7 +439,7 @@ function poeCont(){var t=tel.value.trim(),g=ig.value.trim(),it=[];if(t){it.push(
 var fs=80,ic=fs*1.05,gi=fs*0.35,gp=fs*1.4,tw=0,i,c=document.createElement('canvas'),g2=c.getContext('2d');g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';for(i=0;i<it.length;i++){it[i].w=ic+gi+g2.measureText(it[i].t).width;tw+=it[i].w+(i?gp:0);}
 /* camiseta: telefone e Instagram um em cada linha */var col=!!$('dcstd-cores'),lh=fs*1.45,mw=0;for(i=0;i<it.length;i++){mw=Math.max(mw,it[i].w);}
 c.width=Math.ceil((col?mw:tw)+20);c.height=Math.ceil(col?(it.length-1)*lh+fs*1.9:fs*1.9);g2=c.getContext('2d');var cr=escuro?'#FFFFFF':'#111111',x=10,y=Math.round(fs*0.85);g2.font='700 '+fs+'px Arial, Helvetica, sans-serif';g2.textAlign='left';g2.textBaseline='middle';g2.fillStyle=cr;
-for(i=0;i<it.length;i++){ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);if(col){y+=lh;}else{x+=it[i].w+gp;}}A.ct(c,tamCont());if(QC&&A.iquad){A.iquad('ct',QC,fitCont());}}
+for(i=0;i<it.length;i++){if(col){x=10+(mw-it[i].w)/2;}ico(g2,it[i].k,x,y,ic,cr);g2.fillText(it[i].t,x+ic+gi,y+fs*0.04);if(col){y+=lh;}else{x+=it[i].w+gp;}}A.ct(c,tamCont());if(QC&&A.iquad){A.iquad('ct',QC,fitCont());}}
 /* areas de impressao do telefone/Instagram e da frase da lateral (bolsa: mascaras enviadas sobre a foto) */
 var QC={bolsa:[[437.2,906.5],[1009.5,842.0],[1007.2,920.0],[437.2,1014.5]]}[window.DCVX_PROD]||null,QT={bolsa:[[210.2,436.7],[339.2,445.0],[330.2,1011.2],[201.9,970.7]]}[window.DCVX_PROD]||null;
 function fitCont(){return Math.max(0.3,Math.min(1,(+$('dcstd-size-cont').value)/34*0.92));}
