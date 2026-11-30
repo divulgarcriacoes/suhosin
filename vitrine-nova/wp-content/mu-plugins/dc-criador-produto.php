@@ -239,7 +239,7 @@ function dcpc_layout_produto() {
 function dcpc_cam_cores() {
 	return array(
 		array( '101', 'Branca', '#FFFFFF' ),
-		array( '103', 'Preta', '#1A1A1A' ),
+		array( '103', 'Preta', '#3D3D3D' ),
 		array( '104', 'Azul marinho', '#1F3C75' ),
 		array( '114', 'Azul royal', '#3C53A0' ),
 		array( '154', 'Azul turquesa', '#5CBFD3' ),
