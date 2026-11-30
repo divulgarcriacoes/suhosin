@@ -158,6 +158,7 @@ add_action(
 #dcmpa .dcmpa-btn{background:#27406b;color:#fff;border:1px solid #3b5a8f;border-radius:9px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-block}
 #dcmpa .dcmpa-btn.on{background:#fff;color:#0B1F3F;border-color:#C9A24A}
 #dcmpa input[type=file]{display:none}
+#dcmpa .dcpc-csw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}#dcmpa .dcpc-csw button{width:30px;height:30px;border-radius:50%!important;border:2px solid rgba(255,255,255,.7)!important;padding:0!important;min-height:0!important;cursor:pointer}#dcmpa .dcpc-csw button.on{outline:3px solid #F5B400;outline-offset:1px}
 #dcmpa input[type=color]{width:44px;height:38px;padding:0;border:0;border-radius:8px;background:none}
 #dcmpa .dcmpa-r{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:#C9D4EA}
 #dcmpa .dcmpa-r input[type=range]{flex:1}
@@ -239,7 +240,7 @@ add_action(
 				<input type="text" id="dcmpa-ig" class="dcmpa-tx" placeholder="@suaescola" maxlength="40">
 			</div>
 			<p style="font-size:12px;color:#C9D4EA;margin:6px 0 0">Saem impressos onde você colocar, separados do logo. Deixe em branco o que não quiser.</p>
-			<p style="margin:12px 0 0;font-size:13px;font-weight:700;color:#C9D4EA">Cor da letra e do ícone</p><div class="dcmpa-lin"><input type="color" id="dcmpa-ccor" value="#ffffff" aria-label="Cor da letra e do ícone"><input type="text" id="dcmpa-chex" class="dcmpa-hex" value="" maxlength="7" spellcheck="false" placeholder="Automática" aria-label="Código da cor da letra (hexadecimal)"><button type="button" class="dcmpa-btn on" id="dcmpa-cauto">Automática</button></div>
+			<p style="margin:12px 0 0;font-size:13px;font-weight:700;color:#C9D4EA">Cor da letra e do ícone</p><div class="dcpc-csw" id="dcmpa-csw" aria-label="Cores do logo"></div><div class="dcmpa-lin"><input type="color" id="dcmpa-ccor" value="#ffffff" aria-label="Cor da letra e do ícone"><input type="text" id="dcmpa-chex" class="dcmpa-hex" value="" maxlength="7" spellcheck="false" placeholder="Automática" aria-label="Código da cor da letra (hexadecimal)"><button type="button" class="dcmpa-btn on" id="dcmpa-cauto">Automática</button></div>
 			<div class="dcmpa-r"><span style="width:62px">Tamanho</span><input type="range" id="dcmpa-size-cont" min="8" max="90" value="34"></div>
 			<div class="dcmpa-r"><span style="width:62px">Giro</span><input type="range" id="dcmpa-rot-cont" min="-180" max="180" value="0"><button type="button" class="dcmpa-btn" id="dcmpa-center-cont">Centralizar</button></div>
 			</div></div>
