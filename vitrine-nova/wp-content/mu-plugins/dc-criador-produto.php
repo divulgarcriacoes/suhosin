@@ -245,7 +245,7 @@ function dcpc_cam_cores() {
 		array( '154', 'Azul turquesa', '#5CBFD3' ),
 		array( '105', 'Vermelha', '#DD2A34' ),
 		array( '115', 'Vinho', '#801710' ),
-		array( '102', 'Rosa pink', '#F5188A' ),
+		array( '102', 'Rosa pink', '#DE3A8A' ),
 		array( '112', 'Rosa bebê', '#EC86A8' ),
 		array( '128', 'Laranja', '#EF941B' ),
 		array( '108', 'Amarela', '#F4E745' ),
