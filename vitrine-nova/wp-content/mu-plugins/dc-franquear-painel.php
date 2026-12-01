@@ -146,6 +146,10 @@ function dcfq_logos_html() {
 		. '<div class="dcfq-lgs"><h3>Logos da Franquear</h3><p>As 6 vers&otilde;es oficiais do logo, para artes, brindes e materiais da rede.</p><div class="dcfq-g">' . $h . '</div></div>';
 }
 
+function dcfq_telas_ouro() {
+	return array( 'campanhas', 'materiais', 'pedidosarte', 'estampas' );
+}
+
 /* Marca da Franquear no HTML do painel. */
 function dcfq_marca( $html ) {
 	if ( ! is_string( $html ) || '' === $html ) {
@@ -189,14 +193,24 @@ add_action(
 			wp_safe_redirect( home_url( '/' ) );
 			exit;
 		}
+		// Telas que hoje sao da Ouro Moderno (campanhas, materiais, pedidos de arte e estampas sao da rede Ouro): fora do painel da Franquear.
+		$tela = isset( $_GET['tela'] ) ? sanitize_key( wp_unslash( $_GET['tela'] ) ) : ''; // phpcs:ignore
+		if ( in_array( $tela, dcfq_telas_ouro(), true ) ) {
+			wp_safe_redirect( home_url( DCFQ_PAINEL ) );
+			exit;
+		}
 		$GLOBALS['dcfq_ctx'] = 'franquear';
 		// Mesmo painel da Matriz (dcmx_pagina), desenhado aqui com a marca da Franquear.
 		status_header( 200 );
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=UTF-8' );
+		// A API e a chave do sistema da Ouro Moderno nao aparecem (nem podem ser trocadas) no painel da Franquear.
+		unset( $_POST['dcom_api_n'], $_POST['dcom_api_nova'], $_POST['dcom_api_aprova'] );
 		ob_start();
 		dcmx_pagina();
 		$html = (string) ob_get_clean();
+		$html = (string) preg_replace( '#<a[^>]*href="[^"]*[?&](?:amp;|\#038;)?tela=(?:' . implode( '|', dcfq_telas_ouro() ) . ')[^"]*"[^>]*>.*?</a>#s', '', $html );
+		$html = (string) preg_replace( '#<form method="post" class="dcmx-cfg" style="margin-top:16px;max-width:760px">.*?(?:</tbody></table></div></div>|chamou a API\.</p></div>)#s', '', $html );
 		echo dcfq_marca( // phpcs:ignore
 			'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Painel da Franquear</title>'
 			. '<style>html,body{margin:0;padding:0;background:#F4F5F8}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:#101828}'
