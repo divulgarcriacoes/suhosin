@@ -190,10 +190,22 @@ add_action(
 			exit;
 		}
 		$GLOBALS['dcfq_ctx'] = 'franquear';
-		// O painel da Matriz (includes/acesso.php) desenha a tela; aqui so troca o endereco e a marca.
-		$q                      = (string) wp_parse_url( $uri, PHP_URL_QUERY );
-		$_SERVER['REQUEST_URI'] = '/painel-matriz/' . ( '' !== $q ? '?' . $q : '' );
-		ob_start( 'dcfq_marca' );
+		// Mesmo painel da Matriz (dcmx_pagina), desenhado aqui com a marca da Franquear.
+		status_header( 200 );
+		nocache_headers();
+		header( 'Content-Type: text/html; charset=UTF-8' );
+		ob_start();
+		dcmx_pagina();
+		$html = (string) ob_get_clean();
+		echo dcfq_marca( // phpcs:ignore
+			'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Painel da Franquear</title>'
+			. '<style>html,body{margin:0;padding:0;background:#F4F5F8}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:#101828}'
+			. '.dcmx{margin:0!important;min-height:100vh;display:flex;flex-direction:column}.dcmx-wrap{flex:1}'
+			. '.notice{background:#fff;border-left:4px solid #12805C;border-radius:10px;padding:2px 14px;margin:0 0 14px}'
+			. '.dcmx-cfg input[type=text]{min-height:38px;border:1px solid #D0D5DD;border-radius:10px;padding:0 10px}.dcmx-cfg .button-primary{border:0;border-radius:10px;cursor:pointer}'
+			. '</style></head><body>' . $html . '</body></html>'
+		);
+		exit;
 	},
 	-1
 );
