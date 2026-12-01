@@ -64,6 +64,92 @@ function dcmk_regra( $pid ) {
 	}
 	$r          = array_merge( $p, $r );
 	$r['salva'] = 1;
+	return dcmk_regra_caneta( $pid, $r );
+}
+
+/* ---------- Canetas e lapis: logo sempre deitado ao longo do corpo, com o topo das letras virado para o clip ---------- */
+
+function dcmk_eh_caneta( $pid ) {
+	$t = remove_accents( strtolower( trim( (string) get_the_title( $pid ) ) ) );
+	return (bool) preg_match( '/^([a-z0-9\-]+\.\s*)?(caneta|lapiseira|lapis|marca texto|marca-texto)\b/', $t );
+}
+
+/* Lado do clip na foto ('e' esquerda, 'd' direita, '' nao achou): compara a tinta logo a esquerda e logo a direita da area de gravacao. Guardado no produto. */
+function dcmk_clip_auto( $pid, $q ) {
+	$fid = function_exists( 'dcmk_foto_unica' ) ? (int) dcmk_foto_unica( $pid ) : 0;
+	if ( ! $fid ) {
+		$fid = (int) get_post_thumbnail_id( $pid );
+	}
+	$key = md5( $fid . '|' . implode( ',', $q ) . '|v1' );
+	$c   = get_post_meta( $pid, '_dcmk_clip', true );
+	if ( is_array( $c ) && isset( $c['k'], $c['l'] ) && $c['k'] === $key ) {
+		return (string) $c['l'];
+	}
+	$lado = '';
+	$arq  = $fid ? get_attached_file( $fid ) : '';
+	if ( $arq && is_readable( $arq ) && function_exists( 'imagecreatefromstring' ) ) {
+		$im = @imagecreatefromstring( (string) file_get_contents( $arq ) ); // phpcs:ignore
+		if ( $im ) {
+			$W  = imagesx( $im );
+			$H  = imagesy( $im );
+			$S  = min( $W, $H );
+			$ox = ( $W - $S ) / 2;
+			$oy = ( $H - $S ) / 2;
+			$xs = array( $q[0], $q[2], $q[4], $q[6] );
+			$ys = array( $q[1], $q[3], $q[5], $q[7] );
+			$x0 = $ox + min( $xs ) * $S / 100;
+			$x1 = $ox + max( $xs ) * $S / 100;
+			$y0 = (int) max( 0, $oy + min( $ys ) * $S / 100 );
+			$y1 = (int) min( $H - 1, $oy + max( $ys ) * $S / 100 );
+			$w  = max( 4, $x1 - $x0 );
+			$tinta = function ( $xa, $xb ) use ( $im, $W, $y0, $y1 ) {
+				$n  = 0;
+				$xa = (int) max( 0, $xa );
+				$xb = (int) min( $W - 1, $xb );
+				$st = max( 1, (int) ( ( $y1 - $y0 ) / 80 ) );
+				for ( $y = $y0; $y <= $y1; $y += $st ) {
+					for ( $x = $xa; $x <= $xb; $x++ ) {
+						$c = imagecolorat( $im, $x, $y );
+						$a = ( $c >> 24 ) & 127;
+						$r = ( $c >> 16 ) & 255;
+						$g = ( $c >> 8 ) & 255;
+						$b = $c & 255;
+						if ( $a < 100 && ( $r + $g + $b ) / 3 < 228 ) {
+							$n++;
+						}
+					}
+				}
+				return $n;
+			};
+			$e = $tinta( $x0 - 2.5 * $w, $x0 - 0.2 * $w );
+			$d = $tinta( $x1 + 0.2 * $w, $x1 + 2.5 * $w );
+			$min = max( 6, 0.15 * max( $e, $d ) );
+			if ( abs( $e - $d ) >= $min ) {
+				$lado = $e > $d ? 'e' : 'd';
+			}
+			imagedestroy( $im );
+		}
+	}
+	update_post_meta( $pid, '_dcmk_clip', array( 'k' => $key, 'l' => $lado ) );
+	return $lado;
+}
+
+/* Area de gravacao em pe (caneta na vertical): logo horizontal girado 90 graus, topo das letras para o lado do clip.
+   Lado do clip: o escolhido no produto (c = e/d) ou o detectado na foto; sem clip achado, esquerda. */
+function dcmk_regra_caneta( $pid, $r ) {
+	if ( empty( $r['q'] ) || ! is_array( $r['q'] ) || 8 !== count( $r['q'] ) || ! dcmk_eh_caneta( $pid ) ) {
+		return $r;
+	}
+	$q  = array_map( 'floatval', $r['q'] );
+	$wq = ( hypot( $q[2] - $q[0], $q[3] - $q[1] ) + hypot( $q[4] - $q[6], $q[5] - $q[7] ) ) / 2;
+	$hq = ( hypot( $q[6] - $q[0], $q[7] - $q[1] ) + hypot( $q[4] - $q[2], $q[5] - $q[3] ) ) / 2;
+	if ( $hq <= $wq * 1.2 ) {
+		return $r;
+	}
+	$c = ( isset( $r['c'] ) && in_array( $r['c'], array( 'e', 'd' ), true ) ) ? $r['c'] : dcmk_clip_auto( $pid, $q );
+	$r['clip'] = '' !== $c ? $c : 'e';
+	$r['r']    = 'd' === $r['clip'] ? 90 : -90;
+	$r['l']    = 'h';
 	return $r;
 }
 
@@ -580,6 +666,11 @@ add_action(
 			. '<option value=""' . selected( $lv, '', false ) . '>Automático (pelo formato da área)</option>'
 			. '<option value="h"' . selected( $lv, 'h', false ) . '>Horizontal</option>'
 			. '<option value="v"' . selected( $lv, 'v', false ) . '>Vertical</option></select></label>'
+			. ( dcmk_eh_caneta( $post->ID ) ? '<label style="display:block;margin:0 0 10px"><b>Clip da caneta</b><select name="dcmk_c" style="width:100%;margin-top:4px">'
+				. '<option value=""' . selected( isset( $r['c'] ) ? $r['c'] : '', '', false ) . '>Autom&aacute;tico (achado na foto: ' . ( isset( $r['clip'] ) ? ( 'd' === $r['clip'] ? 'direita' : 'esquerda' ) : '&ndash;' ) . ')</option>'
+				. '<option value="e"' . selected( isset( $r['c'] ) ? $r['c'] : '', 'e', false ) . '>Clip &agrave; esquerda</option>'
+				. '<option value="d"' . selected( isset( $r['c'] ) ? $r['c'] : '', 'd', false ) . '>Clip &agrave; direita</option></select>'
+				. '<span class="description">Com a &aacute;rea em p&eacute;, o logo sai deitado ao longo da caneta, com o topo das letras virado para o clip (o giro fica autom&aacute;tico).</span></label>' : '' )
 			. $num( 'w', 'Tamanho (% da foto)', 4, 90, 1, $r['w'] ) // phpcs:ignore
 			. $num( 'r', 'Giro (graus)', -180, 180, 1, $r['r'] ) // phpcs:ignore
 			. $num( 'x', 'Horizontal (%)', 0, 100, 0.5, $r['x'] ) // phpcs:ignore
@@ -638,6 +729,10 @@ add_action(
 		$lp   = isset( $_POST['dcmk_l'] ) ? sanitize_key( wp_unslash( $_POST['dcmk_l'] ) ) : '';
 		if ( in_array( $lp, array( 'h', 'v' ), true ) ) {
 			$novo['l'] = $lp;
+		}
+		$cp = isset( $_POST['dcmk_c'] ) ? sanitize_key( wp_unslash( $_POST['dcmk_c'] ) ) : '';
+		if ( in_array( $cp, array( 'e', 'd' ), true ) ) {
+			$novo['c'] = $cp; // lado do clip escolhido a mao (canetas)
 		}
 		$ant = get_post_meta( $pid, '_dcmk', true );
 		if ( is_array( $ant ) && ! empty( $ant['t'] ) ) {
