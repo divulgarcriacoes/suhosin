@@ -82,6 +82,8 @@ function dcfq_telas( $html ) {
 	$html = implode( '', $parts );
 	$html = preg_replace( '#<div class="dcl[ep]-om"><span>em parceria com</span><img[^>]*></div>#', '', $html );
 	$html = str_replace( array( 'linear-gradient(100deg,#07142b,#373B3E 70%)', 'linear-gradient(120deg,#0F2547,#0B1830)', 'color:#C9D3E8', '</style></head><body class="dcle">' ), array( 'linear-gradient(100deg,#26282B,#373B3E 60%,#4E4A9E)', 'linear-gradient(120deg,#26282B,#373B3E 60%,#4E4A9E)', 'color:#D9D8F5', '.dcle-pn{margin-left:auto}</style></head><body class="dcle">' ), $html );
+	// Logo do topo da pagina do produto: o da Franquear e mais largo, entao mantem a proporcao (sem esticar).
+	$html = str_replace( '.dclp-lg img{height:100px;width:auto;max-width:340px;', '.dclp-lg img{height:auto;max-height:100px;width:auto;max-width:340px;object-fit:contain;', $html );
 	$html = str_replace( array( 'placeholder="@suaescola"', 'voce@escola.com.br' ), array( 'placeholder="@suarede"', 'voce@suarede.com.br' ), $html );
 	return str_replace( array( 'Indicação do Franquear', 'Como conheceu o Franquear' ), array( 'Indicação da Franquear', 'Como conheceu a Franquear' ), $html );
 }
