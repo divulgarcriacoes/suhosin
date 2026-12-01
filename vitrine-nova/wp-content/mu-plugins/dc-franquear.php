@@ -71,17 +71,17 @@ function dcfq_telas( $html ) {
 		$parts[ $i ] = preg_replace_callback(
 			'#>([^<]+)<#',
 			function ( $m ) {
-				$t = str_replace(
-					array( 'Ouro Moderno', 'ESCOLA', 'Programa de Escolas', 'programa de escolas', 'Escolas', 'escolas', 'Escola', 'escola', 'da sua rede cria' ),
-					array( 'Franquear', 'REDE', 'Programa de Redes', 'programa de redes', 'Redes', 'redes', 'Rede', 'rede', 'da sua rede cria' ),
-					$m[1]
-				);
+				$t = str_replace( array( 'Ouro Moderno', 'Programa de Escolas', 'programa de escolas' ), array( 'Franquear', 'Programa de Redes', 'programa de redes' ), $m[1] );
+				// escola -> rede so a palavra inteira (escolar, escolas de material etc. nao mudam).
+				$t = preg_replace( array( '/\\bESCOLAS?\\b/u', '/\\bEscolas\\b/u', '/\\bescolas\\b/u', '/\\bEscola\\b/u', '/\\bescola\\b/u' ), array( 'REDE', 'Redes', 'redes', 'Rede', 'rede' ), $t );
 				return '>' . $t . '<';
 			},
 			$p
 		);
 	}
 	$html = implode( '', $parts );
+	$html = preg_replace( '#<div class="dcl[ep]-om"><span>em parceria com</span><img[^>]*></div>#', '', $html );
+	$html = str_replace( array( 'linear-gradient(100deg,#07142b,#373B3E 70%)', 'linear-gradient(120deg,#0F2547,#0B1830)', 'color:#C9D3E8', '</style></head><body class="dcle">' ), array( 'linear-gradient(100deg,#26282B,#373B3E 60%,#4E4A9E)', 'linear-gradient(120deg,#26282B,#373B3E 60%,#4E4A9E)', 'color:#D9D8F5', '.dcle-pn{margin-left:auto}</style></head><body class="dcle">' ), $html );
 	$html = str_replace( array( 'placeholder="@suaescola"', 'voce@escola.com.br' ), array( 'placeholder="@suarede"', 'voce@suarede.com.br' ), $html );
 	return str_replace( array( 'Indicação do Franquear', 'Como conheceu o Franquear' ), array( 'Indicação da Franquear', 'Como conheceu a Franquear' ), $html );
 }
@@ -93,7 +93,8 @@ add_action(
 			return;
 		}
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore
-		if ( preg_match( '#/(entrar-escola|cadastro-escola)/?($|\?)#', $uri ) || false !== strpos( $uri, 'omx_msg=ok-cadastro' ) ) {
+		// Telas Entrar/Cadastro/Parabens e a loja de demonstracao da Franquear (loja-franquear: vitrine, produto ?lf= e carrinho).
+		if ( preg_match( '#/(entrar-escola|cadastro-escola)/?($|\?)#', $uri ) || false !== strpos( $uri, 'omx_msg=ok-cadastro' ) || false !== strpos( $uri, 'loja-franquear' ) ) {
 			ob_start( 'dcfq_telas' );
 		}
 	},
