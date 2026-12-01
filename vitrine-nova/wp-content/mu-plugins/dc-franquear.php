@@ -24,7 +24,7 @@ add_filter(
 			'page'   => $pg,
 			'logo'   => 122259,
 			'logo_h' => 46,
-			'bg'     => 0,
+			'bg'     => 122264, // fundonn.jpg: foto das telas Entrar/Cadastro
 			'icon'   => 0,
 			'cor'    => '#8480EC',
 			'fundo'  => '#373B3E',
@@ -60,6 +60,7 @@ function dcfq_telas( $html ) {
 		array( 'uploads/2026/11/4.png', 'https://franquear.giftbrand.com.br/', '#8480EC', '#9D9AF2', 'rgba(132,128,236', '#373B3E', '#4E4A9E', '#26282B', 'rgba(38,40,43', 'rgba(30,32,35', '#ECEBFD', '#DCDAFB' ),
 		$html
 	);
+	$html = str_replace( 'linear-gradient(rgba(30,32,35,.72),rgba(30,32,35,.80))', 'linear-gradient(rgba(16,14,44,.55),rgba(16,14,44,.72))', $html );
 	$html = str_replace( 'alt="Ouro Moderno" width="1013" height="171"', 'alt="Franquear" width="1013" height="250"', $html );
 	// Textos visiveis (fora de script/style e de atributos).
 	$parts = preg_split( '#(<script\b.*?</script>|<style\b.*?</style>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
