@@ -339,7 +339,7 @@ function dcwv_enviar( $para, $img, $nome, $prod, $link ) {
 		),
 	);
 	$r = wp_remote_post(
-		'https://graph.facebook.com/v21.0/' . rawurlencode( $c['phone'] ) . '/messages',
+		'https://graph.facebook.com/v27.0/' . rawurlencode( $c['phone'] ) . '/messages',
 		array(
 			'timeout' => 25,
 			'headers' => array( 'Authorization' => 'Bearer ' . $c['token'], 'Content-Type' => 'application/json' ),
