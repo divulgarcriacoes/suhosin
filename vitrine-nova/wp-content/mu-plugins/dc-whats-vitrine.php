@@ -412,8 +412,16 @@ function dcwv_rodar_fila( $max = 25 ) {
 	$n = 0;
 	while ( $fila && $n < $max ) {
 		list( $fr, $pid ) = array_shift( $fila );
-		update_option( 'dcwv_fila', $fila, false );
 		$r = dcwv_um( $fr, $pid );
+		// Modelo ainda nao aprovado / token vencido / falta configurar: o envio volta para a fila e para por aqui (tenta de novo na proxima hora).
+		if ( is_wp_error( $r ) && preg_match( '/132001|template|Falta configurar|OAuth|access token|Session has expired/i', $r->get_error_message() ) ) {
+			update_option( 'dcwv_aviso', wp_date( 'd/m/Y H:i' ) . ' - ' . $r->get_error_message(), false );
+			break;
+		}
+		update_option( 'dcwv_fila', $fila, false );
+		if ( ! is_wp_error( $r ) ) {
+			delete_option( 'dcwv_aviso' );
+		}
 		dcwv_log( array( 'loja' => $fr, 'prod' => $pid, 'ok' => ! is_wp_error( $r ), 'msg' => is_wp_error( $r ) ? $r->get_error_message() : $r ) );
 		$n++;
 	}
@@ -606,7 +614,8 @@ function dcwv_pagina() {
 	echo '</tbody></table>';
 	// Historico.
 	$fila = get_option( 'dcwv_fila', array() );
-	echo '<h2>5. Histórico</h2><p>Na fila agora: <b>' . ( is_array( $fila ) ? count( $fila ) : 0 ) . '</b></p><table class="widefat striped" style="max-width:1100px"><thead><tr><th>Quando</th><th>Loja</th><th>Produto</th><th>Resultado</th></tr></thead><tbody>';
+	$aviso = (string) get_option( 'dcwv_aviso', '' );
+	echo '<h2>5. Histórico</h2><p>Na fila agora: <b>' . ( is_array( $fila ) ? count( $fila ) : 0 ) . '</b>' . ( '' !== $aviso && is_array( $fila ) && $fila ? ' <span style="color:#B54708">&mdash; fila parada esperando: ' . esc_html( $aviso ) . '</span>' : '' ) . '</p><table class="widefat striped" style="max-width:1100px"><thead><tr><th>Quando</th><th>Loja</th><th>Produto</th><th>Resultado</th></tr></thead><tbody>';
 	foreach ( array_slice( (array) get_option( 'dcwv_log', array() ), 0, 60 ) as $l ) {
 		echo '<tr><td>' . esc_html( wp_date( 'd/m/Y H:i', (int) $l['t'] ) ) . '</td><td>' . esc_html( isset( $lojas[ $l['loja'] ] ) ? $lojas[ $l['loja'] ]['nome'] : '#' . $l['loja'] ) . '</td><td>' . esc_html( $l['prod'] ? get_the_title( $l['prod'] ) : '' ) . '</td><td style="color:' . ( $l['ok'] ? '#05603A' : '#B42318' ) . '">' . esc_html( $l['ok'] ? 'Enviado' : 'Erro: ' . $l['msg'] ) . '</td></tr>';
 	}
