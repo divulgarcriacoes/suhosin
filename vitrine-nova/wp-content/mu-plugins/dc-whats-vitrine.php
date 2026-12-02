@@ -45,6 +45,10 @@ function dcwv_lojas() {
 		if ( (int) get_user_meta( $id, 'omx_parent', true ) > 0 ) {
 			continue;
 		}
+		// Rede Franquear ainda fora do envio (liga com a opcao dcwv_franquear = 1). Loja de demonstracao nunca recebe.
+		if ( '1' === (string) get_user_meta( $id, 'omx_demo', true ) || ( 'franquear' === (string) get_user_meta( $id, 'omx_rede', true ) && '1' !== (string) get_option( 'dcwv_franquear', '0' ) ) ) {
+			continue;
+		}
 		$slug = (string) get_user_meta( $id, 'omx_slug', true );
 		$out[ $id ] = array(
 			'nome' => trim( (string) get_user_meta( $id, 'omx_escola', true ) ),
