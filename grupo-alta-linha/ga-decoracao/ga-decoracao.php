@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.4
+ * Version: 1.9.5
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -772,35 +772,45 @@ function gad_perfil_form($u){
 }
 
 /* ===== Dashboard + Agenda do vendedor de decoração ===== */
-function gad_dash_css(){ return '<style>
-.gd{--r:#B71C22;--k:#141414;--m:#6b6560;--l:#e7e1d8}
-.gd h2{margin:26px 0 10px;font-size:20px}.gd h3{margin:0 0 8px}
-.gd-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.gd-k div{background:#fff;border:1px solid var(--l);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
-.gd-k b{display:block;font-size:30px;line-height:1.1;color:var(--k)}.gd-k span{color:var(--m);font-size:13px}
+function gad_dash_css(){ return '<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet"><style>
+.gd{--r:#B71C22;--k:#141414;--m:#6b6560;--l:#e7e1d8;--bg:#faf7f2;--bb:"Bebas Neue","Poppins",system-ui,sans-serif}
+.gd h2,.gd h3,.gd-k b,.gd-dt b,.gd-st>b,.gd-bar>span,.gd summary .gd-nm{font-family:var(--bb);font-weight:400;letter-spacing:.03em}
+.gd h2{margin:30px 0 12px;font-size:30px;line-height:1;display:flex;align-items:center;gap:10px}.gd h2:before{content:"";width:5px;height:26px;background:var(--r);border-radius:3px}
+.gd h3{margin:0 0 10px;font-size:26px;line-height:1.05}
+.gd-dt-l{color:var(--m);margin:0 0 16px;font-size:14px;text-transform:capitalize}
+.gd-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px}
+.gd-k div{background:#fff;border:1px solid var(--l);border-radius:14px;padding:16px 18px 14px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(20,20,20,.04)}
+.gd-k b{display:block;font-size:46px;line-height:1;color:var(--k)}.gd-k span{display:block;margin-top:6px;color:var(--m);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .gd-k div:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r)}
-.gd-k .v{background:var(--k)}.gd-k .v b,.gd-k .v span{color:#fff}
-.gd-2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.gd-2{grid-template-columns:1fr}}
-.gd-box{background:#fff;border:1px solid var(--l);border-radius:12px;padding:16px;min-width:0}
-.gd-bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}.gd-bar>a,.gd-bar>span{flex:0 0 150px;color:var(--k);text-decoration:none;font-weight:600}
-.gd-t{flex:1;height:16px;background:#f1ece4;border-radius:99px;overflow:hidden;position:relative}.gd-t i{display:block;height:100%;background:#e0b9bb;border-radius:99px}.gd-t u{position:absolute;left:0;top:0;height:100%;background:var(--r);border-radius:99px}
-.gd-bar em{font-style:normal;flex:0 0 78px;text-align:right;color:var(--m);font-size:13px}
-.gd details{border-top:1px solid var(--l);padding:8px 0}.gd summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
-.gd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
-.gd-g figure{margin:0;font-size:11px;line-height:1.25;position:relative}.gd-g img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--l);border-radius:8px;display:block}
-.gd-n{position:absolute;top:4px;left:4px;background:var(--r);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:2px 7px}
-.gd-s{background:#0a7d3b}
-.gd-ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--l);align-items:flex-start}.gd-ev:first-of-type{border-top:0}
-.gd-dt{flex:0 0 58px;text-align:center;background:var(--k);color:#fff;border-radius:10px;padding:6px 0}.gd-dt b{display:block;font-size:22px;line-height:1}.gd-dt span{font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.gd-k .v{background:linear-gradient(135deg,#141414,#2b1a14)}.gd-k .v b,.gd-k .v span{color:#fff}.gd-k .v span{color:#d9d4cb}
+.gd-2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:980px){.gd-2{grid-template-columns:1fr}}
+.gd-box{background:#fff;border:1px solid var(--l);border-radius:14px;padding:18px;min-width:0;box-shadow:0 1px 2px rgba(20,20,20,.04)}
+.gd-how{background:linear-gradient(135deg,#fff8ec,#fff);border:1px solid #f0c987;border-radius:14px;padding:16px 18px;margin-top:18px}.gd-how h3{margin-bottom:12px}
+.gd-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.gd-st>div{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #f3dcae;border-radius:12px;padding:12px}
+.gd-st>div>b{flex:0 0 38px;height:38px;border-radius:50%;background:var(--r);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
+.gd-st p{margin:0;font-size:14px;line-height:1.4}.gd-how code{background:#fff;padding:2px 6px;border-radius:6px;word-break:break-all;border:1px solid var(--l)}.gd-how>p{margin:12px 0 0;font-size:13px;color:var(--m)}
+.gd-bar{display:flex;align-items:center;gap:12px;margin:6px 0}.gd-bar>a,.gd-bar>span{flex:0 0 170px;color:var(--k);text-decoration:none;font-size:22px;line-height:1}
+.gd-t{flex:1;height:14px;background:#f1ece4;border-radius:99px;overflow:hidden;position:relative}.gd-t i{display:block;height:100%;background:#e8c4c6;border-radius:99px}.gd-t u{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,#B71C22,#d4141b);border-radius:99px;transition:width .35s}
+.gd-bar em{font-style:normal;flex:0 0 74px;text-align:right;color:var(--k);font-size:13px;font-weight:700}
+.gd details{border-top:1px solid var(--l);padding:10px 0}.gd details:first-of-type{border-top:0}.gd summary{cursor:pointer;list-style:none}.gd summary::-webkit-details-marker{display:none}.gd summary:hover .gd-bar>span{color:var(--r)}
+.gd-cb{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.gd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-top:12px}
+.gd-g figure{margin:0;font-size:12px;line-height:1.3;position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--l);border-radius:12px;padding:8px;transition:box-shadow .2s,transform .2s}
+.gd-g figure:hover{box-shadow:0 6px 18px rgba(20,20,20,.1);transform:translateY(-2px)}
+.gd-g img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;display:block}
+.gd-g figcaption{flex:1;margin:6px 0 8px;font-weight:600;color:var(--k);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gd-n{position:absolute;top:10px;left:10px;background:var(--r);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:2px 8px;letter-spacing:.06em}.gd-s{background:#0a7d3b}
+.gd-add{border:1.5px solid var(--r);background:#fff;color:var(--r);border-radius:8px;font-size:12px;font-weight:700;padding:7px 4px;cursor:pointer;width:100%;transition:background .15s,color .15s}.gd-add:hover{background:#fdf0f0}.gd-add i{display:none;font-style:normal}.gd-add.on{background:#0a7d3b;border-color:#0a7d3b;color:#fff}.gd-add.on b{display:none}.gd-add.on i{display:inline}.gd-add:disabled{opacity:.5}
+.gd-ps{font-size:12px;color:#0a7d3b;font-weight:700;text-align:center}
+.gd-nov{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.gd-nov figure{flex:0 0 150px;scroll-snap-align:start}
+.gd-ev{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--l);align-items:flex-start}.gd-ev:first-of-type{border-top:0}
+.gd-dt{flex:0 0 58px;text-align:center;background:var(--k);color:#fff;border-radius:12px;padding:7px 0}.gd-dt b{display:block;font-size:30px;line-height:1}.gd-dt span{font-size:11px;text-transform:uppercase;letter-spacing:.1em}
 .gd-ev.hoje .gd-dt{background:var(--r)}.gd-ev.ok{opacity:.55}
 .gd-ev p{margin:2px 0;font-size:13px;color:var(--m)}.gd-ev strong{font-size:15px}
-.gd-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gd-a form{display:inline}
+.gd-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.gd-a form{display:inline}
 .gd-tag{display:inline-block;background:#f1ece4;border-radius:99px;font-size:11px;padding:2px 9px;margin-left:6px;color:var(--k)}
-.gd-how{background:#fff8ec;border:1px solid #f0c987;border-radius:12px;padding:14px 18px;margin-top:16px}.gd-how ol{margin:6px 0 8px 18px;padding:0}.gd-how li{margin:5px 0}.gd-how code{background:#fff;padding:2px 6px;border-radius:6px;word-break:break-all}
-.gd-cb{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap}
-.gd-g figure{display:flex;flex-direction:column}.gd-g figcaption{flex:1;margin:3px 0 4px}
-.gd-add{border:1px solid var(--r);background:#fff;color:var(--r);border-radius:8px;font-size:11px;font-weight:700;padding:6px 4px;cursor:pointer;width:100%}.gd-add i{display:none;font-style:normal}.gd-add.on{background:#0a7d3b;border-color:#0a7d3b;color:#fff}.gd-add.on b{display:none}.gd-add.on i{display:inline}.gd-add:disabled{opacity:.5}
-.gd-ps{font-size:11px;color:#0a7d3b;font-weight:700}
+.gd-vz{color:var(--m);font-size:14px;margin:4px 0 10px}
+.gd-pe{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--l);font-size:14px}.gd-pe:first-of-type{border-top:0}.gd-pe span{flex:1}.gd-pe em{font-style:normal;font-family:var(--bb);font-size:22px;letter-spacing:.03em}
 .gd-al{background:#fff4e5;border:1px solid #f0c987;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
 </style>'; }
 function gad_agenda_tipos(){ return array('Visita ao showroom','Medição no local','Apresentação de orçamento','Entrega / montagem','Retorno de cliente','Outro'); }
@@ -885,9 +895,9 @@ function gad_dash_painel($u,$base){
   $ag=gad_agenda_get($meu); $hoje=date_i18n('Y-m-d'); $hj=0; $prox=array();
   foreach($ag as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
   usort($prox,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
-  $h=gad_dash_css().'<div class="gd"><p style="margin:0 0 14px;color:var(--m)">Panorama de hoje · '.esc_html(date_i18n('l, d \\d\\e F')).'</p>';
+  $h=gad_dash_css().'<div class="gd"><p class="gd-dt-l">Panorama de hoje · '.esc_html(date_i18n('l, d \\d\\e F')).'</p>';
   $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b id="gd-sel">'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.$un.'</b><span>Unidades em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
-  $h.='<div class="gd-how"><h3>Como colocar produtos na sua loja</h3><ol><li><b>Abra uma categoria</b> aqui embaixo (clique na barra, ex.: Mesas de jantar).</li><li><b>Toque em “+ Colocar na loja”</b> nos produtos que você vende, ou em “Colocar todos desta categoria”. O botão fica verde com ✓.</li><li><b>Pronto:</b> o produto já aparece na sua loja online. Envie o link para o cliente: <code>'.esc_html(gad_loja_url($u)).'</code> <a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.gad_loja_url($u))).'">Enviar por WhatsApp</a></li></ol><p>Tem produto em estoque na loja física? Cadastre em <a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'">Minha loja de decoração</a> (pronta entrega).</p></div>';
+  $h.='<div class="gd-how"><h3>Como colocar produtos na sua loja</h3><div class="gd-st"><div><b>1</b><p><b style="font-family:inherit">Abra uma categoria</b> aqui embaixo, clicando na barra (ex.: Mesas de jantar).</p></div><div><b>2</b><p>Toque em <b>“+ Colocar na loja”</b> nos produtos que você vende, ou em “Colocar todos desta categoria”. O botão fica verde ✓.</p></div><div><b>3</b><p>Pronto, já aparece na sua loja online. Envie o link: <code>'.esc_html(gad_loja_url($u)).'</code><br><a class="ac-btn ac-peq" style="text-decoration:none;margin-top:6px;display:inline-block" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.gad_loja_url($u))).'">Enviar por WhatsApp</a></p></div></div><p>Tem produto em estoque na loja física? Cadastre em <a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'">Minha loja de decoração</a> (pronta entrega).</p></div>';
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja.</p><input type="search" id="gd-q" placeholder="Buscar produto ou referência…" style="width:100%;margin-bottom:8px">';
   foreach($cats as $cn=>$c){
     $h.='<details data-cat="'.esc_attr($cn).'"><summary><div class="gd-bar" style="width:100%;margin:0"><span>'.esc_html($cn).'</span><div class="gd-t"><i style="width:'.round($c['n']/$max*100).'%" data-max="'.$max.'" data-n="'.$c['n'].'"></i><u style="width:'.round($c['m']/$max*100).'%"></u></div><em class="gd-em">'.$c['m'].' / '.$c['n'].'</em></div></summary>';
@@ -899,13 +909,13 @@ function gad_dash_painel($u,$base){
   }
   $h.='<p style="margin:12px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Ver catálogo completo</a></p></div>';
   $h.='<div><div class="gd-box"><h3>Agenda — próximos</h3>';
-  if($prox){ foreach(array_slice($prox,0,4) as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p style="color:var(--m)">Sem compromissos marcados.</p>';
+  if($prox){ foreach(array_slice($prox,0,4) as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p class="gd-vz">Sem compromissos marcados.</p>';
   $h.='<p style="margin:10px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','agenda',$base)).'">Abrir agenda</a></p></div>';
   $h.='<div class="gd-box" style="margin-top:16px"><h3>Pronta entrega (showroom)</h3>';
-  if($pe){ foreach($pe as $id){ $q=(int)get_post_meta($id,'_gad_qtd',true); $h.='<div class="gd-bar" style="margin:4px 0"><span style="flex:1;font-weight:500">'.esc_html(get_the_title($id)).'</span><em style="color:'.($q<=1?'#b71c22':'#0a7d3b').';font-weight:700">'.$q.' un.'.($q<=1?' · acabando':'').'</em></div>'; } }
-  else $h.='<p style="color:var(--m)">Nada cadastrado ainda. Cadastre em "Minha loja de decoração".</p>';
+  if($pe){ foreach($pe as $id){ $q=(int)get_post_meta($id,'_gad_qtd',true); $h.='<div class="gd-pe"><span>'.esc_html(get_the_title($id)).'</span><em style="color:'.($q<=1?'#b71c22':'#0a7d3b').'">'.$q.' un.'.($q<=1?' · acabando':'').'</em></div>'; } }
+  else $h.='<p class="gd-vz">Nada cadastrado ainda. Cadastre em "Minha loja de decoração".</p>';
   $h.='</div></div></div>';
-  $h.='<h2>Novidades no catálogo</h2><div class="gd-box"><div class="gd-g" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">';
+  $h.='<h2>Novidades no catálogo</h2><div class="gd-box"><div class="gd-g gd-nov">';
   foreach($novos as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $cod=get_post_meta($id,'_gad_codigo',true); $dn=(int)get_post_meta($id,'_gad_dono',true); $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':'').'<figcaption><b>'.esc_html(get_the_title($id)).'</b>'.($cod?'<br>Ref. '.esc_html($cod):'').'</figcaption>'.($dn?'<span class="gd-ps">Já está na loja</span>':'<button type="button" class="gd-add'.(isset($selk[$id])?' on':'').'" data-p="'.$id.'"><b>+ Colocar na loja</b><i>✓ Na minha loja</i></button>').'</figure>'; }
   $nn_=wp_create_nonce('gad_t'); $aj_=admin_url('admin-ajax.php');
   $h.='<script>(function(){var N="'.esc_js($nn_).'",AJ="'.esc_js($aj_).'";
