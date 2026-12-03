@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.0
+ * Version: 2.5.1
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -882,6 +882,12 @@ function gad_dash_css(){ return '<link href="https://fonts.googleapis.com/css2?f
 .gd-pe{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--l);font-size:14px}.gd-pe:first-of-type{border-top:0}.gd-pe span{flex:1}.gd-pe em{font-style:normal;font-family:var(--bb);font-size:22px;letter-spacing:.03em}
 .gd .ac-cards .ac-card b{font-family:var(--bb);font-weight:400;letter-spacing:.03em;font-size:44px;line-height:1}.gd .ac-cards .ac-card span{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600}
 .gd-al{background:#fff4e5;border:1px solid #f0c987;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
+.gd .ac-grid label,.gd form>label{display:block;margin:0 0 6px;font:600 12px Poppins,system-ui,sans-serif;color:var(--m);text-transform:uppercase;letter-spacing:.06em}
+.gd input[type=text],.gd input[type=email],.gd input[type=tel],.gd input[type=url],.gd input[type=date],.gd input[type=time],.gd input[type=number],.gd select,.gd textarea{width:100%;box-sizing:border-box;background:#fff;border:1.5px solid #e4ded5;border-radius:12px;padding:12px 14px;font:500 15px Poppins,system-ui,sans-serif;color:#303B3E;transition:border-color .15s,box-shadow .15s;min-height:46px;appearance:none;-webkit-appearance:none}
+.gd select{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23FF4D00%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+.gd input:hover,.gd select:hover,.gd textarea:hover{border-color:#cfc7ba}.gd input:focus,.gd select:focus,.gd textarea:focus{outline:0;border-color:#FF4D00;box-shadow:0 0 0 4px rgba(255,77,0,.14)}
+.gd input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7;filter:invert(38%) sepia(98%) saturate(2400%) hue-rotate(2deg)}
+.gd input[type=date],.gd input[type=time],.gd select,.gd input[type=text]{height:48px}.gd input[type=date]::-webkit-datetime-edit{padding:0}.gd textarea{min-height:90px;resize:vertical}
 </style>'; }
 function gad_agenda_tipos(){ return array('Visita ao showroom','Medição no local','Apresentação de orçamento','Entrega / montagem','Retorno de cliente','Outro'); }
 function gad_agenda_get($uid){ $a=get_user_meta($uid,'gad_agenda',true); return is_array($a)?$a:array(); }
@@ -943,7 +949,7 @@ function gad_agenda_painel($u,$base){
   $h.=gad_ag_cfg_form($u);
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Novo agendamento</h3><form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<div class="ac-grid">';
   $h.='<div><label>Cliente</label><input type="text" name="ag_cli" required></div><div><label>WhatsApp / telefone</label><input type="text" name="ag_tel" placeholder="(15) 9...."></div>';
-  $h.='<div><label>Data</label><input type="date" name="ag_data" required value="'.esc_attr($hoje).'"></div><div><label>Hora</label><input type="time" name="ag_hora"></div>';
+  $h.='<div><label>Data</label><input type="date" name="ag_data" required value="'.esc_attr($hoje).'"></div><div><label>Hora</label><select name="ag_hora"><option value="">Sem hora marcada</option>'.implode('',array_map(function($t){ return '<option value="'.$t.'">'.$t.'</option>'; },gad_ag_slots30())).'</select></div>';
   $h.='<div style="grid-column:1/-1"><label>Tipo</label><select name="ag_tipo">'; foreach(gad_agenda_tipos() as $t) $h.='<option>'.esc_html($t).'</option>'; $h.='</select></div>';
   $h.='<div style="grid-column:1/-1"><label>Observações (ambiente, produtos de interesse…)</label><textarea name="ag_obs" rows="3" style="width:100%"></textarea></div></div><p><button class="ac-btn" name="gad_ag" value="novo">Agendar</button></p></form></div>';
   $h.='<div class="gd-box"><h3>Próximos compromissos</h3>';
@@ -1300,3 +1306,5 @@ function gad_cat_lista_vendedor($u){
   }
   return $h.'</div>';
 }
+
+function gad_ag_slots30(){ $o=array(); for($m=7*60;$m<=20*60;$m+=30) $o[]=sprintf('%02d:%02d',intdiv($m,60),$m%60); return $o; }
