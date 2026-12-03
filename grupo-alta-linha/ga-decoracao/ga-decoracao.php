@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.3.6
+ * Version: 2.4.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -575,7 +575,7 @@ function gad_diretor_corpo($embed=false){
     $n=$nl($u); if($n) $lojas++;
     $un=get_user_meta($u->ID,'gad_unidade',true); if(!isset(gad_unidades()[$un])) $un='prime'; $un_n[$un]++;
     $pe=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','value'=>$u->ID)))); $uni=0; foreach($pe as $p) $uni+=(int)get_post_meta($p,'_gad_qtd',true); $pe_tot+=$uni;
-    $ag=0; $ag7=0; foreach(gad_agenda_get($u->ID) as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $ag++; if($e['data']<=$lim){ $ev7++; $ag7++; } $ev[]=array('u'=>$u->display_name)+$e; } }
+    $ag=0; $ag7=0; foreach(gad_agenda_get($u->ID) as $e){ if(in_array($e['st'],array('agendado','pendente'),true)&&$e['data']>=$hoje){ $ag++; if($e['data']<=$lim){ $ev7++; $ag7++; } $ev[]=array('u'=>$u->display_name)+$e; } }
     foreach($pe as $p){ if((int)get_post_meta($p,'_gad_qtd',true)<=1) $baixo++; }
     $au=(int)get_user_meta($u->ID,'ac_unidade_id',true); if(!isset($pu[$au])) $pu[$au]=array('v'=>0,'l'=>0,'lj'=>0,'pe'=>0,'ev'=>0); $pu[$au]['v']++; $pu[$au]['l']+=$n; $pu[$au]['lj']+=($n?1:0); $pu[$au]['pe']+=$uni; $pu[$au]['ev']+=$ag7;
     $rows.='<tr><td><b>'.esc_html($u->display_name).'</b><br><small>'.esc_html($u->user_email).'</small></td><td>'.esc_html(gad_unidades()[$un]).'</td><td class="n">'.$n.'</td><td class="n">'.count($pe).' <small>('.$uni.' un.)</small></td><td class="n">'.$ag.'</td><td>'.esc_html(mysql2date('d/m/Y',$u->user_registered)).'</td><td><a target="_blank" href="'.esc_url(gad_loja_url($u)).'">Ver loja</a></td></tr>';
@@ -888,6 +888,7 @@ function gad_agenda_ts($e){ return strtotime($e['data'].' '.($e['hora']?:'00:00'
 function gad_agenda_acoes($u){
   if(empty($_POST['gad_ag'])||!wp_verify_nonce($_POST['_gag']??'','gad_ag')) return '';
   $a=gad_agenda_get($u->ID); $acao=sanitize_key($_POST['gad_ag']);
+  if($acao==='cfg') return gad_ag_cfg_salva($u);
   if($acao==='novo'){
     $cli=sanitize_text_field(wp_unslash($_POST['ag_cli']??'')); $data=sanitize_text_field($_POST['ag_data']??''); $hora=sanitize_text_field($_POST['ag_hora']??'');
     if($cli===''||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$data)) return '<div class="ac-msg ac-erro"><b>Informe o cliente e a data.</b></div>';
@@ -902,7 +903,7 @@ function gad_agenda_acoes($u){
   $id=sanitize_text_field($_POST['ag_id']??''); $n=array();
   foreach($a as $e){
     if($e['id']!==$id){ $n[]=$e; continue; }
-    if($acao==='ok'){ $e['st']='concluido'; $n[]=$e; } elseif($acao==='cancela'){ $e['st']='cancelado'; $n[]=$e; } elseif($acao==='volta'){ $e['st']='agendado'; $n[]=$e; }
+    if($acao==='aprova'){ $e['st']='agendado'; $n[]=$e; } elseif($acao==='recusa'){ $e['st']='cancelado'; $n[]=$e; } elseif($acao==='ok'){ $e['st']='concluido'; $n[]=$e; } elseif($acao==='cancela'){ $e['st']='cancelado'; $n[]=$e; } elseif($acao==='volta'){ $e['st']='agendado'; $n[]=$e; }
   }
   update_user_meta($u->ID,'gad_agenda',array_values($n));
   return '<div class="ac-msg ac-ok"><b>Agenda atualizada.</b></div>';
@@ -918,11 +919,14 @@ function gad_agenda_link_cal($e){
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='.rawurlencode($e['tipo'].' - '.$e['cli']).'&dates='.$ini.'/'.$fim.'&details='.rawurlencode($e['obs']);
 }
 function gad_agenda_item($u,$e,$base){
-  $ts=gad_agenda_ts($e); $hoje=(date_i18n('Y-m-d')===$e['data']); $cls='gd-ev'.($hoje&&$e['st']==='agendado'?' hoje':'').($e['st']!=='agendado'?' ok':'');
-  $h='<div class="'.$cls.'"><div class="gd-dt"><b>'.esc_html(date_i18n('d',$ts)).'</b><span>'.esc_html(date_i18n('M',$ts)).'</span></div><div style="min-width:0"><strong>'.esc_html($e['cli']).'</strong><span class="gd-tag">'.esc_html($e['tipo']).'</span>'.(!empty($e['origem'])?'<span class="gd-tag" style="background:#fff1ea;color:#FF4D00">pedido pela loja online</span>':'').($e['st']!=='agendado'?'<span class="gd-tag">'.($e['st']==='concluido'?'concluído':'cancelado').'</span>':'');
+  $ts=gad_agenda_ts($e); $hoje=(date_i18n('Y-m-d')===$e['data']); $cls='gd-ev'.($hoje&&$e['st']==='agendado'?' hoje':'').(!in_array($e['st'],array('agendado','pendente'),true)?' ok':'');
+  $h='<div class="'.$cls.'"><div class="gd-dt"><b>'.esc_html(date_i18n('d',$ts)).'</b><span>'.esc_html(date_i18n('M',$ts)).'</span></div><div style="min-width:0"><strong>'.esc_html($e['cli']).'</strong><span class="gd-tag">'.esc_html($e['tipo']).'</span>'.(!empty($e['origem'])?'<span class="gd-tag" style="background:#fff1ea;color:#FF4D00">pedido pela loja online</span>':'').($e['st']==='pendente'?'<span class="gd-tag" style="background:#fff1ea;color:#FF4D00">aguardando sua aprovação</span>':($e['st']!=='agendado'?'<span class="gd-tag">'.($e['st']==='concluido'?'concluído':'cancelado').'</span>':''));
   $h.='<p>'.($e['hora']?esc_html($e['hora']).' · ':'').esc_html(date_i18n('l, d/m/Y',$ts)).($e['tel']?' · '.esc_html($e['tel']):'').'</p>'.($e['obs']!==''?'<p>'.nl2br(esc_html($e['obs'])).'</p>':'');
   $h.='<div class="gd-a">';
-  if($e['st']==='agendado'){
+  if($e['st']==='pendente'){
+    if($w=gad_agenda_link_wa($u,$e)) $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" rel="noopener" href="'.esc_url($w).'">Falar no WhatsApp</a>';
+    foreach(array('aprova'=>'Aprovar visita','recusa'=>'Recusar') as $k=>$lb) $h.='<form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<input type="hidden" name="ag_id" value="'.esc_attr($e['id']).'"><button class="ac-btn ac-peq'.($k==='recusa'?' ac-sec':'').'" name="gad_ag" value="'.$k.'">'.$lb.'</button></form>';
+  } elseif($e['st']==='agendado'){
     if($w=gad_agenda_link_wa($u,$e)) $h.='<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" rel="noopener" href="'.esc_url($w).'">Confirmar no WhatsApp</a>';
     $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" rel="noopener" href="'.esc_url(gad_agenda_link_cal($e)).'">Google Agenda</a>';
     foreach(array('ok'=>'Concluir','cancela'=>'Cancelar') as $k=>$lb) $h.='<form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<input type="hidden" name="ag_id" value="'.esc_attr($e['id']).'"><button class="ac-btn ac-peq ac-sec" name="gad_ag" value="'.$k.'">'.$lb.'</button></form>';
@@ -932,9 +936,10 @@ function gad_agenda_item($u,$e,$base){
 function gad_agenda_painel($u,$base){
   $msg=gad_agenda_acoes($u); $a=gad_agenda_get($u->ID); usort($a,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
   $hoje=date_i18n('Y-m-d'); $prox=array(); $pas=array(); $hj=0;
-  foreach($a as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } else $pas[]=$e; }
+  foreach($a as $e){ if(in_array($e['st'],array('agendado','pendente'),true)&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } else $pas[]=$e; }
   $h=gad_dash_css().'<div class="gd">'.$msg;
   $h.='<div class="gd-k"><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div><div><b>'.count($prox).'</b><span>Próximos agendados</span></div><div><b>'.count(array_filter($a,function($e){return $e['st']==='concluido';})).'</b><span>Atendimentos concluídos</span></div></div>';
+  $h.=gad_ag_cfg_form($u);
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Novo agendamento</h3><form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<div class="ac-grid">';
   $h.='<div><label>Cliente</label><input type="text" name="ag_cli" required></div><div><label>WhatsApp / telefone</label><input type="text" name="ag_tel" placeholder="(15) 9...."></div>';
   $h.='<div><label>Data</label><input type="date" name="ag_data" required value="'.esc_attr($hoje).'"></div><div><label>Hora</label><input type="time" name="ag_hora"></div>';
@@ -962,7 +967,7 @@ function gad_dash_painel($u,$base){
   $max=1; foreach($cats as $c) $max=max($max,$c['n']);
   $un=0; foreach($pe as $id) $un+=(int)get_post_meta($id,'_gad_qtd',true);
   $ag=gad_agenda_get($meu); $hoje=date_i18n('Y-m-d'); $hj=0; $prox=array();
-  foreach($ag as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
+  foreach($ag as $e){ if(in_array($e['st'],array('agendado','pendente'),true)&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
   usort($prox,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
   $h=gad_dash_css().'<div class="gd"><p class="gd-dt-l">Panorama de hoje · '.esc_html(date_i18n('l, d \\d\\e F')).'</p>';
   $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b id="gd-sel">'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.$un.'</b><span>Unidades em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
@@ -1159,21 +1164,33 @@ function gad_catalogo_painel($u,$base){
 }
 
 /* ===== Agendar visita pela loja online (sanfona) -> cai na agenda do vendedor ===== */
-function gad_visita_horas(){ return array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'); }
+function gad_visita_horas($uid=0){ return $uid?gad_ag_cfg($uid)['horas']:array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'); }
+function gad_visita_dias_opts($u){
+  $cfg=gad_ag_cfg($u->ID); $tk=array(); foreach(gad_agenda_get($u->ID) as $e){ if(in_array(($e['st']??''),array('agendado','pendente'),true)&&!empty($e['hora'])) $tk[$e['data'].' '.$e['hora']]=1; }
+  $nd=array('Dom','Seg','Ter','Qua','Qui','Sex','Sáb'); $now=current_time('timestamp'); $hoje=date('Y-m-d',$now); $ag=date('H:i',$now); $o='';
+  for($i=0;$i<=60;$i++){ $t=strtotime('+'.$i.' days',$now); $d=date('Y-m-d',$t); $w=(int)date('w',$t);
+    if(!in_array($w,$cfg['dias'],true)||in_array($d,$cfg['bloq'],true)) continue;
+    $livre=0; foreach($cfg['horas'] as $h){ if(isset($tk[$d.' '.$h])) continue; if($d===$hoje&&$h<=$ag) continue; $livre++; }
+    if(!$livre) continue;
+    $o.='<option value="'.esc_attr($d).'">'.esc_html($nd[$w].' '.date('d/m',$t)).'</option>'; }
+  return $o?:'<option value="" disabled>Sem dias livres</option>';
+}
 function gad_visita_form($u,$pid=0){
+  if(!gad_ag_cfg($u->ID)['ativo']) return '';
   $hoje=date_i18n('Y-m-d'); $max=date_i18n('Y-m-d',strtotime('+60 days',current_time('timestamp')));
-  return '<details class="vis"><summary>📅 Agendar visita</summary><form class="gv" data-p="'.(int)$pid.'" novalidate onsubmit="return false"><input name="nome" required maxlength="80" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome"><input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp"><div class="r2"><input type="date" name="data" required aria-label="Dia" min="'.esc_attr($hoje).'" max="'.esc_attr($max).'"><select name="hora" required aria-label="Horário"><option value="">Horário</option>'.implode('',array_map(function($h){ return '<option value="'.$h.'">'.$h.'</option>'; },gad_visita_horas())).'</select></div><textarea name="obs" rows="1" maxlength="300" placeholder="Observação (opcional)" aria-label="Observação"></textarea><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
+  return '<details class="vis"><summary>📅 Agendar visita</summary><form class="gv" data-p="'.(int)$pid.'" novalidate onsubmit="return false"><input name="nome" required maxlength="80" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome"><input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp"><div class="r2"><select name="data" required aria-label="Dia"><option value="">Dia</option>'.gad_visita_dias_opts($u).'</select><select name="hora" required aria-label="Horário"><option value="">Horário</option>'.implode('',array_map(function($h){ return '<option value="'.$h.'">'.$h.'</option>'; },gad_visita_horas($u->ID))).'</select></div><textarea name="obs" rows="1" maxlength="300" placeholder="Observação (opcional)" aria-label="Observação"></textarea><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
 }
 /* Sanfona da lateral + CSS e script (uma vez só) que atendem todos os formulários .gv da loja */
 function gad_visita_html($u){
-  $ocup=array(); foreach(gad_agenda_get($u->ID) as $e){ if(($e['st']??'')==='agendado'&&!empty($e['hora'])) $ocup[]=$e['data'].' '.$e['hora']; }
+  $cfg=gad_ag_cfg($u->ID); if(!$cfg['ativo']) return '';
+  $ocup=array(); foreach(gad_agenda_get($u->ID) as $e){ if(in_array(($e['st']??''),array('agendado','pendente'),true)&&!empty($e['hora'])) $ocup[]=$e['data'].' '.$e['hora']; }
   $hoje=date_i18n('Y-m-d');
   $j=function($v){ return wp_json_encode($v,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); };
   $o='<style>.gl .vis{margin-top:12px;background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden}.gl .card .vis{margin-top:10px}.gl .vis summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.gl .vis summary::-webkit-details-marker{display:none}.gl .vis summary:after{content:"+";font-size:22px;color:var(--gold)}.gl .vis[open] summary:after{content:"\2212"}.gl .vis form{padding:0 12px 12px;display:grid;gap:6px}.gl .vis .r2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gl .vis label{display:grid;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-width:0}.gl .vis input,.gl .vis select,.gl .vis textarea{width:100%;min-width:0;border:1px solid var(--ln);border-radius:8px;padding:7px 8px;font:13px Poppins,system-ui,sans-serif;background:#fff;color:var(--fg)}.gl .vis textarea{resize:none}.gl .vis button{border:0;border-radius:10px;padding:10px;font:700 14px Poppins,system-ui,sans-serif;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldfg)}.gl .vis .vm{margin:0;font-size:13px}.gl .vis .vm a{display:inline-block;margin-top:6px;background:#303B3E;color:#fff;border-radius:10px;padding:9px 14px;text-decoration:none;font-weight:600}</style>';
   $o.=gad_visita_form($u,0);
-  $o.='<script>(function(){var T='.$j($ocup).',H='.$j(gad_visita_horas()).',HJ='.$j($hoje).',AG='.$j(date_i18n('H:i')).',AJ='.$j(admin_url('admin-ajax.php')).',V='.$j($u->user_nicename).';'
+  $o.='<script>(function(){var T='.$j($ocup).',H='.$j($cfg['horas']).',DIAS='.$j($cfg['dias']).',BLOQ='.$j($cfg['bloq']).',HJ='.$j($hoje).',AG='.$j(date_i18n('H:i')).',AJ='.$j(admin_url('admin-ajax.php')).',V='.$j($u->user_nicename).';'
   .'function el(f,n){return f.elements[n]}'
-  .'function slots(f){var d=el(f,"data").value,s=el(f,"hora");if(!d){s.innerHTML="<option value=\"\">Horário</option>";return}if(new Date(d+"T12:00:00").getDay()===0){s.innerHTML="<option value=\"\">Domingo fechado</option>";return}s.innerHTML="<option value=\"\">Horário</option>";var ok=0;H.forEach(function(h){var o=document.createElement("option"),tk=T.indexOf(d+" "+h)>-1,pa=(d===HJ&&h<=AG);o.value=h;o.textContent=h+(tk?" ocupado":"");if(tk||pa)o.disabled=true;else ok++;s.appendChild(o)});if(!ok)s.options[0].textContent="Sem vagas"}'
+  .'function slots(f){var d=el(f,"data").value,s=el(f,"hora");if(!d){s.innerHTML="<option value=\"\">Horário</option>";return}if(DIAS.indexOf(new Date(d+"T12:00:00").getDay())<0||BLOQ.indexOf(d)>-1){s.innerHTML="<option value=\"\">Sem atendimento</option>";return}s.innerHTML="<option value=\"\">Horário</option>";var ok=0;H.forEach(function(h){var o=document.createElement("option"),tk=T.indexOf(d+" "+h)>-1,pa=(d===HJ&&h<=AG);o.value=h;o.textContent=h+(tk?" ocupado":"");if(tk||pa)o.disabled=true;else ok++;s.appendChild(o)});if(!ok)s.options[0].textContent="Sem vagas"}'
   .'function ehData(e){var f=e.target&&e.target.form;return f&&f.classList&&f.classList.contains("gv")&&e.target.name==="data"?f:null}'
   .'document.addEventListener("change",function(e){var f=ehData(e);if(f)slots(f)},true);document.addEventListener("input",function(e){var f=ehData(e);if(f)slots(f)},true);'
   .'document.addEventListener("submit",function(e){var f=e.target;if(!f.classList||!f.classList.contains("gv"))return;e.preventDefault();var m=f.querySelector(".vm");m.style.color="";if(!el(f,"nome").value.trim()||el(f,"tel").value.replace(/\D/g,"").length<10||!el(f,"data").value||!el(f,"hora").value){m.style.color="#b71c22";m.textContent="Preencha nome, WhatsApp, dia e horário.";return}var b=f.querySelector("button");b.disabled=true;var x=new FormData(f);x.append("action","gad_visita");x.append("v",V);x.append("prod",f.dataset.p||"0");'
@@ -1184,17 +1201,49 @@ function gad_visita_ajax(){
   $err=function($t){ wp_send_json_error(array('msg'=>$t)); };
   if(!empty($_POST['site'])) $err('Não foi possível agendar.');
   $u=get_user_by('slug',sanitize_title(wp_unslash($_POST['v']??''))); if(!$u||!gad_eh_vendedor_deco($u)) $err('Loja não encontrada.');
+  $cfg=gad_ag_cfg($u->ID); if(!$cfg['ativo']) $err('O agendamento online está fechado no momento. Fale pelo WhatsApp.');
   $ip=md5($_SERVER['REMOTE_ADDR']??'x'); $k='gad_vis_'.$ip; $n=(int)get_transient($k); if($n>=5) $err('Muitos pedidos seguidos. Tente mais tarde ou fale pelo WhatsApp.'); set_transient($k,$n+1,HOUR_IN_SECONDS);
   $nome=mb_substr(sanitize_text_field(wp_unslash($_POST['nome']??'')),0,80); $tel=preg_replace('/[^0-9+() -]/','',(string)($_POST['tel']??'')); $data=sanitize_text_field($_POST['data']??''); $hora=sanitize_text_field($_POST['hora']??'');
   $obs=mb_substr(sanitize_textarea_field(wp_unslash($_POST['obs']??'')),0,300); $pid=(int)($_POST['prod']??0); $pt=''; if($pid&&get_post_type($pid)==='ga_produto'&&get_post_status($pid)==='publish'){ $cd=get_post_meta($pid,'_gad_codigo',true); $pt=get_the_title($pid).($cd?' (Ref. '.$cd.')':''); $obs=trim('Produto de interesse: '.$pt.($obs!==''?"\n".$obs:'')); }
   if($nome===''||strlen(preg_replace('/\D/','',$tel))<10) $err('Informe seu nome e WhatsApp.');
-  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$data)||!in_array($hora,gad_visita_horas(),true)) $err('Escolha um dia e horário válidos.');
-  $ts=strtotime($data.' '.$hora,current_time('timestamp')); if(!$ts||$ts<=current_time('timestamp')||$ts>strtotime('+61 days',current_time('timestamp'))||(int)date('w',$ts)===0) $err('Esse dia ou horário não está disponível.');
-  $a=gad_agenda_get($u->ID); foreach($a as $e){ if(($e['st']??'')==='agendado'&&$e['data']===$data&&$e['hora']===$hora) $err('Esse horário acabou de ser ocupado. Escolha outro.'); }
-  $a[]=array('id'=>wp_generate_password(8,false),'cli'=>$nome,'tel'=>$tel,'data'=>$data,'hora'=>$hora,'tipo'=>'Visita ao showroom','obs'=>$obs,'st'=>'agendado','origem'=>'loja');
+  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$data)||!in_array($hora,$cfg['horas'],true)) $err('Escolha um dia e horário válidos.');
+  $ts=strtotime($data.' '.$hora,current_time('timestamp')); if(!$ts||$ts<=current_time('timestamp')||$ts>strtotime('+61 days',current_time('timestamp'))||!in_array((int)date('w',$ts),$cfg['dias'],true)||in_array($data,$cfg['bloq'],true)) $err('Esse dia ou horário não está disponível.');
+  $a=gad_agenda_get($u->ID); foreach($a as $e){ if(in_array(($e['st']??''),array('agendado','pendente'),true)&&$e['data']===$data&&$e['hora']===$hora) $err('Esse horário acabou de ser ocupado. Escolha outro.'); }
+  $a[]=array('id'=>wp_generate_password(8,false),'cli'=>$nome,'tel'=>$tel,'data'=>$data,'hora'=>$hora,'tipo'=>'Visita ao showroom','obs'=>$obs,'st'=>$cfg['aprova']?'pendente':'agendado','origem'=>'loja');
   update_user_meta($u->ID,'gad_agenda',$a);
   $quando=date_i18n('d/m/Y',$ts).' às '.$hora;
   if($u->user_email) wp_mail($u->user_email,'Nova visita agendada pela loja online','Cliente: '.$nome."\nWhatsApp: ".$tel."\nQuando: ".$quando.($obs!==''?"\nObs.: ".$obs:'')."\n\nVeja na sua agenda do painel.");
-  wp_send_json_success(array('msg'=>'Visita agendada para '.$quando.'! O vendedor vai confirmar com você.','wa'=>gad_wa($u,'Olá '.$u->display_name.'! Sou '.$nome.' e agendei uma visita pela sua loja para '.$quando.'.'.($pt?' Quero ver: '.$pt.'.':''))));
+  wp_send_json_success(array('msg'=>($cfg['aprova']?'Pedido de visita enviado para ':'Visita agendada para ').$quando.'! O vendedor vai confirmar com você.','wa'=>gad_wa($u,'Olá '.$u->display_name.'! Sou '.$nome.' e agendei uma visita pela sua loja para '.$quando.'.'.($pt?' Quero ver: '.$pt.'.':''))));
 }
 add_action('wp_ajax_nopriv_gad_visita','gad_visita_ajax'); add_action('wp_ajax_gad_visita','gad_visita_ajax');
+
+/* ===== Configuração do atendimento online (controlada pelo vendedor) ===== */
+function gad_ag_cfg($uid){
+  $c=get_user_meta($uid,'gad_ag_cfg',true); if(!is_array($c)) $c=array();
+  $hoje=date_i18n('Y-m-d'); $bl=array(); foreach((array)($c['bloq']??array()) as $d){ if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$d)&&$d>=$hoje) $bl[]=$d; } sort($bl);
+  return array('ativo'=>array_key_exists('ativo',$c)?(empty($c['ativo'])?0:1):1,'aprova'=>empty($c['aprova'])?0:1,
+    'dias'=>isset($c['dias'])?array_values(array_unique(array_map('intval',(array)$c['dias']))):array(1,2,3,4,5,6),
+    'horas'=>!empty($c['horas'])?array_values((array)$c['horas']):array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'),'bloq'=>$bl);
+}
+function gad_ag_horas_todas(){ return array('08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'); }
+function gad_ag_cfg_salva($u){
+  $dias=array(); foreach((array)($_POST['cf_dias']??array()) as $d){ $d=(int)$d; if($d>=0&&$d<=6) $dias[]=$d; }
+  $horas=array_values(array_intersect(gad_ag_horas_todas(),array_map('sanitize_text_field',(array)($_POST['cf_horas']??array()))));
+  $c=gad_ag_cfg($u->ID); $bl=$c['bloq'];
+  foreach((array)($_POST['cf_bloq_rm']??array()) as $d) $bl=array_values(array_diff($bl,array(sanitize_text_field($d))));
+  $novo=sanitize_text_field($_POST['cf_bloq_add']??''); if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$novo)&&$novo>=date_i18n('Y-m-d')) $bl[]=$novo;
+  update_user_meta($u->ID,'gad_ag_cfg',array('ativo'=>empty($_POST['cf_ativo'])?0:1,'aprova'=>empty($_POST['cf_aprova'])?0:1,'dias'=>array_values(array_unique($dias)),'horas'=>$horas?:array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'),'bloq'=>array_values(array_unique($bl))));
+  return '<div class="ac-msg ac-ok"><b>Atendimento online salvo.</b>'.($horas?'':' Nenhum horário marcado: usei o padrão.').'</div>';
+}
+function gad_ag_cfg_form($u){
+  $c=gad_ag_cfg($u->ID); $nd=array('Dom','Seg','Ter','Qua','Qui','Sex','Sáb');
+  $chip=function($nm,$val,$lb,$on){ return '<label style="display:inline-flex;gap:5px;align-items:center;border:1px solid #e5e5e5;border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer;background:'.($on?'#fff1ea':'#fff').'"><input type="checkbox" name="'.$nm.'" value="'.esc_attr($val).'"'.($on?' checked':'').' style="accent-color:#FF4D00">'.esc_html($lb).'</label> '; };
+  $h='<details class="gd-box" style="margin-top:16px"'.(isset($_POST['gad_ag'])&&$_POST['gad_ag']==='cfg'?' open':'').'><summary style="cursor:pointer;font-weight:700;font-size:16px">⚙️ Meu atendimento online (dias, horários e bloqueios)</summary><form method="post" style="margin-top:12px">'.wp_nonce_field('gad_ag','_gag',true,false);
+  $h.='<p style="margin:0 0 10px"><label><input type="checkbox" name="cf_ativo" value="1"'.($c['ativo']?' checked':'').'> Receber agendamentos de visita pela minha loja online</label><br><label><input type="checkbox" name="cf_aprova" value="1"'.($c['aprova']?' checked':'').'> Eu quero aprovar cada pedido antes de confirmar</label></p>';
+  $h.='<p style="margin:0 0 4px"><b>Dias em que atendo</b></p><p style="margin:0 0 10px">'; foreach($nd as $i=>$n) $h.=$chip('cf_dias[]',$i,$n,in_array($i,$c['dias'],true)); $h.='</p>';
+  $h.='<p style="margin:0 0 4px"><b>Horários disponíveis</b></p><p style="margin:0 0 10px">'; foreach(gad_ag_horas_todas() as $x) $h.=$chip('cf_horas[]',$x,$x,in_array($x,$c['horas'],true)); $h.='</p>';
+  $h.='<p style="margin:0 0 4px"><b>Dias bloqueados</b> (folga, feriado, viagem)</p><p style="margin:0 0 10px">';
+  foreach($c['bloq'] as $d) $h.=$chip('cf_bloq_rm[]',$d,date_i18n('d/m/Y',strtotime($d)).' ✕ (remover)',false);
+  $h.='<input type="date" name="cf_bloq_add" min="'.esc_attr(date_i18n('Y-m-d')).'"> <small>escolha uma data para bloquear</small></p>';
+  return $h.'<p><button class="ac-btn" name="gad_ag" value="cfg">Salvar meu atendimento</button></p></form></details>';
+}
