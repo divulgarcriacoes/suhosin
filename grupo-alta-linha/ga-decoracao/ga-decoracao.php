@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.1
+ * Version: 1.9.2
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -283,7 +283,7 @@ function gad_salva_perfil($uid){
   if(!empty($_FILES['gad_foto']['tmp_name'])){
     require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/image.php'; require_once ABSPATH.'wp-admin/includes/media.php';
     $chk=wp_check_filetype_and_ext($_FILES['gad_foto']['tmp_name'],$_FILES['gad_foto']['name'],array('jpg|jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'));
-    if($chk['ext']){ $id=media_handle_upload('gad_foto',0); if(!is_wp_error($id)) update_user_meta($uid,'gad_foto',$id); }
+    if($chk['ext']){ $id=media_handle_upload('gad_foto',0); if(!is_wp_error($id)){ update_user_meta($uid,'gad_foto',$id); update_user_meta($uid,'ac_foto',$id); } }
   }
 }
 
@@ -901,3 +901,11 @@ function gad_dash_painel($u,$base){
   foreach($novos as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $cod=get_post_meta($id,'_gad_codigo',true); $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':'').'<figcaption><b>'.esc_html(get_the_title($id)).'</b>'.($cod?'<br>Ref. '.esc_html($cod):'').'</figcaption></figure>'; }
   return $h.'</div></div></div>';
 }
+
+/* Foto única: se um lado não tem foto, usa a do outro (Alta Conexão = ac_foto, loja de decoração = gad_foto). */
+add_filter('get_user_metadata',function($v,$uid,$key,$single){
+  static $em=false;
+  if($em||$v!==null||!$single||($key!=='ac_foto'&&$key!=='gad_foto')) return $v;
+  $em=true; $o=(int)get_user_meta($uid,$key==='ac_foto'?'gad_foto':'ac_foto',true); $em=false;
+  return $o?$o:$v;
+},10,4);
