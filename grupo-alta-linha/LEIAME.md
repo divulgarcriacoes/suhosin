@@ -1,22 +1,22 @@
 # Grupo Alta Linha — plugin ga-decoracao
 
-- `ga-decoracao/` — código-fonte do plugin (v2.3.2). `ga-decoracao-v2.3.2.zip` — pronto para instalar (Plugins > Enviar plugin).
-- v2.3.2: catálogo PDF dentro do painel do vendedor: menu "Catálogos em PDF" + botão em cada categoria do Painel; escolhe categoria, marca produtos (entram na hora), layouts prontos/salvos (user meta gad_layouts), Baixar PDF. Estilo Divulgar (#FF4D00, Poppins/Roboto). Ainda não testado no site.
-- v2.3.2: "Agendar visita" também em cada produto da loja (grava "Produto de interesse" na agenda) e formulário mais compacto (campos com placeholder, dia e horário lado a lado).
-- v2.3.2: removido o texto "Consulte-nos" dos produtos da loja e do catálogo (campo "Texto abaixo do produto" agora vem vazio).
-- v2.3.2: sanfona "Agendar visita" na loja online (nome, WhatsApp, dia, horário livre; sem domingo; 60 dias): grava na agenda do vendedor (tipo Visita ao showroom, selo "pedido pela loja online"), avisa por e-mail e oferece link de WhatsApp ao cliente. Horários 09-12 e 14-17 fixos (gad_visita_horas).
-- v2.3.2: corrige quebra de página do catálogo (botão/rodapé caíam na página seguinte): página A4 de altura fixa, imagem do produto flexível, sem página em branco no fim.
-- v2.3.2: nome do arquivo ao salvar o PDF = "Catálogo - Vendedor - Categorias" (troca o título da página antes de imprimir).
-- v2.3.2: botão do WhatsApp do catálogo em cinza escuro (#303B3E) com o logo do WhatsApp e texto "Quero este".
-- v2.3.2: catálogo com várias categorias de uma vez (ex.: Mesas de jantar + Poltronas, numeração contínua, seções por categoria) e categoria "Pronta entrega" (itens do showroom do vendedor) no catálogo e no painel.
-- v2.3.2: catálogo com numeração dos produtos (01, 02…) e botão "Quero este · WhatsApp" em cada produto (abre conversa com o vendedor com nº, nome, Ref. e link da foto). Opções ligáveis/desligáveis no layout.
-- v2.3.2: fundo da capa (liso/grão/madeira) e escolha de imagem de capa (pasta ga-decoracao/assets/capas/*.jpg, as 5 capas de Natal geradas no Magnific já estão na pasta).
+- `ga-decoracao/` — código-fonte do plugin (v2.3.3). `ga-decoracao-v2.3.3.zip` — pronto para instalar (Plugins > Enviar plugin).
+- v2.3.3: catálogo PDF dentro do painel do vendedor: menu "Catálogos em PDF" + botão em cada categoria do Painel; escolhe categoria, marca produtos (entram na hora), layouts prontos/salvos (user meta gad_layouts), Baixar PDF. Estilo Divulgar (#FF4D00, Poppins/Roboto). Ainda não testado no site.
+- v2.3.3: "Agendar visita" também em cada produto da loja (grava "Produto de interesse" na agenda) e formulário mais compacto (todos os campos com o título escrito dentro (sem rótulo em cima), dia e horário lado a lado).
+- v2.3.3: removido o texto "Consulte-nos" dos produtos da loja e do catálogo (campo "Texto abaixo do produto" agora vem vazio).
+- v2.3.3: sanfona "Agendar visita" na loja online (nome, WhatsApp, dia, horário livre; sem domingo; 60 dias): grava na agenda do vendedor (tipo Visita ao showroom, selo "pedido pela loja online"), avisa por e-mail e oferece link de WhatsApp ao cliente. Horários 09-12 e 14-17 fixos (gad_visita_horas).
+- v2.3.3: corrige quebra de página do catálogo (botão/rodapé caíam na página seguinte): página A4 de altura fixa, imagem do produto flexível, sem página em branco no fim.
+- v2.3.3: nome do arquivo ao salvar o PDF = "Catálogo - Vendedor - Categorias" (troca o título da página antes de imprimir).
+- v2.3.3: botão do WhatsApp do catálogo em cinza escuro (#303B3E) com o logo do WhatsApp e texto "Quero este".
+- v2.3.3: catálogo com várias categorias de uma vez (ex.: Mesas de jantar + Poltronas, numeração contínua, seções por categoria) e categoria "Pronta entrega" (itens do showroom do vendedor) no catálogo e no painel.
+- v2.3.3: catálogo com numeração dos produtos (01, 02…) e botão "Quero este · WhatsApp" em cada produto (abre conversa com o vendedor com nº, nome, Ref. e link da foto). Opções ligáveis/desligáveis no layout.
+- v2.3.3: fundo da capa (liso/grão/madeira) e escolha de imagem de capa (pasta ga-decoracao/assets/capas/*.jpg, as 5 capas de Natal geradas no Magnific já estão na pasta).
 - `pacotes-importacao/` — ZIPs de produtos/fotos (Catálogo > Importar). Usar: `pacote-heitor-nomes-reais-v1` (86 produtos com Ref.), `pacote-fotos-decoracao-v2-sem-genericos`, `pacote-correcao-fotos-recortadas-v1` (marcar "Trocar fotos"). Os `styllus` são de outros fornecedores; o `fotos-decoracao-v1` é antigo (recria nomes genéricos, não usar).
 
 ## Estado
-- v2.3.2: menu do Vasco = Minha loja + Meu perfil (completo: foto, banner, contatos, endereço, redes) + Sair; aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
-- v2.3.2: menu do vendedor de decoração = Painel (dashboard: KPIs, produtos por categoria, novidades, pronta entrega), Agenda de clientes (WhatsApp, Google Agenda), Minha loja, Meu perfil. Dados da agenda em user meta gad_agenda.
-- v2.3.2: painel do diretor da decoração fica na aba "Decoração" do painel da Alta Conexão (quem tem ac_ver_tudo); a página do admin só tem aviso e atalhos. Vendedores = papel ga_vendedor OU meta gad_unidade.
+- v2.3.3: menu do Vasco = Minha loja + Meu perfil (completo: foto, banner, contatos, endereço, redes) + Sair; aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
+- v2.3.3: menu do vendedor de decoração = Painel (dashboard: KPIs, produtos por categoria, novidades, pronta entrega), Agenda de clientes (WhatsApp, Google Agenda), Minha loja, Meu perfil. Dados da agenda em user meta gad_agenda.
+- v2.3.3: painel do diretor da decoração fica na aba "Decoração" do painel da Alta Conexão (quem tem ac_ver_tudo); a página do admin só tem aviso e atalhos. Vendedores = papel ga_vendedor OU meta gad_unidade.
 - O site bloqueia edição de arquivos (DISALLOW_FILE_EDIT): instalar sempre por ZIP.
 
 ## Pendências

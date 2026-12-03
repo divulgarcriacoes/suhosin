@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.3.2
+ * Version: 2.3.3
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1162,7 +1162,7 @@ function gad_catalogo_painel($u,$base){
 function gad_visita_horas(){ return array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'); }
 function gad_visita_form($u,$pid=0){
   $hoje=date_i18n('Y-m-d'); $max=date_i18n('Y-m-d',strtotime('+60 days',current_time('timestamp')));
-  return '<details class="vis"><summary>📅 Agendar visita</summary><form class="gv" data-p="'.(int)$pid.'" novalidate><input name="nome" required maxlength="80" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome"><input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp"><div class="r2"><label>Dia<input type="date" name="data" required min="'.esc_attr($hoje).'" max="'.esc_attr($max).'"></label><label>Horário<select name="hora" required><option value="">Dia?</option></select></label></div><textarea name="obs" rows="1" maxlength="300" placeholder="Observação (opcional)" aria-label="Observação"></textarea><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
+  return '<details class="vis"><summary>📅 Agendar visita</summary><form class="gv" data-p="'.(int)$pid.'" novalidate><input name="nome" required maxlength="80" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome"><input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp"><div class="r2"><input type="date" name="data" required aria-label="Dia" min="'.esc_attr($hoje).'" max="'.esc_attr($max).'"><select name="hora" required aria-label="Horário"><option value="">Horário</option></select></div><textarea name="obs" rows="1" maxlength="300" placeholder="Observação (opcional)" aria-label="Observação"></textarea><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
 }
 /* Sanfona da lateral + CSS e script (uma vez só) que atendem todos os formulários .gv da loja */
 function gad_visita_html($u){
@@ -1173,7 +1173,7 @@ function gad_visita_html($u){
   $o.=gad_visita_form($u,0);
   $o.='<script>(function(){var T='.$j($ocup).',H='.$j(gad_visita_horas()).',HJ='.$j($hoje).',AG='.$j(date_i18n('H:i')).',AJ='.$j(admin_url('admin-ajax.php')).',V='.$j($u->user_nicename).';'
   .'function init(f){var m=f.querySelector(".vm");'
-  .'function slots(){var d=f.data.value,s=f.hora;if(!d){s.innerHTML="<option value=\"\">Dia?</option>";return}if(new Date(d+"T12:00:00").getDay()===0){s.innerHTML="<option value=\"\">Domingo fechado</option>";return}s.innerHTML="<option value=\"\">Hora</option>";var ok=0;H.forEach(function(h){var o=document.createElement("option"),tk=T.indexOf(d+" "+h)>-1,pa=(d===HJ&&h<=AG);o.value=h;o.textContent=h+(tk?" ocupado":"");if(tk||pa)o.disabled=true;else ok++;s.appendChild(o)});if(!ok)s.options[0].textContent="Sem vagas"}'
+  .'function slots(){var d=f.data.value,s=f.hora;if(!d){s.innerHTML="<option value=\"\">Horário</option>";return}if(new Date(d+"T12:00:00").getDay()===0){s.innerHTML="<option value=\"\">Domingo fechado</option>";return}s.innerHTML="<option value=\"\">Horário</option>";var ok=0;H.forEach(function(h){var o=document.createElement("option"),tk=T.indexOf(d+" "+h)>-1,pa=(d===HJ&&h<=AG);o.value=h;o.textContent=h+(tk?" ocupado":"");if(tk||pa)o.disabled=true;else ok++;s.appendChild(o)});if(!ok)s.options[0].textContent="Sem vagas"}'
   .'f.data.addEventListener("change",slots);f.parentNode.addEventListener("toggle",slots);'
   .'f.addEventListener("submit",function(e){e.preventDefault();m.style.color="";if(!f.nome.value.trim()||f.tel.value.replace(/\D/g,"").length<10||!f.data.value||!f.hora.value){m.style.color="#b71c22";m.textContent="Preencha nome, WhatsApp, dia e horário.";return}var b=f.querySelector("button");b.disabled=true;var x=new FormData(f);x.append("action","gad_visita");x.append("v",V);x.append("prod",f.dataset.p||"0");'
   .'fetch(AJ,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(r){b.disabled=false;if(r&&r.success){T.push(f.data.value+" "+f.hora.value);m.style.color="#0a7d3b";m.textContent=r.data.msg+" ";if(r.data.wa){var a=document.createElement("a");a.href=r.data.wa;a.target="_blank";a.rel="noopener";a.textContent="Avisar no WhatsApp";m.appendChild(document.createElement("br"));m.appendChild(a)}f.reset();slots()}else{m.style.color="#b71c22";m.textContent=(r&&r.data&&r.data.msg)||"Não foi possível agendar. Tente de novo."}}).catch(function(){b.disabled=false;m.style.color="#b71c22";m.textContent="Sem conexão. Tente de novo."})})}'
