@@ -28,7 +28,7 @@
 - O site bloqueia edição de arquivos (DISALLOW_FILE_EDIT): instalar sempre por ZIP.
 
 ## Pendências
-- 12 produtos sem foto (Mesas de Jantar Catânia/Chanelle/Charlotte/Davilla/Dinamarca/Soiê Redonda, Bancada reta Premium, Gaveteiro Premium, Cabeceira box Royale, Guarda roupa Taury, Conjunto 18/26) + Poltrona Eva duplicada (ID 290).
-- Nomes reais para Conjunto 01–30, Cama 01–17, Modular 01–03, Cabeceira 01 (precisa dos catálogos).
+- (Conferido em 03/12 no banco do site) Todos os produtos publicados já têm foto e nenhum tem nome numerado: Cama/Conjunto/Modular/Cabeceira 01–xx genéricos estão na lixeira e já foram substituídos pelos nomes reais. Falta só conferir Poltrona Eva duplicada (ID 290).
+- Catálogos de fornecedores (25 PDFs) foram enviados ao Drive em 03/12; só o Herval (Estofados_Catalogo_2026) traz camas/cabeceiras. Categoria Camas tem apenas 6 produtos publicados.
 - QR code (mapa ou loja online?), ícones de categoria (Magnific, enviar SVGs).
 - Conferir se o Vasco aparece onde não deve no painel da diretoria da Alta Conexão.
