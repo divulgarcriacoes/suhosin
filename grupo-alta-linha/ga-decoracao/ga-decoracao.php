@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.4.1
+ * Version: 2.5.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -570,7 +570,7 @@ function gad_diretor_corpo($embed=false){
   $cats=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>true,'orderby'=>'count','order'=>'DESC')); $max=1; $cn=array();
   foreach($cats as $c){ $q=count(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_query'=>$semdono,'tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'term_id','terms'=>$c->term_id))))); if($q){ $cn[$c->name]=$q; $max=max($max,$q); } }
   arsort($cn);
-  $baixo=0; $pu=array(); $vs=gad_vendedores(array('orderby'=>'registered','order'=>'DESC')); $lojas=0; $un_n=array('prime'=>0,'moveis'=>0); $pe_tot=0; $ev=array(); $hoje=date_i18n('Y-m-d'); $lim=date('Y-m-d',strtotime('+7 days',strtotime($hoje))); $ev7=0; $rows='';
+  $baixo=0; $pu=array(); $vs=gad_vendedores(array('orderby'=>'registered','order'=>'DESC')); $lojas=0; $un_n=array('prime'=>0,'moveis'=>0); $pe_tot=0; $ev=array(); $hoje=date_i18n('Y-m-d'); $lim=date('Y-m-d',strtotime('+7 days',strtotime($hoje))); $ev7=0; $rows=''; $cat_tot=0; $cl=array();
   foreach($vs as $u){
     $n=$nl($u); if($n) $lojas++;
     $un=get_user_meta($u->ID,'gad_unidade',true); if(!isset(gad_unidades()[$un])) $un='prime'; $un_n[$un]++;
@@ -578,7 +578,8 @@ function gad_diretor_corpo($embed=false){
     $ag=0; $ag7=0; foreach(gad_agenda_get($u->ID) as $e){ if(in_array($e['st'],array('agendado','pendente'),true)&&$e['data']>=$hoje){ $ag++; if($e['data']<=$lim){ $ev7++; $ag7++; } $ev[]=array('u'=>$u->display_name)+$e; } }
     foreach($pe as $p){ if((int)get_post_meta($p,'_gad_qtd',true)<=1) $baixo++; }
     $au=(int)get_user_meta($u->ID,'ac_unidade_id',true); if(!isset($pu[$au])) $pu[$au]=array('v'=>0,'l'=>0,'lj'=>0,'pe'=>0,'ev'=>0); $pu[$au]['v']++; $pu[$au]['l']+=$n; $pu[$au]['lj']+=($n?1:0); $pu[$au]['pe']+=$uni; $pu[$au]['ev']+=$ag7;
-    $rows.='<tr><td><b>'.esc_html($u->display_name).'</b><br><small>'.esc_html($u->user_email).'</small></td><td>'.esc_html(gad_unidades()[$un]).'</td><td class="n">'.$n.'</td><td class="n">'.count($pe).' <small>('.$uni.' un.)</small></td><td class="n">'.$ag.'</td><td>'.esc_html(mysql2date('d/m/Y',$u->user_registered)).'</td><td><a target="_blank" href="'.esc_url(gad_loja_url($u)).'">Ver loja</a></td></tr>';
+    $cn_=(int)get_user_meta($u->ID,'gad_cat_n',true); $cat_tot+=$cn_; $lg_=get_user_meta($u->ID,'gad_cat_log',true); if(is_array($lg_)) foreach($lg_ as $g_) $cl[]=$g_+array('u'=>$u->display_name); $ult_=(is_array($lg_)&&$lg_)?end($lg_)['t']:0;
+    $rows.='<tr><td><b>'.esc_html($u->display_name).'</b><br><small>'.esc_html($u->user_email).'</small></td><td>'.esc_html(gad_unidades()[$un]).'</td><td class="n">'.$n.'</td><td class="n">'.count($pe).' <small>('.$uni.' un.)</small></td><td class="n">'.$ag.'</td><td class="n">'.$cn_.($ult_?' <small>(últ. '.esc_html(date_i18n('d/m',$ult_)).')</small>':'').'</td><td>'.esc_html(mysql2date('d/m/Y',$u->user_registered)).'</td><td><a target="_blank" href="'.esc_url(gad_loja_url($u)).'">Ver loja</a></td></tr>';
   }
   usort($ev,function($x,$y){ return strcmp($x['data'].$x['hora'],$y['data'].$y['hora']); });
   $k=function($t,$v,$sub='',$dk=false){ return '<div class="k'.($dk?' d':'').'"><b>'.$v.'</b><span>'.$t.'</span>'.($sub?'<small>'.$sub.'</small>':'').'</div>'; };
@@ -614,8 +615,8 @@ function gad_diretor_corpo($embed=false){
   echo '<div class="g2"><div class="bx"><h2>'.$ic($I_bar).'Produtos por categoria <small>('.count($cn).' categorias)</small></h2>';
   foreach($cn as $nm=>$q) echo '<div class="br"><span>'.esc_html($nm).'</span><div class="t"><i style="width:'.round($q/$max*100).'%"></i></div><em>'.$q.'</em></div>';
   echo '</div><div class="bx"><h2>'.$ic($I_ppl).'Gestão de vendedores <small>(Decoração)</small></h2><p class="lead">Acompanhe as lojas online e o showroom de cada vendedor.</p>';
-  echo '<div class="pl"><div class="gr"><b>'.$lojas.'</b><span>Lojas ativas</span></div><div class="am"><b>'.max(0,$sem).'</b><span>Sem produtos na loja</span></div><div class="vm"><b>'.$baixo.'</b><span>Pronta entrega acabando</span></div></div>';
-  echo '<table><tr><th>Vendedor</th><th>Unidade</th><th>Na loja</th><th>Pronta entrega</th><th>Agenda</th><th>Cadastro</th><th>Loja</th></tr>'.($rows?:'<tr><td colspan="7">Nenhum vendedor ainda.</td></tr>').'</table></div></div>';
+  echo '<div class="pl"><div class="gr"><b>'.$lojas.'</b><span>Lojas ativas</span></div><div class="am"><b>'.max(0,$sem).'</b><span>Sem produtos na loja</span></div><div class="vm"><b>'.$baixo.'</b><span>Pronta entrega acabando</span></div></div><div class="pl" style="grid-template-columns:1fr"><div style="background:#fff1ea"><b>'.$cat_tot.'</b><span>Catálogos em PDF gerados pelos vendedores</span></div></div>';
+  echo '<table><tr><th>Vendedor</th><th>Unidade</th><th>Na loja</th><th>Pronta entrega</th><th>Agenda</th><th>Catálogos</th><th>Cadastro</th><th>Loja</th></tr>'.($rows?:'<tr><td colspan="8">Nenhum vendedor ainda.</td></tr>').'</table>'.gad_cat_log_html($cl).'</div></div>';
   /* Desempenho por loja (unidades da Alta Conexão) */
   $un=array(); if(class_exists('AC_Installer')&&method_exists('AC_Installer','unidades')){ foreach(AC_Installer::unidades() as $x) $un[(int)$x->id]=$x->nome; }
   $tr=''; foreach($un as $id=>$nm){ $d=$pu[$id]??array('v'=>0,'l'=>0,'lj'=>0,'pe'=>0,'ev'=>0); $pc=$d['v']?round($d['lj']/$d['v']*100):0;
@@ -1064,9 +1065,16 @@ add_action('wp_ajax_gad_layout_del',function(){
   check_ajax_referer('gad_lay','n'); $u=wp_get_current_user(); $s=gad_layouts_get($u->ID); unset($s[sanitize_key($_POST['id']??'')]); update_user_meta($u->ID,'gad_layouts',$s); wp_send_json_success();
 });
 add_action('template_redirect',function(){
-  if(!isset($_GET['gad_cat_pdf'])) return;
-  if(!is_user_logged_in()||!wp_verify_nonce($_GET['n']??'','gad_pdf')) wp_die('Acesso negado. Entre no painel e tente de novo.',403);
-  $u=wp_get_current_user(); if(!gad_eh_vendedor_deco($u)&&!current_user_can('ac_ver_tudo')) wp_die('Acesso negado.',403);
+  if(!isset($_GET['gad_cat_pdf'])&&!isset($_GET['gad_cat'])) return;
+  $pub=false; $snap=null;
+  if(isset($_GET['gad_cat'])){
+    $tk=sanitize_text_field(wp_unslash($_GET['gad_cat'])); $uid=(int)strtok($tk,'-'); $own=$uid?get_user_by('id',$uid):null; $all=$own?get_user_meta($uid,'gad_cats',true):null;
+    $snap=(is_array($all)&&isset($all[$tk]))?$all[$tk]:null; if(!$snap||!gad_eh_vendedor_deco($own)) wp_die('Catálogo não encontrado.','',404);
+    $pub=true; $u=$own; $_GET['gad_cat_pdf']=implode('|',$snap['cats']);
+  } else {
+    if(!is_user_logged_in()||!wp_verify_nonce($_GET['n']??'','gad_pdf')) wp_die('Acesso negado. Entre no painel e tente de novo.',403);
+    $u=wp_get_current_user(); if(!gad_eh_vendedor_deco($u)&&!current_user_can('ac_ver_tudo')) wp_die('Acesso negado.',403);
+  }
   $cats=array_values(array_filter(array_map('sanitize_text_field',explode('|',wp_unslash($_GET['gad_cat_pdf'])))));
   if(!$cats) wp_die('Escolha uma categoria.'); $cat=implode(' + ',$cats);
   $args=array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC');
@@ -1085,6 +1093,8 @@ add_action('template_redirect',function(){
   $prods=array(); foreach($it as $r) $prods[]=array('c'=>$r['c'],'i'=>$r['id'],'t'=>$r['t'],'img'=>$r['img'],'cod'=>$r['cod'],'pe'=>$r['pe'],'l'=>$r['loja']?1:0);
   $d=preg_replace('/\D/','',(string)$wh); if($d&&strlen($d)<=11) $d='55'.$d; $cfg=array('wa'=>$d,'cat'=>$cat,'nome'=>$nome,'loja'=>$loja?:'Decoração que inspira','data'=>date_i18n('F \d\e Y'),'logo'=>$logo,'foto'=>$foto,'contato'=>$contato,'prods'=>$prods,'lay'=>$lay,'ult'=>$ult,'padrao'=>array_keys(gad_layouts_padrao()),
     'capas'=>array_map('basename',(array)glob(plugin_dir_path(__FILE__).'assets/capas/*.jpg')),'capasUrl'=>plugins_url('assets/capas/',__FILE__),'ajax'=>admin_url('admin-ajax.php'),'n'=>wp_create_nonce('gad_lay'));
+  $cfg['pub']=$pub?1:0; $cfg['cats']=$cats; $cfg['sel']=null;
+  if($pub){ $cfg['n']=''; $cfg['sel']=array_map('intval',$snap['ids']); $cfg['lay']['snap']=$snap['lay']+array('nome'=>'Catálogo'); $cfg['ult']='snap'; }
   nocache_headers(); header('Content-Type: text/html; charset=utf-8');
   echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo - '.esc_html($nome).' - '.esc_html($cat).'</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#F7F7F7;font-family:Roboto,system-ui,sans-serif;color:#303B3E}
@@ -1107,8 +1117,9 @@ add_action('template_redirect',function(){
 .pr{border:1px solid #e7e1d8;border-radius:3mm;padding:4mm;display:flex;flex-direction:column;position:relative;min-height:0;min-width:0;overflow:hidden}.pr .im{flex:1 1 0;position:relative;min-height:0}.pr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .pr .nb{position:absolute;top:3mm;right:3mm;background:var(--c);color:#fff;border-radius:99px;min-width:9mm;text-align:center;font:700 10pt Poppins,sans-serif;padding:1mm 3mm}.pr .zap svg{width:4mm;height:4mm;flex:none}.pr .zap{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:3mm;background:#303B3E;color:#fff!important;text-decoration:none;text-align:center;font:600 9pt Poppins,sans-serif;border-radius:99px;padding:2.2mm 3mm}.gr.c9 .zap{font-size:7.5pt;padding:1.6mm 2mm;margin-top:2mm}.pr h3{font-family:Poppins,sans-serif;font-weight:700;font-size:17pt;margin:3mm 0 0;letter-spacing:0}.gr.c9 h3{font-size:13pt}.pr p{margin:1mm 0 0;font-size:9pt;color:#6b6560}.pr .pe{position:absolute;top:3mm;left:3mm;background:#0a7d3b;color:#fff;border-radius:99px;font-size:8pt;font-weight:600;padding:1mm 3mm}
 .ft{margin-top:5mm;border-top:1px solid #e7e1d8;padding-top:3mm;font-size:8.5pt;color:#444;line-height:1.5}
+body.pub .box,body.pub #blink{display:none!important}#linkout{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}#linkout a,#linkout button{background:#fff;color:#303B3E;border:0;border-radius:8px;padding:8px 14px;font:600 13px Poppins,sans-serif;text-decoration:none;cursor:pointer}
 @page{size:A4;margin:0}@media print{.pg:last-child{break-after:auto}body{background:#fff}.bar,.box{display:none!important}.pg{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="bar"><b>Catálogo · '.esc_html($cat).'</b><button onclick="gadPrint()">Baixar PDF</button><span style="font-size:12px;color:#d9d4cb">Na janela que abrir, escolha “Salvar como PDF” em Destino.</span></div>
+</style></head><body class="'.($pub?'pub':'').'"><div class="bar"><b>Catálogo · '.esc_html($cat).'</b><button onclick="gadPrint()">Baixar PDF</button><button id="blink" style="background:#fff;color:#303B3E">🔗 Salvar e gerar link</button><span id="linkout"></span><span style="font-size:12px;color:#d9d4cb">Na janela que abrir, escolha “Salvar como PDF” em Destino.</span></div>
 <div class="box"><h4>Layouts salvos</h4><div class="lay" id="lays"></div>
 <div class="cf"><label>Modelo da capa<select id="f-capa"><option value="escura">Escura</option><option value="clara">Clara</option><option value="vermelha">Colorida</option></select></label>
 <label>Fundo da capa<select id="f-fundo"><option value="lisa">Liso</option><option value="grao">Textura (grão)</option><option value="madeira">Textura (madeira)</option></select></label><label>Produtos por página<select id="f-por"><option>4</option><option>6</option><option>9</option></select></label>
@@ -1120,11 +1131,11 @@ add_action('template_redirect',function(){
 <div id="capas" style="margin-top:12px"></div><div class="sv"><input type="text" id="nomelay" placeholder="Nome do layout"><button class="btn" id="bsalva">Salvar como novo layout</button><button class="btn s" id="batual" hidden>Atualizar este layout</button><button class="btn d" id="bdel" hidden>Excluir</button><span class="ok" id="msg"></span></div></div>
 <div class="box"><h4>Escolha os produtos</h4><div class="tl"><button class="btn s" id="tdos">Marcar todos</button><button class="btn s" id="tnen">Desmarcar todos</button><b id="cont"></b></div><div class="ls" id="lp"></div></div><div id="paginas"></div>
 <script>var D='.wp_json_encode($cfg,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP).';
-var gadT="Catálogo - "+D.nome+" - "+D.cat,gadPT=null;window.gadPrint=function(){var o=document.title;document.title=gadT;try{if(parent!==window){gadPT=parent.document.title;parent.document.title=gadT}}catch(e){}window.onafterprint=function(){document.title=o;try{if(gadPT!==null)parent.document.title=gadPT}catch(e){}};window.print()};
+var gadT="Catálogo - "+D.nome+" - "+D.cat,gadPT=null;window.gadPrint=function(){try{if(D.pub)throw 0;var q=new FormData();q.append("action","gad_cat_conta");q.append("n",D.n);q.append("cat",D.cat);q.append("q",window.gadN||0);fetch(D.ajax,{method:"POST",body:q,credentials:"same-origin",keepalive:true})}catch(e){}var o=document.title;document.title=gadT;try{if(parent!==window){gadPT=parent.document.title;parent.document.title=gadT}}catch(e){}window.onafterprint=function(){document.title=o;try{if(gadPT!==null)parent.document.title=gadPT}catch(e){}};window.print()};
 (function(){var $=function(i){return document.getElementById(i)},P=$("paginas"),cur=D.ult,cl=function(){return JSON.parse(JSON.stringify(D.lay[cur]))};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
-var ck={};D.prods.forEach(function(p){ck[p.i]=1});
-$("lp").innerHTML=D.prods.map(function(p){return "<label><input type=checkbox data-i="+p.i+" checked>"+(p.img?"<img src=\""+esc(p.img)+"\">":"<img>")+esc(p.t)+"</label>"}).join("");
+var ck={};D.prods.forEach(function(p){ck[p.i]=(D.sel&&D.sel.indexOf(p.i)<0)?0:1});
+$("lp").innerHTML=D.prods.map(function(p){return "<label><input type=checkbox data-i="+p.i+(ck[p.i]?" checked":"")+">"+(p.img?"<img src=\""+esc(p.img)+"\">":"<img>")+esc(p.t)+"</label>"}).join("");
 [].forEach.call($("lp").querySelectorAll("input"),function(c){c.onchange=function(){ck[c.dataset.i]=c.checked?1:0;monta()}});function tudo(v){[].forEach.call($("lp").querySelectorAll("input"),function(c){c.checked=v;ck[c.dataset.i]=v?1:0});monta()}$("tdos").onclick=function(){tudo(true)};$("tnen").onclick=function(){tudo(false)};
 var IMG="";function capasUi(){if(!D.capas.length){$("capas").innerHTML="";return}var h="<b style=\"font-size:13px\">Imagem de fundo da capa</b><div class=cp style=\"margin-top:6px\"><button data-f=\"\" class=\""+(IMG===""?"on":"")+"\"><span class=nn>Nenhuma</span></button>";D.capas.forEach(function(f){h+="<button data-f=\""+esc(f)+"\" class=\""+(IMG===f?"on":"")+"\"><img src=\""+esc(D.capasUrl+f)+"\"></button>"});$("capas").innerHTML=h+"</div>";[].forEach.call($("capas").querySelectorAll("button"),function(b){b.onclick=function(){IMG=b.dataset.f;capasUi();monta()}})}function ler(){return {nome:$("nomelay").value||"Meu layout",por:+$("f-por").value,capa:$("f-capa").value,img:IMG,fundo:$("f-fundo").value,cor:$("f-cor").value,ref:$("f-ref").checked?1:0,num:$("f-num").checked?1:0,wa:$("f-wa").checked?1:0,pad:$("f-pad").checked?1:0,titulo:$("f-titulo").value,sub:$("f-sub").value,cta:$("f-cta").value}}
 function poe(l){$("f-por").value=l.por;$("f-capa").value=l.capa;IMG=l.img||"";capasUi();$("f-fundo").value=l.fundo||"grao";$("f-cor").value=l.cor;$("f-ref").checked=!!l.ref;$("f-num").checked=l.num!==0;$("f-wa").checked=l.wa!==0;$("f-pad").checked=!!l.pad;$("f-titulo").value=l.titulo||"";$("f-sub").value=l.sub||"";$("f-cta").value=l.cta||"";$("nomelay").value=l.nome||""}
@@ -1135,13 +1146,14 @@ function monta(){var l=ler(),ids=D.prods.filter(function(p){return ck[p.i]&&(!$(
 var h="<section class=\"pg cv "+l.capa+" "+(l.fundo||"grao")+"\" style=\""+c+(l.img?";background-image:linear-gradient(rgba(20,24,26,.55),rgba(20,24,26,.78)),url("+D.capasUrl+l.img+");background-size:cover;background-position:center;color:#fff":"")+"\"><div class=t>"+(D.logo?"<img class=lg src=\""+esc(D.logo)+"\">":"<b style=\"font-family:Poppins;font-weight:700;font-size:28pt\">ALTA LINHA</b>")+"<h1>"+esc(l.titulo||"Catálogo")+"<span>"+esc(D.cat)+"</span></h1><div class=sb>"+esc(l.sub||D.loja)+" · "+esc(D.data)+"</div></div><div class=b>"+(D.foto?"<img src=\""+esc(D.foto)+"\">":"")+"<div>"+D.contato+"</div></div></section>";
 var n=l.por,g=n==4?"c2":n==9?"c9":"c6";
 var gs=[],base=0;ids.forEach(function(p){var z=gs[gs.length-1];if(!z||z.c!==p.c)gs.push({c:p.c,a:[]});gs[gs.length-1].a.push(p)});gs.forEach(function(G){G.b=base;base+=G.a.length;for(var i=0;i<G.a.length;i+=n){h+="<section class=pg style=\""+c+"\"><div class=hd>"+esc(G.c||D.cat)+"<small>"+esc(D.nome)+"</small></div><div class=\"gr "+g+"\">"+G.a.slice(i,i+n).map(function(p,j){var nu=G.b+i+j+1,nn=(nu<10?"0":"")+nu,msg="Olá, "+D.nome+"! Quero saber mais deste produto do catálogo: nº "+nn+" - "+p.t+(p.cod?" (Ref. "+p.cod+")":"")+(p.img?"\n"+p.img:"");return "<div class=pr>"+(l.num?"<span class=nb>"+nn+"</span>":"")+(p.pe?"<span class=pe>PRONTA ENTREGA"+(p.pe>0?" · "+p.pe+" un.":"")+"</span>":"")+"<div class=im>"+(p.img?"<img src=\""+esc(p.img)+"\">":"")+"</div><h3>"+esc(p.t)+"</h3>"+((l.ref&&p.cod)||l.cta?"<p>"+(l.ref&&p.cod?"Ref. "+esc(p.cod)+(l.cta?" · ":""):"")+esc(l.cta)+"</p>":"")+(l.wa&&D.wa?"<a class=zap target=_blank href=\"https://wa.me/"+D.wa+"?text="+encodeURIComponent(msg)+"\"><svg viewBox=\"0 0 24 24\" fill=\"#fff\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z\"/></svg>Quero este</a>":"")+"</div>"}).join("")+"</div>"+(l.pad?"<div class=ft>"+D.contato+"</div>":"")+"</section>"}});
-P.innerHTML=h;$("cont").textContent=ids.length+" de "+D.prods.length+" produtos no catálogo"}
+window.gadN=ids.length;P.innerHTML=h;$("cont").textContent=ids.length+" de "+D.prods.length+" produtos no catálogo"}
 function aviso(t){$("msg").textContent=t;setTimeout(function(){$("msg").textContent=""},3000)}
 function post(a,id,l,f){var x=new FormData();x.append("action",a);x.append("n",D.n);x.append("id",id||"");if(l)x.append("l",JSON.stringify(l));fetch(D.ajax,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(f).catch(function(){aviso("Não foi possível salvar. Tente de novo.")})}
 $("bsalva").onclick=function(){var l=ler();post("gad_layout_save","",l,function(r){if(r.success){D.lay[r.data.id]=r.data.l;cur=r.data.id;botoes();aviso("Layout salvo!")}})};
 $("batual").onclick=function(){post("gad_layout_save",cur,ler(),function(r){if(r.success){D.lay[cur]=r.data.l;botoes();aviso("Layout atualizado!")}})};
 $("bdel").onclick=function(){if(!confirm("Excluir este layout?"))return;post("gad_layout_del",cur,null,function(){delete D.lay[cur];cur="classico";poe(D.lay[cur]);botoes();monta();aviso("Layout excluído.")})};
 ["f-por","f-capa","f-fundo","f-num","f-wa","f-cor","f-ref","f-pad","so"].forEach(function(i){$(i).onchange=monta});["f-titulo","f-sub","f-cta"].forEach(function(i){$(i).oninput=monta});
+$("blink").onclick=function(){var ids=D.prods.filter(function(p){return ck[p.i]&&(!$("so").checked||p.l)}).map(function(p){return p.i});if(!ids.length){aviso("Marque ao menos um produto.");return}var x=new FormData();x.append("action","gad_cat_salva");x.append("n",D.n);x.append("cats",JSON.stringify(D.cats));x.append("ids",JSON.stringify(ids));x.append("l",JSON.stringify(ler()));fetch(D.ajax,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(r){if(!r.success){aviso("Não foi possível gerar o link.");return}var u=r.data.url,o=$("linkout");o.innerHTML="";var i=document.createElement("input");i.value=u;i.readOnly=true;i.style.cssText="padding:7px 10px;border-radius:7px;border:0;width:250px;font:13px Poppins";var c=document.createElement("button");c.textContent="Copiar link";c.onclick=function(){i.select();try{navigator.clipboard.writeText(u)}catch(e){document.execCommand("copy")}c.textContent="Copiado!"};var w=document.createElement("a");w.href="https://wa.me/?text="+encodeURIComponent("Veja o catálogo que preparei para você: "+u);w.target="_blank";w.textContent="Enviar por WhatsApp";o.appendChild(i);o.appendChild(c);o.appendChild(w)}).catch(function(){aviso("Sem conexão. Tente de novo.")})};
 poe(D.lay[cur]);botoes();monta()})();</script></body></html>';
   exit;
 },1);
@@ -1151,7 +1163,8 @@ function gad_catalogo_painel($u,$base){
   $terms=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>true,'orderby'=>'name'));
   if(is_wp_error($terms)) $terms=array();
   $sel=isset($_GET['cat'])?array_map('sanitize_text_field',(array)wp_unslash($_GET['cat'])):array(); $sel=array_values(array_filter($sel));
-  $h=gad_dash_css().'<div class="gd"><div class="gd-how"><h3>Catálogo em PDF para o cliente</h3><p style="margin:0">1) Marque <b>uma ou mais categorias</b> (ex.: Mesas de jantar + Poltronas). 2) Clique em <b>Montar catálogo</b>. 3) Marque os produtos, ajuste o layout e clique em <b>Baixar PDF</b> para enviar ao cliente.</p></div>';
+  $msg=''; if(!empty($_POST['gad_cat_del'])&&wp_verify_nonce($_POST['_gcd']??'','gad_cd')){ $al=get_user_meta($u->ID,'gad_cats',true); if(is_array($al)){ unset($al[sanitize_text_field(wp_unslash($_POST['gad_cat_del']))]); update_user_meta($u->ID,'gad_cats',$al); $msg='<div class="ac-msg ac-ok"><b>Catálogo excluído.</b></div>'; } }
+  $h=gad_dash_css().'<div class="gd">'.$msg.'<div class="gd-how"><h3>Catálogo em PDF para o cliente</h3><p style="margin:0 0 6px;color:#6b6560;font-size:13px">Catálogos que você já gerou: <b>'.(int)get_user_meta($u->ID,'gad_cat_n',true).'</b></p><p style="margin:0">1) Marque <b>uma ou mais categorias</b> (ex.: Mesas de jantar + Poltronas). 2) Clique em <b>Montar catálogo</b>. 3) Marque os produtos, ajuste o layout e clique em <b>Baixar PDF</b> para enviar ao cliente.</p></div>';
   $h.='<form method="get" action="'.esc_url($base).'" style="margin:14px 0"><input type="hidden" name="aba" value="catalogo"><div style="display:flex;gap:8px;flex-wrap:wrap">';
   $npe=count(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_dono','meta_value'=>$u->ID)));
   $lista=array(); if($npe){ $o=new stdClass; $o->name='Pronta entrega'; $o->count=$npe; $lista[]=$o; } foreach($terms as $t) $lista[]=$t;
@@ -1160,7 +1173,7 @@ function gad_catalogo_painel($u,$base){
   if($sel){ $src=add_query_arg(array('gad_cat_pdf'=>implode('|',$sel),'n'=>wp_create_nonce('gad_pdf'),'emb'=>1),home_url('/'));
     $h.='<iframe src="'.esc_url($src).'" style="width:100%;height:min(1500px,calc(100vh - 220px));min-height:700px;border:1px solid #e5e5e5;border-radius:12px;background:#F7F7F7"></iframe>';
   } else $h.='<p style="color:#6b6560">Marque as categorias acima e clique em Montar catálogo.</p>';
-  return $h.'</div>';
+  return $h.gad_cat_lista_vendedor($u).'</div>';
 }
 
 /* ===== Agendar visita pela loja online (sanfona) -> cai na agenda do vendedor ===== */
@@ -1246,4 +1259,44 @@ function gad_ag_cfg_form($u){
   foreach($c['bloq'] as $d) $h.=$chip('cf_bloq_rm[]',$d,date_i18n('d/m/Y',strtotime($d)).' ✕ (remover)',false);
   $h.='<input type="date" name="cf_bloq_add" min="'.esc_attr(date_i18n('Y-m-d')).'"> <small>escolha uma data para bloquear</small></p>';
   return $h.'<p><button class="ac-btn" name="gad_ag" value="cfg">Salvar meu atendimento</button></p></form></details>';
+}
+
+/* ===== Contador e histórico de catálogos gerados (visível para a diretoria) ===== */
+function gad_cat_registra($u,$cat,$q,$tp,$tk=''){
+  $lg=get_user_meta($u->ID,'gad_cat_log',true); if(!is_array($lg)) $lg=array();
+  $lg[]=array('t'=>current_time('timestamp'),'c'=>mb_substr($cat,0,120),'q'=>max(0,min(999,(int)$q)),'tp'=>$tp,'k'=>$tk);
+  update_user_meta($u->ID,'gad_cat_log',array_slice($lg,-100)); update_user_meta($u->ID,'gad_cat_n',(int)get_user_meta($u->ID,'gad_cat_n',true)+1);
+}
+function gad_cat_url($tk){ return add_query_arg('gad_cat',$tk,home_url('/')); }
+add_action('wp_ajax_gad_cat_conta',function(){
+  check_ajax_referer('gad_lay','n'); $u=wp_get_current_user(); if(!gad_eh_vendedor_deco($u)&&!current_user_can('ac_ver_tudo')) wp_send_json_error();
+  gad_cat_registra($u,sanitize_text_field(wp_unslash($_POST['cat']??'')),(int)($_POST['q']??0),'pdf'); wp_send_json_success();
+});
+add_action('wp_ajax_gad_cat_salva',function(){
+  check_ajax_referer('gad_lay','n'); $u=wp_get_current_user(); if(!gad_eh_vendedor_deco($u)&&!current_user_can('ac_ver_tudo')) wp_send_json_error();
+  $cats=array_values(array_filter(array_map('sanitize_text_field',(array)json_decode(wp_unslash($_POST['cats']??'[]'),true)))); $ids=array_values(array_filter(array_map('intval',(array)json_decode(wp_unslash($_POST['ids']??'[]'),true))));
+  if(!$cats||!$ids) wp_send_json_error();
+  $lay=gad_layout_limpa(json_decode(wp_unslash($_POST['l']??'{}'),true)?:array()); $all=get_user_meta($u->ID,'gad_cats',true); if(!is_array($all)) $all=array();
+  $tk=$u->ID.'-'.wp_generate_password(10,false,false); $all[$tk]=array('t'=>current_time('timestamp'),'cats'=>array_slice($cats,0,6),'ids'=>array_slice($ids,0,300),'lay'=>$lay);
+  if(count($all)>50) $all=array_slice($all,-50,null,true); update_user_meta($u->ID,'gad_cats',$all);
+  gad_cat_registra($u,implode(' + ',$cats),count($ids),'link',$tk); wp_send_json_success(array('url'=>gad_cat_url($tk)));
+});
+function gad_cat_log_html($cl){
+  if(!$cl) return '<h2 style="margin-top:22px">Catálogos gerados</h2><p class="lead">Nenhum catálogo gerado ainda.</p>';
+  usort($cl,function($a,$b){ return $b['t']<=>$a['t']; }); $h='<h2 style="margin-top:22px">Catálogos gerados <small>(últimos 15)</small></h2><table><tr><th>Quando</th><th>Vendedor</th><th>Categorias</th><th>Produtos</th><th>Ação</th></tr>';
+  foreach(array_slice($cl,0,15) as $g) $h.='<tr><td>'.esc_html(date_i18n('d/m/Y H:i',$g['t'])).'</td><td>'.esc_html($g['u']).'</td><td>'.esc_html($g['c']).'</td><td class="n">'.(int)$g['q'].'</td><td>'.((($g['tp']??'')==='link'&&!empty($g['k']))?'<a target="_blank" href="'.esc_url(gad_cat_url($g['k'])).'">Link · abrir</a>':'PDF').'</td></tr>';
+  return $h.'</table>';
+}
+
+function gad_cat_lista_vendedor($u){
+  $all=get_user_meta($u->ID,'gad_cats',true); if(!is_array($all)||!$all) return '<h2>Catálogos criados</h2><div class="gd-box"><p class="gd-vz">Nenhum link de catálogo ainda. No catálogo aberto, clique em “🔗 Salvar e gerar link”.</p></div>';
+  $h='<h2>Catálogos criados</h2><div class="gd-box">';
+  foreach(array_reverse($all,true) as $tk=>$c){ $url=gad_cat_url($tk);
+    $h.='<div class="gd-pe" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px;min-width:0"><b>'.esc_html(implode(' + ',$c['cats'])).'</b><br><small>'.esc_html(date_i18n('d/m/Y H:i',$c['t'])).' · '.count($c['ids']).' produtos</small></span>'
+      .'<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url($url).'">Abrir</a>'
+      .'<button type="button" class="ac-btn ac-peq ac-sec" data-u="'.esc_attr($url).'" onclick="navigator.clipboard.writeText(this.dataset.u);this.textContent=\'Copiado!\'">Copiar link</button>'
+      .'<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Veja o catálogo que preparei para você: '.$url)).'">WhatsApp</a>'
+      .'<form method="post" style="margin:0">'.wp_nonce_field('gad_cd','_gcd',true,false).'<button class="ac-btn ac-peq ac-sec" name="gad_cat_del" value="'.esc_attr($tk).'" onclick="return confirm(\'Excluir este catálogo?\')">Excluir</button></form></div>';
+  }
+  return $h.'</div>';
 }
