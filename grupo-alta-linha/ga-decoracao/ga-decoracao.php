@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.8
+ * Version: 1.9.9
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -337,7 +337,7 @@ add_shortcode('gad_loja',function(){
   $wa_top=esc_url(gad_wa($u,'Olá '.$u->display_name.', vim pela sua loja e gostaria de um orçamento.'));
   $logo=gad_logo_url($un);
   $wsvg='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.300 5.300 0 0 0 1.100 2.800 12 12 0 0 0 4.600 4c1.700.7 2.400.8 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.6.2-1.200.2-1.300-.1-.1-.3-.2-.5-.3z"/></svg>';
-  $lojan=get_user_meta($u->ID,'gad_loja',true); $logoh=$logo?'<span style="background:#141414;padding:8px 16px;border-radius:12px;display:inline-block;line-height:0"><img src="'.esc_url($logo).'" alt="Alta Linha" style="height:46px;width:auto;display:block"></span>':'<div class="lg">'.($un==='prime'?'<span class="up">PRIME</span>':'').'ALTA LINHA<small>'.esc_html($lojan?:'DECORAÇÃO QUE INSPIRA').'</small></div>';
+  $lojan=get_user_meta($u->ID,'gad_loja',true); $logoh=$logo?'<img src="'.esc_url($logo).'" alt="Alta Linha" style="height:52px;width:auto;display:block">':'<div class="lg">'.($un==='prime'?'<span class="up">PRIME</span>':'').'ALTA LINHA<small>'.esc_html($lojan?:'DECORAÇÃO QUE INSPIRA').'</small></div>';
   $cats=array(); $cards='';
   foreach($ids as $id){
     $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros'; $cats[$cn]=1; $ti=get_the_title($id); $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true);
@@ -447,6 +447,7 @@ define('GAD_LOJA_CSS',<<<'GADCSS'
 .gl.u-moveis .hd,.gl.u-moveis .bf{background:#B71C22;border-color:#8f1217}
 .gl.u-moveis .hd .fc,.gl.u-moveis .nv a.on{color:#fff;border-color:#fff}
 .gl.u-moveis .lg small{color:#ffd7d9}
+.gl .hd,.gl.u-prime .hd,.gl.u-moveis .hd{background:#141414;border-color:var(--gold)}
 .gl.u-moveis .hero{background:linear-gradient(100deg,#3a0a0d,#8f1217 60%,#d9363d 130%)}
 .gl.u-moveis .hero h2 em,.gl.u-moveis .cn,.gl.u-moveis .bt .tag{color:#B71C22}
 .gl.u-moveis .bf .bt .tag{color:#ffd7d9}
