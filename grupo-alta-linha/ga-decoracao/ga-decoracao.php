@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.3.0
+ * Version: 2.3.1
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -341,7 +341,7 @@ add_shortcode('gad_loja',function(){
   $cats=array(); $cards='';
   foreach($ids as $id){
     $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros'; $cats[$cn]=1; $ti=get_the_title($id); $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true);
-    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img loading="lazy" src="'.esc_url($img).'" alt="'.esc_attr($ti).'">':'').'<div class="cb">'.(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<p class="cn">Consulte-nos</p><a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a></div></article>';
+    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img loading="lazy" src="'.esc_url($img).'" alt="'.esc_attr($ti).'">':'').'<div class="cb">'.(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a></div></article>';
   }
   $ic=function($c){ $c=mb_strtolower($c); $P=array(
     'sof'=>'<path d="M4 11V9a3 3 0 013-3h10a3 3 0 013 3v2M3 13a2 2 0 014 0v2h10v-2a2 2 0 014 0v5H3zM6 18v2M18 18v2"/>',
@@ -1039,7 +1039,7 @@ function gad_vendedores($extra=array()){
 /* ===== Catálogo em PDF por categoria, com layouts salvos por vendedor ===== */
 function gad_layouts_padrao(){
   return array(
-    'classico'=>array('nome'=>'Clássico','por'=>6,'capa'=>'escura','fundo'=>'grao','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'Consulte-nos','pad'=>1),
+    'classico'=>array('nome'=>'Clássico','por'=>6,'capa'=>'escura','fundo'=>'grao','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'','pad'=>1),
     'vitrine' =>array('nome'=>'Vitrine (4 por página)','por'=>4,'capa'=>'clara','fundo'=>'grao','cor'=>'#303B3E','ref'=>0,'titulo'=>'','sub'=>'','cta'=>'Peça sua cotação','pad'=>1),
     'compacto'=>array('nome'=>'Compacto (9 por página)','por'=>9,'capa'=>'vermelha','fundo'=>'madeira','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'','pad'=>0),
   );
@@ -1110,7 +1110,7 @@ add_action('template_redirect',function(){
 <label>Cor de destaque<input type="color" id="f-cor"></label>
 <label>Título da capa<input type="text" id="f-titulo" placeholder="Catálogo"></label>
 <label>Subtítulo<input type="text" id="f-sub" placeholder="nome da loja"></label>
-<label>Texto abaixo do produto<input type="text" id="f-cta" placeholder="Consulte-nos"></label>
+<label>Texto abaixo do produto<input type="text" id="f-cta" placeholder="(opcional)"></label>
 <label class="ck"><input type="checkbox" id="f-ref"> Mostrar Ref.</label><label class="ck"><input type="checkbox" id="f-num"> Numerar produtos</label><label class="ck"><input type="checkbox" id="f-wa"> Botão WhatsApp em cada produto</label><label class="ck"><input type="checkbox" id="f-pad"> Rodapé com contato</label><label class="ck"><input type="checkbox" id="so"> Só produtos da minha loja</label></div>
 <div id="capas" style="margin-top:12px"></div><div class="sv"><input type="text" id="nomelay" placeholder="Nome do layout"><button class="btn" id="bsalva">Salvar como novo layout</button><button class="btn s" id="batual" hidden>Atualizar este layout</button><button class="btn d" id="bdel" hidden>Excluir</button><span class="ok" id="msg"></span></div></div>
 <div class="box"><h4>Escolha os produtos</h4><div class="tl"><button class="btn s" id="tdos">Marcar todos</button><button class="btn s" id="tnen">Desmarcar todos</button><b id="cont"></b></div><div class="ls" id="lp"></div></div><div id="paginas"></div>
