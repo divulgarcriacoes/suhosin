@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.2.2
+ * Version: 2.2.3
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1038,15 +1038,15 @@ function gad_vendedores($extra=array()){
 /* ===== Catálogo em PDF por categoria, com layouts salvos por vendedor ===== */
 function gad_layouts_padrao(){
   return array(
-    'classico'=>array('nome'=>'Clássico','por'=>6,'capa'=>'escura','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'Consulte-nos','pad'=>1),
-    'vitrine' =>array('nome'=>'Vitrine (4 por página)','por'=>4,'capa'=>'clara','cor'=>'#303B3E','ref'=>0,'titulo'=>'','sub'=>'','cta'=>'Peça sua cotação','pad'=>1),
-    'compacto'=>array('nome'=>'Compacto (9 por página)','por'=>9,'capa'=>'vermelha','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'','pad'=>0),
+    'classico'=>array('nome'=>'Clássico','por'=>6,'capa'=>'escura','fundo'=>'grao','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'Consulte-nos','pad'=>1),
+    'vitrine' =>array('nome'=>'Vitrine (4 por página)','por'=>4,'capa'=>'clara','fundo'=>'grao','cor'=>'#303B3E','ref'=>0,'titulo'=>'','sub'=>'','cta'=>'Peça sua cotação','pad'=>1),
+    'compacto'=>array('nome'=>'Compacto (9 por página)','por'=>9,'capa'=>'vermelha','fundo'=>'madeira','cor'=>'#FF4D00','ref'=>1,'titulo'=>'','sub'=>'','cta'=>'','pad'=>0),
   );
 }
 function gad_layouts_get($uid){ $s=get_user_meta($uid,'gad_layouts',true); return is_array($s)?$s:array(); }
 function gad_layout_limpa($l){
   return array('nome'=>mb_substr(sanitize_text_field($l['nome']??'Meu layout'),0,40)?:'Meu layout','por'=>in_array((int)($l['por']??6),array(4,6,9),true)?(int)$l['por']:6,
-    'capa'=>in_array($l['capa']??'',array('escura','clara','vermelha'),true)?$l['capa']:'escura','cor'=>preg_match('/^#[0-9a-fA-F]{6}$/',$l['cor']??'')?$l['cor']:'#FF4D00',
+    'capa'=>in_array($l['capa']??'',array('escura','clara','vermelha'),true)?$l['capa']:'escura','img'=>preg_match('/^[a-z0-9-]+\.jpg$/',$l['img']??'')?$l['img']:'','fundo'=>in_array($l['fundo']??'',array('lisa','grao','madeira'),true)?$l['fundo']:'grao','cor'=>preg_match('/^#[0-9a-fA-F]{6}$/',$l['cor']??'')?$l['cor']:'#FF4D00',
     'ref'=>empty($l['ref'])?0:1,'pad'=>empty($l['pad'])?0:1,'titulo'=>mb_substr(sanitize_text_field($l['titulo']??''),0,60),'sub'=>mb_substr(sanitize_text_field($l['sub']??''),0,80),'cta'=>mb_substr(sanitize_text_field($l['cta']??''),0,40));
 }
 add_action('wp_ajax_gad_layout_save',function(){
@@ -1076,7 +1076,7 @@ add_action('template_redirect',function(){
   $lay=array_merge(gad_layouts_padrao(),gad_layouts_get($u->ID)); $ult=get_user_meta($u->ID,'gad_layout_ult',true); if(!isset($lay[$ult])) $ult='classico';
   $prods=array(); foreach($it as $r) $prods[]=array('i'=>$r['id'],'t'=>$r['t'],'img'=>$r['img'],'cod'=>$r['cod'],'pe'=>$r['pe'],'l'=>$r['loja']?1:0);
   $cfg=array('cat'=>$cat,'nome'=>$nome,'loja'=>$loja?:'Decoração que inspira','data'=>date_i18n('F \d\e Y'),'logo'=>$logo,'foto'=>$foto,'contato'=>$contato,'prods'=>$prods,'lay'=>$lay,'ult'=>$ult,'padrao'=>array_keys(gad_layouts_padrao()),
-    'ajax'=>admin_url('admin-ajax.php'),'n'=>wp_create_nonce('gad_lay'));
+    'capas'=>array_map('basename',(array)glob(plugin_dir_path(__FILE__).'assets/capas/*.jpg')),'capasUrl'=>plugins_url('assets/capas/',__FILE__),'ajax'=>admin_url('admin-ajax.php'),'n'=>wp_create_nonce('gad_lay'));
   nocache_headers(); header('Content-Type: text/html; charset=utf-8');
   echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo '.esc_html($cat).' - '.esc_html($nome).'</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#F7F7F7;font-family:Roboto,system-ui,sans-serif;color:#303B3E}
@@ -1085,13 +1085,13 @@ add_action('template_redirect',function(){
 .box{max-width:1000px;margin:14px auto;background:#fff;border-radius:12px;padding:14px 18px}.box h4{font-family:Poppins,sans-serif;font-weight:700;font-size:20px;letter-spacing:0;margin:0 0 10px}
 .lay{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.lay button{border:2px solid #e7e1d8;background:#F7F7F7;border-radius:10px;padding:8px 14px;font:600 13px Poppins;cursor:pointer}.lay button.on{border-color:#FF4D00;background:#fff1ea}.lay small{font-weight:400;color:#6b6560;display:block}
 .cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px;font-size:13px}.cf label{display:flex;flex-direction:column;gap:3px}.cf input[type=text],.cf select{padding:7px 9px;border:1px solid #cfc8bd;border-radius:7px;font:13px Poppins}.cf .ck{flex-direction:row;align-items:center;gap:8px}
-.sv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.sv input{padding:8px 10px;border:1px solid #cfc8bd;border-radius:7px;font:13px Poppins;min-width:200px}.ok{color:#0a7d3b;font-size:13px}
+.cp{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.cp button{border:2px solid #e5e5e5;background:#fff;border-radius:10px;padding:3px;cursor:pointer;font:600 11px Poppins}.cp button.on{border-color:#FF4D00}.cp img{display:block;width:70px;height:98px;object-fit:cover;border-radius:7px}.cp .nn{width:70px;height:98px;display:flex;align-items:center;justify-content:center;color:#6b6560}.sv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.sv input{padding:8px 10px;border:1px solid #cfc8bd;border-radius:7px;font:13px Poppins;min-width:200px}.ok{color:#0a7d3b;font-size:13px}
 .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;font-size:12px}.ls label{position:relative;display:flex;flex-direction:column;gap:6px;border:2px solid #e5e5e5;border-radius:12px;padding:8px;cursor:pointer;background:#fff;font-weight:600}.ls label:has(input:checked){border-color:#FF4D00;background:#fff1ea}.ls img{width:100%;height:110px;object-fit:contain;border-radius:8px;background:#F7F7F7}.ls input{position:absolute;top:10px;left:10px;width:20px;height:20px;accent-color:#FF4D00}.tl{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;font-size:13px}
 .pg{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:12mm 12mm 10mm;display:flex;flex-direction:column;box-shadow:0 2px 14px rgba(0,0,0,.15);break-after:page}
 .cv{padding:0;justify-content:space-between}.cv .t{padding:16mm 16mm 0}.cv img.lg{height:22mm;width:auto}
 .cv h1{font-family:Poppins,sans-serif;font-weight:700;font-size:54pt;line-height:.95;letter-spacing:0;margin:34mm 0 6mm}.cv h1 span{display:block;color:var(--c)}.cv .sb{font-size:13pt;opacity:.85}
 .cv .b{padding:12mm 16mm;display:flex;gap:8mm;align-items:center}.cv .b img{width:30mm;height:30mm;border-radius:50%;object-fit:cover;border:2px solid #fff}.cv .b div{font-size:11pt;line-height:1.5}
-.cv.escura{background:#303B3E;color:#fff}.cv.escura .b{background:var(--c)}.cv.escura h1 span{color:#FF4D00}
+.cv.grao{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'220\' height=\'220\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.8\' numOctaves=\'3\'/%3E%3CfeColorMatrix values=\'0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 0\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")}.cv.clara.grao{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'220\' height=\'220\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.8\' numOctaves=\'3\'/%3E%3CfeColorMatrix values=\'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .10 0\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")}.cv.madeira{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 9px,rgba(0,0,0,.10) 9px 10px,transparent 10px 24px)}.cv.clara.madeira{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.035) 0 2px,transparent 2px 9px,rgba(0,0,0,.06) 9px 10px,transparent 10px 24px)}.cv .b{background-image:none!important}.cv.escura{background:#303B3E;color:#fff}.cv.escura .b{background:var(--c)}.cv.escura h1 span{color:#FF4D00}
 .cv.clara{background:#F7F7F7;color:#303B3E}.cv.clara .b{background:#303B3E;color:#fff}
 .cv.vermelha{background:var(--c);color:#fff}.cv.vermelha .b{background:#303B3E}.cv.vermelha h1 span{color:#fff;opacity:.85}
 .hd{display:flex;justify-content:space-between;border-bottom:2px solid var(--c);padding-bottom:4mm;margin-bottom:6mm;font-family:"Bebas Neue",sans-serif;font-size:18pt;letter-spacing:0}.hd small{font:400 9pt Poppins;color:#6b6560;align-self:flex-end}
@@ -1103,13 +1103,13 @@ add_action('template_redirect',function(){
 </style></head><body><div class="bar"><b>Catálogo · '.esc_html($cat).'</b><button onclick="window.print()">Baixar PDF</button><span style="font-size:12px;color:#d9d4cb">Na janela que abrir, escolha “Salvar como PDF” em Destino.</span></div>
 <div class="box"><h4>Layouts salvos</h4><div class="lay" id="lays"></div>
 <div class="cf"><label>Modelo da capa<select id="f-capa"><option value="escura">Escura</option><option value="clara">Clara</option><option value="vermelha">Colorida</option></select></label>
-<label>Produtos por página<select id="f-por"><option>4</option><option>6</option><option>9</option></select></label>
+<label>Fundo da capa<select id="f-fundo"><option value="lisa">Liso</option><option value="grao">Textura (grão)</option><option value="madeira">Textura (madeira)</option></select></label><label>Produtos por página<select id="f-por"><option>4</option><option>6</option><option>9</option></select></label>
 <label>Cor de destaque<input type="color" id="f-cor"></label>
 <label>Título da capa<input type="text" id="f-titulo" placeholder="Catálogo"></label>
 <label>Subtítulo<input type="text" id="f-sub" placeholder="nome da loja"></label>
 <label>Texto abaixo do produto<input type="text" id="f-cta" placeholder="Consulte-nos"></label>
 <label class="ck"><input type="checkbox" id="f-ref"> Mostrar Ref.</label><label class="ck"><input type="checkbox" id="f-pad"> Rodapé com contato</label><label class="ck"><input type="checkbox" id="so"> Só produtos da minha loja</label></div>
-<div class="sv"><input type="text" id="nomelay" placeholder="Nome do layout"><button class="btn" id="bsalva">Salvar como novo layout</button><button class="btn s" id="batual" hidden>Atualizar este layout</button><button class="btn d" id="bdel" hidden>Excluir</button><span class="ok" id="msg"></span></div></div>
+<div id="capas" style="margin-top:12px"></div><div class="sv"><input type="text" id="nomelay" placeholder="Nome do layout"><button class="btn" id="bsalva">Salvar como novo layout</button><button class="btn s" id="batual" hidden>Atualizar este layout</button><button class="btn d" id="bdel" hidden>Excluir</button><span class="ok" id="msg"></span></div></div>
 <div class="box"><h4>Escolha os produtos</h4><div class="tl"><button class="btn s" id="tdos">Marcar todos</button><button class="btn s" id="tnen">Desmarcar todos</button><b id="cont"></b></div><div class="ls" id="lp"></div></div><div id="paginas"></div>
 <script>var D='.wp_json_encode($cfg,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP).';
 (function(){var $=function(i){return document.getElementById(i)},P=$("paginas"),cur=D.ult,cl=function(){return JSON.parse(JSON.stringify(D.lay[cur]))};
@@ -1117,13 +1117,13 @@ function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;r
 var ck={};D.prods.forEach(function(p){ck[p.i]=1});
 $("lp").innerHTML=D.prods.map(function(p){return "<label><input type=checkbox data-i="+p.i+" checked>"+(p.img?"<img src=\""+esc(p.img)+"\">":"<img>")+esc(p.t)+"</label>"}).join("");
 [].forEach.call($("lp").querySelectorAll("input"),function(c){c.onchange=function(){ck[c.dataset.i]=c.checked?1:0;monta()}});function tudo(v){[].forEach.call($("lp").querySelectorAll("input"),function(c){c.checked=v;ck[c.dataset.i]=v?1:0});monta()}$("tdos").onclick=function(){tudo(true)};$("tnen").onclick=function(){tudo(false)};
-function ler(){return {nome:$("nomelay").value||"Meu layout",por:+$("f-por").value,capa:$("f-capa").value,cor:$("f-cor").value,ref:$("f-ref").checked?1:0,pad:$("f-pad").checked?1:0,titulo:$("f-titulo").value,sub:$("f-sub").value,cta:$("f-cta").value}}
-function poe(l){$("f-por").value=l.por;$("f-capa").value=l.capa;$("f-cor").value=l.cor;$("f-ref").checked=!!l.ref;$("f-pad").checked=!!l.pad;$("f-titulo").value=l.titulo||"";$("f-sub").value=l.sub||"";$("f-cta").value=l.cta||"";$("nomelay").value=l.nome||""}
+var IMG="";function capasUi(){if(!D.capas.length){$("capas").innerHTML="";return}var h="<b style=\"font-size:13px\">Imagem de fundo da capa</b><div class=cp style=\"margin-top:6px\"><button data-f=\"\" class=\""+(IMG===""?"on":"")+"\"><span class=nn>Nenhuma</span></button>";D.capas.forEach(function(f){h+="<button data-f=\""+esc(f)+"\" class=\""+(IMG===f?"on":"")+"\"><img src=\""+esc(D.capasUrl+f)+"\"></button>"});$("capas").innerHTML=h+"</div>";[].forEach.call($("capas").querySelectorAll("button"),function(b){b.onclick=function(){IMG=b.dataset.f;capasUi();monta()}})}function ler(){return {nome:$("nomelay").value||"Meu layout",por:+$("f-por").value,capa:$("f-capa").value,img:IMG,fundo:$("f-fundo").value,cor:$("f-cor").value,ref:$("f-ref").checked?1:0,pad:$("f-pad").checked?1:0,titulo:$("f-titulo").value,sub:$("f-sub").value,cta:$("f-cta").value}}
+function poe(l){$("f-por").value=l.por;$("f-capa").value=l.capa;IMG=l.img||"";capasUi();$("f-fundo").value=l.fundo||"grao";$("f-cor").value=l.cor;$("f-ref").checked=!!l.ref;$("f-pad").checked=!!l.pad;$("f-titulo").value=l.titulo||"";$("f-sub").value=l.sub||"";$("f-cta").value=l.cta||"";$("nomelay").value=l.nome||""}
 function botoes(){var h="";Object.keys(D.lay).forEach(function(k){h+="<button data-k=\""+k+"\" class=\""+(k===cur?"on":"")+"\">"+esc(D.lay[k].nome)+"<small>"+(D.padrao.indexOf(k)>-1?"modelo pronto":"salvo por você")+"</small></button>"});$("lays").innerHTML=h;
 [].forEach.call($("lays").querySelectorAll("button"),function(b){b.onclick=function(){cur=b.dataset.k;poe(D.lay[cur]);botoes();monta()}});
 var salvo=D.padrao.indexOf(cur)<0;$("batual").hidden=!salvo;$("bdel").hidden=!salvo}
 function monta(){var l=ler(),ids=D.prods.filter(function(p){return ck[p.i]&&(!$("so").checked||p.l)}),c="--c:"+l.cor;
-var h="<section class=\"pg cv "+l.capa+"\" style=\""+c+"\"><div class=t>"+(D.logo?"<img class=lg src=\""+esc(D.logo)+"\">":"<b style=\"font-family:Poppins;font-weight:700;font-size:28pt\">ALTA LINHA</b>")+"<h1>"+esc(l.titulo||"Catálogo")+"<span>"+esc(D.cat)+"</span></h1><div class=sb>"+esc(l.sub||D.loja)+" · "+esc(D.data)+"</div></div><div class=b>"+(D.foto?"<img src=\""+esc(D.foto)+"\">":"")+"<div>"+D.contato+"</div></div></section>";
+var h="<section class=\"pg cv "+l.capa+" "+(l.fundo||"grao")+"\" style=\""+c+(l.img?";background-image:linear-gradient(rgba(20,24,26,.55),rgba(20,24,26,.78)),url("+D.capasUrl+l.img+");background-size:cover;background-position:center;color:#fff":"")+"\"><div class=t>"+(D.logo?"<img class=lg src=\""+esc(D.logo)+"\">":"<b style=\"font-family:Poppins;font-weight:700;font-size:28pt\">ALTA LINHA</b>")+"<h1>"+esc(l.titulo||"Catálogo")+"<span>"+esc(D.cat)+"</span></h1><div class=sb>"+esc(l.sub||D.loja)+" · "+esc(D.data)+"</div></div><div class=b>"+(D.foto?"<img src=\""+esc(D.foto)+"\">":"")+"<div>"+D.contato+"</div></div></section>";
 var n=l.por,g=n==4?"c2":n==9?"c9":"c6";
 for(var i=0;i<ids.length;i+=n){h+="<section class=pg style=\""+c+"\"><div class=hd>"+esc(D.cat)+"<small>"+esc(D.nome)+"</small></div><div class=\"gr "+g+"\">"+ids.slice(i,i+n).map(function(p){return "<div class=pr>"+(p.pe?"<span class=pe>PRONTA ENTREGA"+(p.pe>0?" · "+p.pe+" un.":"")+"</span>":"")+"<div class=im>"+(p.img?"<img src=\""+esc(p.img)+"\">":"")+"</div><h3>"+esc(p.t)+"</h3>"+((l.ref&&p.cod)||l.cta?"<p>"+(l.ref&&p.cod?"Ref. "+esc(p.cod)+(l.cta?" · ":""):"")+esc(l.cta)+"</p>":"")+"</div>"}).join("")+"</div>"+(l.pad?"<div class=ft>"+D.contato+"</div>":"")+"</section>"}
 P.innerHTML=h;$("cont").textContent=ids.length+" de "+D.prods.length+" produtos no catálogo"}
@@ -1132,7 +1132,7 @@ function post(a,id,l,f){var x=new FormData();x.append("action",a);x.append("n",D
 $("bsalva").onclick=function(){var l=ler();post("gad_layout_save","",l,function(r){if(r.success){D.lay[r.data.id]=r.data.l;cur=r.data.id;botoes();aviso("Layout salvo!")}})};
 $("batual").onclick=function(){post("gad_layout_save",cur,ler(),function(r){if(r.success){D.lay[cur]=r.data.l;botoes();aviso("Layout atualizado!")}})};
 $("bdel").onclick=function(){if(!confirm("Excluir este layout?"))return;post("gad_layout_del",cur,null,function(){delete D.lay[cur];cur="classico";poe(D.lay[cur]);botoes();monta();aviso("Layout excluído.")})};
-["f-por","f-capa","f-cor","f-ref","f-pad","so"].forEach(function(i){$(i).onchange=monta});["f-titulo","f-sub","f-cta"].forEach(function(i){$(i).oninput=monta});
+["f-por","f-capa","f-fundo","f-cor","f-ref","f-pad","so"].forEach(function(i){$(i).onchange=monta});["f-titulo","f-sub","f-cta"].forEach(function(i){$(i).oninput=monta});
 poe(D.lay[cur]);botoes();monta()})();</script></body></html>';
   exit;
 },1);
