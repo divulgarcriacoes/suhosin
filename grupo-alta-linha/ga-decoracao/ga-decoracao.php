@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.3.3
+ * Version: 2.3.4
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1174,10 +1174,10 @@ function gad_visita_html($u){
   $o.='<script>(function(){var T='.$j($ocup).',H='.$j(gad_visita_horas()).',HJ='.$j($hoje).',AG='.$j(date_i18n('H:i')).',AJ='.$j(admin_url('admin-ajax.php')).',V='.$j($u->user_nicename).';'
   .'function init(f){var m=f.querySelector(".vm");'
   .'function slots(){var d=f.data.value,s=f.hora;if(!d){s.innerHTML="<option value=\"\">Horário</option>";return}if(new Date(d+"T12:00:00").getDay()===0){s.innerHTML="<option value=\"\">Domingo fechado</option>";return}s.innerHTML="<option value=\"\">Horário</option>";var ok=0;H.forEach(function(h){var o=document.createElement("option"),tk=T.indexOf(d+" "+h)>-1,pa=(d===HJ&&h<=AG);o.value=h;o.textContent=h+(tk?" ocupado":"");if(tk||pa)o.disabled=true;else ok++;s.appendChild(o)});if(!ok)s.options[0].textContent="Sem vagas"}'
-  .'f.data.addEventListener("change",slots);f.parentNode.addEventListener("toggle",slots);'
+  .'f.data.addEventListener("change",slots);f.data.addEventListener("input",slots);f.parentNode.addEventListener("toggle",slots);'
   .'f.addEventListener("submit",function(e){e.preventDefault();m.style.color="";if(!f.nome.value.trim()||f.tel.value.replace(/\D/g,"").length<10||!f.data.value||!f.hora.value){m.style.color="#b71c22";m.textContent="Preencha nome, WhatsApp, dia e horário.";return}var b=f.querySelector("button");b.disabled=true;var x=new FormData(f);x.append("action","gad_visita");x.append("v",V);x.append("prod",f.dataset.p||"0");'
   .'fetch(AJ,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(r){b.disabled=false;if(r&&r.success){T.push(f.data.value+" "+f.hora.value);m.style.color="#0a7d3b";m.textContent=r.data.msg+" ";if(r.data.wa){var a=document.createElement("a");a.href=r.data.wa;a.target="_blank";a.rel="noopener";a.textContent="Avisar no WhatsApp";m.appendChild(document.createElement("br"));m.appendChild(a)}f.reset();slots()}else{m.style.color="#b71c22";m.textContent=(r&&r.data&&r.data.msg)||"Não foi possível agendar. Tente de novo."}}).catch(function(){b.disabled=false;m.style.color="#b71c22";m.textContent="Sem conexão. Tente de novo."})})}'
-  .'[].forEach.call(document.querySelectorAll("form.gv"),init)})();</script>';
+  .'function go(){[].forEach.call(document.querySelectorAll("form.gv"),init)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>';
   return $o;
 }
 function gad_visita_ajax(){
