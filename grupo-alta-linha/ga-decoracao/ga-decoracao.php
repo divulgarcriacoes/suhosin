@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.2.7
+ * Version: 2.2.8
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1081,7 +1081,7 @@ add_action('template_redirect',function(){
   $d=preg_replace('/\D/','',(string)$wh); if($d&&strlen($d)<=11) $d='55'.$d; $cfg=array('wa'=>$d,'cat'=>$cat,'nome'=>$nome,'loja'=>$loja?:'Decoração que inspira','data'=>date_i18n('F \d\e Y'),'logo'=>$logo,'foto'=>$foto,'contato'=>$contato,'prods'=>$prods,'lay'=>$lay,'ult'=>$ult,'padrao'=>array_keys(gad_layouts_padrao()),
     'capas'=>array_map('basename',(array)glob(plugin_dir_path(__FILE__).'assets/capas/*.jpg')),'capasUrl'=>plugins_url('assets/capas/',__FILE__),'ajax'=>admin_url('admin-ajax.php'),'n'=>wp_create_nonce('gad_lay'));
   nocache_headers(); header('Content-Type: text/html; charset=utf-8');
-  echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo '.esc_html($cat).' - '.esc_html($nome).'</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet"><style>
+  echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo - '.esc_html($nome).' - '.esc_html($cat).'</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#F7F7F7;font-family:Roboto,system-ui,sans-serif;color:#303B3E}
 .bar{position:sticky;top:0;z-index:5;background:#303B3E;color:#fff;padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.bar b{font-family:Poppins,sans-serif;font-weight:700;font-size:24px;letter-spacing:0}
 .bar button,.btn{background:#FF4D00;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:600 14px Poppins,sans-serif;cursor:pointer}.btn.s{background:#fff;color:#303B3E;border:1px solid #cfc8bd;padding:8px 14px}.btn.d{background:#fff;color:#FF4D00;border:1px solid #FF4D00;padding:8px 14px}
@@ -1103,7 +1103,7 @@ add_action('template_redirect',function(){
 .pr .nb{position:absolute;top:3mm;right:3mm;background:var(--c);color:#fff;border-radius:99px;min-width:9mm;text-align:center;font:700 10pt Poppins,sans-serif;padding:1mm 3mm}.pr .zap svg{width:4mm;height:4mm;flex:none}.pr .zap{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:3mm;background:#303B3E;color:#fff!important;text-decoration:none;text-align:center;font:600 9pt Poppins,sans-serif;border-radius:99px;padding:2.2mm 3mm}.gr.c9 .zap{font-size:7.5pt;padding:1.6mm 2mm;margin-top:2mm}.pr h3{font-family:Poppins,sans-serif;font-weight:700;font-size:17pt;margin:3mm 0 0;letter-spacing:0}.gr.c9 h3{font-size:13pt}.pr p{margin:1mm 0 0;font-size:9pt;color:#6b6560}.pr .pe{position:absolute;top:3mm;left:3mm;background:#0a7d3b;color:#fff;border-radius:99px;font-size:8pt;font-weight:600;padding:1mm 3mm}
 .ft{margin-top:5mm;border-top:1px solid #e7e1d8;padding-top:3mm;font-size:8.5pt;color:#444;line-height:1.5}
 @page{size:A4;margin:0}@media print{body{background:#fff}.bar,.box{display:none!important}.pg{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="bar"><b>Catálogo · '.esc_html($cat).'</b><button onclick="window.print()">Baixar PDF</button><span style="font-size:12px;color:#d9d4cb">Na janela que abrir, escolha “Salvar como PDF” em Destino.</span></div>
+</style></head><body><div class="bar"><b>Catálogo · '.esc_html($cat).'</b><button onclick="gadPrint()">Baixar PDF</button><span style="font-size:12px;color:#d9d4cb">Na janela que abrir, escolha “Salvar como PDF” em Destino.</span></div>
 <div class="box"><h4>Layouts salvos</h4><div class="lay" id="lays"></div>
 <div class="cf"><label>Modelo da capa<select id="f-capa"><option value="escura">Escura</option><option value="clara">Clara</option><option value="vermelha">Colorida</option></select></label>
 <label>Fundo da capa<select id="f-fundo"><option value="lisa">Liso</option><option value="grao">Textura (grão)</option><option value="madeira">Textura (madeira)</option></select></label><label>Produtos por página<select id="f-por"><option>4</option><option>6</option><option>9</option></select></label>
@@ -1115,6 +1115,7 @@ add_action('template_redirect',function(){
 <div id="capas" style="margin-top:12px"></div><div class="sv"><input type="text" id="nomelay" placeholder="Nome do layout"><button class="btn" id="bsalva">Salvar como novo layout</button><button class="btn s" id="batual" hidden>Atualizar este layout</button><button class="btn d" id="bdel" hidden>Excluir</button><span class="ok" id="msg"></span></div></div>
 <div class="box"><h4>Escolha os produtos</h4><div class="tl"><button class="btn s" id="tdos">Marcar todos</button><button class="btn s" id="tnen">Desmarcar todos</button><b id="cont"></b></div><div class="ls" id="lp"></div></div><div id="paginas"></div>
 <script>var D='.wp_json_encode($cfg,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP).';
+var gadT="Catálogo - "+D.nome+" - "+D.cat,gadPT=null;window.gadPrint=function(){var o=document.title;document.title=gadT;try{if(parent!==window){gadPT=parent.document.title;parent.document.title=gadT}}catch(e){}window.onafterprint=function(){document.title=o;try{if(gadPT!==null)parent.document.title=gadPT}catch(e){}};window.print()};
 (function(){var $=function(i){return document.getElementById(i)},P=$("paginas"),cur=D.ult,cl=function(){return JSON.parse(JSON.stringify(D.lay[cur]))};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
 var ck={};D.prods.forEach(function(p){ck[p.i]=1});
