@@ -1,12 +1,13 @@
 # Grupo Alta Linha — plugin ga-decoracao
 
-- `ga-decoracao/` — código-fonte do plugin (v2.1.1). `ga-decoracao-v2.1.1.zip` — pronto para instalar (Plugins > Enviar plugin).
+- `ga-decoracao/` — código-fonte do plugin (v2.2.0). `ga-decoracao-v2.2.0.zip` — pronto para instalar (Plugins > Enviar plugin).
+- v2.2.0: botão "Catálogo em PDF desta categoria" no painel do vendedor; abre catálogo com capa, layouts prontos (Clássico/Vitrine/Compacto) e layouts salvos por vendedor (user meta gad_layouts). Ainda não testado no site.
 - `pacotes-importacao/` — ZIPs de produtos/fotos (Catálogo > Importar). Usar: `pacote-heitor-nomes-reais-v1` (86 produtos com Ref.), `pacote-fotos-decoracao-v2-sem-genericos`, `pacote-correcao-fotos-recortadas-v1` (marcar "Trocar fotos"). Os `styllus` são de outros fornecedores; o `fotos-decoracao-v1` é antigo (recria nomes genéricos, não usar).
 
 ## Estado
-- v2.1.1: menu do Vasco = Minha loja + Meu perfil (completo: foto, banner, contatos, endereço, redes) + Sair; aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
-- v2.1.1: menu do vendedor de decoração = Painel (dashboard: KPIs, produtos por categoria, novidades, pronta entrega), Agenda de clientes (WhatsApp, Google Agenda), Minha loja, Meu perfil. Dados da agenda em user meta gad_agenda.
-- v2.1.1: painel do diretor da decoração fica na aba "Decoração" do painel da Alta Conexão (quem tem ac_ver_tudo); a página do admin só tem aviso e atalhos. Vendedores = papel ga_vendedor OU meta gad_unidade.
+- v2.2.0: menu do Vasco = Minha loja + Meu perfil (completo: foto, banner, contatos, endereço, redes) + Sair; aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
+- v2.2.0: menu do vendedor de decoração = Painel (dashboard: KPIs, produtos por categoria, novidades, pronta entrega), Agenda de clientes (WhatsApp, Google Agenda), Minha loja, Meu perfil. Dados da agenda em user meta gad_agenda.
+- v2.2.0: painel do diretor da decoração fica na aba "Decoração" do painel da Alta Conexão (quem tem ac_ver_tudo); a página do admin só tem aviso e atalhos. Vendedores = papel ga_vendedor OU meta gad_unidade.
 - O site bloqueia edição de arquivos (DISALLOW_FILE_EDIT): instalar sempre por ZIP.
 
 ## Pendências

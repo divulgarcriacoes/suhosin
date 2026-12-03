@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -970,7 +970,7 @@ function gad_dash_painel($u,$base){
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja.</p><input type="search" id="gd-q" placeholder="Buscar produto ou referência…" style="width:100%;margin-bottom:8px">';
   foreach($cats as $cn=>$c){
     $h.='<details data-cat="'.esc_attr($cn).'"><summary><div class="gd-bar" style="width:100%;margin:0"><span>'.esc_html($cn).'</span><div class="gd-t"><i style="width:'.round($c['n']/$max*100).'%" data-max="'.$max.'" data-n="'.$c['n'].'"></i><u style="width:'.round($c['m']/$max*100).'%"></u></div><em class="gd-em">'.$c['m'].' / '.$c['n'].'</em></div></summary>';
-    $h.='<p class="gd-cb"><button type="button" class="ac-btn ac-peq gd-all" data-on="1">+ Colocar todos desta categoria na loja</button> <button type="button" class="ac-btn ac-peq ac-sec gd-all" data-on="0">Tirar todos</button></p><div class="gd-g">';
+    $h.='<p class="gd-cb"><a class="ac-btn ac-peq" style="background:#141414;color:#fff;text-decoration:none" target="_blank" href="'.esc_url(add_query_arg(array('gad_cat_pdf'=>$cn,'n'=>wp_create_nonce('gad_pdf')),home_url('/'))).'">📄 Catálogo em PDF desta categoria</a> <button type="button" class="ac-btn ac-peq gd-all" data-on="1">+ Colocar todos desta categoria na loja</button> <button type="button" class="ac-btn ac-peq ac-sec gd-all" data-on="0">Tirar todos</button></p><div class="gd-g">';
     foreach($c['p'] as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $d=(int)get_post_meta($id,'_gad_dono',true); $in=isset($selk[$id]);
       $h.='<figure data-t="'.esc_attr(mb_strtolower(get_the_title($id).' '.get_post_meta($id,'_gad_codigo',true))).'">'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':($d?'<span class="gd-n gd-s">PRONTA</span>':'')).'<figcaption>'.esc_html(get_the_title($id)).'</figcaption>'
         .($d?'<span class="gd-ps">Já está na loja</span>':'<button type="button" class="gd-add'.($in?' on':'').'" data-p="'.$id.'"><b>+ Colocar na loja</b><i>✓ Na minha loja</i></button>').'</figure>'; }
