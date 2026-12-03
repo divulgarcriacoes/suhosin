@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.0
+ * Version: 1.9.1
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -694,7 +694,12 @@ function gad_ac_encaixa($html){
       if(!$on) return $html;
       $c=gad_painel_vendedor($u); $t='Minha loja de decoração';
     }
-    $painel='<section class="acp-card"><header><h3>'.esc_html($t).'</h3></header><div class="acp-corpo">'.$c.'</div></section>';
+    $banner=''; $cab='<header><h3>'.esc_html($t).'</h3></header>';
+    if($so&&$cur==='painel'){ /* igual ao painel dos outros vendedores: faixa com foto, avatar, "Olá, nome!" e cargo · unidade */
+      if(preg_match('/<section class="acp-banner".*?<\/section>/s',$html,$bm)) $banner=$bm[0];
+      if($banner!=='') $cab='';
+    }
+    $painel=$banner.'<section class="acp-card">'.$cab.'<div class="acp-corpo">'.$c.'</div></section>';
     $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
   }catch(\Throwable $e){}
   return $html;
@@ -874,7 +879,7 @@ function gad_dash_painel($u,$base){
   $ag=gad_agenda_get($meu); $hoje=date_i18n('Y-m-d'); $hj=0; $prox=array();
   foreach($ag as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
   usort($prox,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
-  $h=gad_dash_css().'<div class="gd"><p style="margin:0 0 14px;font-size:16px">Olá, <b>'.esc_html(strtok($u->display_name,' ')).'</b>! Aqui está o panorama de hoje, '.esc_html(date_i18n('l, d \d\e F')).'.</p>';
+  $h=gad_dash_css().'<div class="gd"><p style="margin:0 0 14px;color:var(--m)">Panorama de hoje · '.esc_html(date_i18n('l, d \\d\\e F')).'</p>';
   $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b>'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.$un.'</b><span>Unidades em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja. Clique para ver os produtos.</p>';
   foreach($cats as $cn=>$c){
