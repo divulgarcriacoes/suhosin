@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.8.3
+ * Version: 1.8.4
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -690,8 +690,8 @@ function gad_ac_encaixa($html){
       $html=preg_replace_callback('/<a href="[^"]*aba=carteira[^"]*"[^>]*>.*?<\/a>/s',function($m) use($item){ return $m[0].$item; },$html,1,$n);
       if(!$n) $html=preg_replace_callback('/<a href="[^"]*wp-login[^"]*action=logout[^"]*"/s',function($m) use($item){ return $item.$m[0]; },$html,1);
     }
-    if($on&&!$no_perfil){
-      $painel='<section class="acp-card"><header><h3>Minha loja de decoração</h3></header><div class="acp-corpo">'.gad_painel_vendedor($u).'</div></section>';
+    if($no_perfil||$on){
+      $painel=$no_perfil?'<section class="acp-card"><header><h3>Meu perfil</h3></header><div class="acp-corpo">'.gad_perfil_form($u).'</div></section>':'<section class="acp-card"><header><h3>Minha loja de decoração</h3></header><div class="acp-corpo">'.gad_painel_vendedor($u).'</div></section>';
       $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
     }
   }catch(\Throwable $e){}
@@ -744,5 +744,21 @@ function gad_showroom_form($u){
     }
     $h.='</table></div>';
   }
+  return $h;
+}
+
+/* Meu perfil do vendedor de decoração: foto, banner, dados, contatos e redes sociais (no padrão visual da Alta Conexão). */
+function gad_perfil_form($u){
+  $msg='';
+  if(isset($_POST['gad_perfil'])&&wp_verify_nonce($_POST['_gp']??'','gad_perfil')){ gad_salva_perfil($u->ID); $u=get_userdata($u->ID); $msg='<div class="ac-msg ac-ok"><b>Perfil salvo.</b></div>'; }
+  $h='<div class="ac-box" style="max-width:none">'.$msg.'<form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
+  $un0=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
+  $h.='<p><img src="'.esc_url(gad_foto_url($u)).'" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></p><div class="ac-grid">';
+  $h.='<div><label>Foto (JPG, PNG, WEBP)</label><input type="file" name="gad_foto" accept="image/*"></div>';
+  $h.='<div><label>Fundo do banner da loja (ideal 1500×750)</label><input type="file" name="gad_banner" accept="image/*"><label style="font-weight:400;margin-top:6px"><input type="checkbox" name="gad_banner_rm" value="1"> Voltar ao banner padrão</label></div>';
+  $h.='<div><label>Nome</label><input type="text" name="gad_nome" value="'.esc_attr($u->display_name).'"></div>';
+  $h.='<div><label>Unidade</label><select name="gad_un">'; foreach(gad_unidades() as $k=>$lb) $h.='<option value="'.esc_attr($k).'"'.selected($un0,$k,false).'>'.esc_html($lb).'</option>'; $h.='</select></div>';
+  foreach(gad_campos() as $k=>$lb) $h.='<div><label>'.esc_html($lb).'</label><input type="text" name="gad_'.$k.'" value="'.esc_attr(get_user_meta($u->ID,'gad_'.$k,true)).'"></div>';
+  $h.='</div><p><button class="ac-btn" name="gad_perfil" value="1">Salvar perfil</button></p></form></div>';
   return $h;
 }
