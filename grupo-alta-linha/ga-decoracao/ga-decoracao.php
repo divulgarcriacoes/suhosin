@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.8.2
+ * Version: 1.8.3
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -630,7 +630,7 @@ add_action('admin_init',function(){
 
 /* ---------- Painel "Minha loja de decoração" para dentro do painel Alta Conexão (aba minha_loja) ---------- */
 function gad_eh_vendedor_deco($u){ return $u && $u->exists() && (in_array('ga_vendedor',(array)$u->roles,true) || get_user_meta($u->ID,'gad_unidade',true)!==''); }
-function gad_painel_vendedor($u){
+function gad_painel_vendedor($u,$parte='tudo'){
   $msg='';
   if(isset($_POST['gad_perfil'])&&wp_verify_nonce($_POST['_gp']??'','gad_perfil')){ gad_salva_perfil($u->ID); $msg='<div class="ac-msg ac-ok"><b>Perfil salvo.</b></div>'; }
   $sel=array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true)));
@@ -638,6 +638,7 @@ function gad_painel_vendedor($u){
   $msg.=gad_showroom_acoes($u);
   $url=gad_loja_url($u);
   $h='<div class="ac-box" style="max-width:none">'.$msg;
+  {
   $h.='<div class="ac-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="ac-card"><b>'.count($sel).'</b><span>Produtos na loja</span></div><div class="ac-card"><b>'.(int)$ncat.'</b><span>Categorias</span></div></div>';
   $h.='<p><b>Sua loja online:</b> <code>'.esc_html($url).'</code></p><p style="display:flex;gap:8px;flex-wrap:wrap">';
   $h.='<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a>';
@@ -645,16 +646,8 @@ function gad_painel_vendedor($u){
   $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a>';
   $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url(add_query_arg('imprimir','1',$url)).'">Gerar catálogo (PDF)</a></p>';
   $h.=gad_showroom_form($u);
-  $h.='<h2 style="margin-top:22px">Meu perfil na loja</h2><form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
-  $un0=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
-  $h.='<p><img src="'.esc_url(gad_foto_url($u)).'" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></p><div class="ac-grid">';
-  $h.='<div><label>Foto (JPG, PNG, WEBP)</label><input type="file" name="gad_foto" accept="image/*"></div>';
-  $h.='<div><label>Fundo do banner da loja (ideal 1500×750)</label><input type="file" name="gad_banner" accept="image/*"><label style="font-weight:400;margin-top:6px"><input type="checkbox" name="gad_banner_rm" value="1"> Voltar ao banner padrão</label></div>';
-  $h.='<div><label>Nome</label><input type="text" name="gad_nome" value="'.esc_attr($u->display_name).'"></div>';
-  $h.='<div><label>Unidade</label><select name="gad_un">'; foreach(gad_unidades() as $k=>$lb) $h.='<option value="'.esc_attr($k).'"'.selected($un0,$k,false).'>'.esc_html($lb).'</option>'; $h.='</select></div>';
-  foreach(gad_campos() as $k=>$lb) $h.='<div><label>'.esc_html($lb).'</label><input type="text" name="gad_'.$k.'" value="'.esc_attr(get_user_meta($u->ID,'gad_'.$k,true)).'"></div>';
-  $h.='</div><p><button class="ac-btn" name="gad_perfil" value="1">Salvar perfil</button></p></form></div>';
-  return $h;
+  }
+  return $h.'</div>';
 }
 
 /* Liga o Vasco ao Alta Conexão (uma vez): perfil Vendedor da loja, unidade Além Ponte, ativo. Continua listado como vendedor de decoração. */
@@ -682,20 +675,22 @@ function gad_ac_encaixa($html){
     $u=wp_get_current_user(); $so=gad_so_deco($u);
     $aba=isset($_GET['aba'])?sanitize_key(wp_unslash($_GET['aba'])):'';
     $base=class_exists('AC_Acesso')?AC_Acesso::url_painel():home_url('/painel/');
-    $on=$so||($aba==='minha_loja');
+    $no_perfil=$so&&$aba==='perfil';
+    $on=($so&&!$no_perfil)||($aba==='minha_loja');
+    $perfil='<a href="'.esc_url(add_query_arg('aba','perfil',$base)).'" class="'.($no_perfil?'on':'').'"><span class="acp-nav-l">Meu perfil</span></a>';
     $item='<a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">Minha loja de decoração</span></a>';
     if($so){
       /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. Menu = Minha loja + Sair. */
-      $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($item){
+      $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($item,$perfil){
         $sair='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
-        return $m[1].'<div class="acp-nav-t">Minha loja</div>'.$item.$sair.$m[2]; },$html,1);
+        return $m[1].'<div class="acp-nav-t">Minha loja</div>'.$item.$perfil.$sair.$m[2]; },$html,1);
     }else{
       if($on) $html=preg_replace_callback('/<nav class="acp-nav".*?<\/nav>/s',function($m){ return str_replace(' class="on"',' class=""',$m[0]); },$html,1);
       $n=0;
       $html=preg_replace_callback('/<a href="[^"]*aba=carteira[^"]*"[^>]*>.*?<\/a>/s',function($m) use($item){ return $m[0].$item; },$html,1,$n);
       if(!$n) $html=preg_replace_callback('/<a href="[^"]*wp-login[^"]*action=logout[^"]*"/s',function($m) use($item){ return $item.$m[0]; },$html,1);
     }
-    if($on){
+    if($on&&!$no_perfil){
       $painel='<section class="acp-card"><header><h3>Minha loja de decoração</h3></header><div class="acp-corpo">'.gad_painel_vendedor($u).'</div></section>';
       $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
     }
