@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -714,7 +714,11 @@ add_action('init',function(){
 
 /* Encaixa a aba no painel da Alta Conexão (/painel/) sem alterar o plugin dela: acrescenta o item no menu e troca o miolo. */
 add_filter('template_include',function($t){
-  if(function_exists('is_page')&&is_page('painel')&&is_user_logged_in()&&(gad_eh_vendedor_deco(wp_get_current_user())||current_user_can('ac_ver_tudo'))) ob_start('gad_ac_encaixa');
+  if(function_exists('is_page')&&is_page('painel')&&is_user_logged_in()&&(gad_eh_vendedor_deco(wp_get_current_user())||current_user_can('ac_ver_tudo'))){
+    /* o conteúdo do diretor é montado ANTES de abrir o buffer (ob_start dentro do callback do buffer causa erro fatal) */
+    if(current_user_can('ac_ver_tudo')&&isset($_GET['aba'])&&sanitize_key(wp_unslash($_GET['aba']))==='decoracao'){ try{ $GLOBALS['gad_dir_cache']=gad_diretor_html(); }catch(\Throwable $e){ $GLOBALS['gad_dir_cache']='<p>Não foi possível carregar o painel de decoração: '.esc_html($e->getMessage()).'</p>'; } }
+    ob_start('gad_ac_encaixa');
+  }
   return $t;
 },50);
 function gad_so_deco($u){
@@ -757,7 +761,7 @@ function gad_ac_encaixa($html){
         if(!$n2) $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>)/s',function($m) use($f){ return $m[1].$f; },$html,1);
       }
       if(!$on) return $html;
-      if($ond){ $c=gad_diretor_html(); $t='Decoração'; $c=$foco('deco').$c; } else { $c=gad_painel_vendedor($u); $t='Minha loja de decoração'; }
+      if($ond){ $c=isset($GLOBALS['gad_dir_cache'])?$GLOBALS['gad_dir_cache']:''; $t='Decoração'; $c=$foco('deco').$c; } else { $c=gad_painel_vendedor($u); $t='Minha loja de decoração'; }
     }
     $banner=''; $cab='<header><h3>'.esc_html($t).'</h3></header>';
     if($so&&$cur==='painel'){ /* igual ao painel dos outros vendedores: faixa com foto, avatar, "Olá, nome!" e cargo · unidade */
