@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.2.9
+ * Version: 2.3.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -377,7 +377,7 @@ add_shortcode('gad_loja',function(){
   $sc=array('ig'=>array('Instagram','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>'),'fb'=>array('Facebook','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 00-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.500a.5.5 0 01.5-.5z"/></svg>'),'yt'=>array('YouTube','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="M10 9.500v5l4.500-2.500z" fill="currentColor"/></svg>'));
   $soc=''; foreach($sc as $k=>$d){ $x=get_user_meta($u->ID,'gad_'.$k,true); if($x) $soc.='<a class="so" href="'.esc_url($x).'" target="_blank" rel="noopener" aria-label="'.esc_attr($d[0]).'">'.$d[1].'</a>'; }
   if($soc) $o.='<div class="sos">'.$soc.'</div>';
-  $o.='<a class="gb" target="_blank" rel="noopener" href="'.$wa_top.'">'.$wsvg.'Fale comigo agora</a></aside><main class="main">';
+  $o.='<a class="gb" target="_blank" rel="noopener" href="'.$wa_top.'">'.$wsvg.'Fale comigo agora</a>'.gad_visita_html($u).'</aside><main class="main">';
   $o.='<section class="hero"><div class="ph"'.($heroU?' style="background-image:url(\''.esc_url($heroU).'\')"':'').'></div><div class="ht"><h2>Transforme seus ambientes <em>com muito estilo!</em></h2><hr><p>Móveis e decoração para todos os momentos da sua vida.</p></div></section>';
   $o.='<div class="ctw"><button type="button" class="cnb cp" aria-label="Anterior">&#10094;</button><div class="cts">'.$chips.'</div><button type="button" class="cnb cx" aria-label="Próxima">&#10095;</button></div><div class="ph2" id="produtos"><h2>Nossos Produtos</h2><i></i></div>';
   $o.=($cards?'<div class="grid">'.$cards.'</div>':'<p>Ainda sem produtos.</p>').'</main></div></div>';
@@ -919,7 +919,7 @@ function gad_agenda_link_cal($e){
 }
 function gad_agenda_item($u,$e,$base){
   $ts=gad_agenda_ts($e); $hoje=(date_i18n('Y-m-d')===$e['data']); $cls='gd-ev'.($hoje&&$e['st']==='agendado'?' hoje':'').($e['st']!=='agendado'?' ok':'');
-  $h='<div class="'.$cls.'"><div class="gd-dt"><b>'.esc_html(date_i18n('d',$ts)).'</b><span>'.esc_html(date_i18n('M',$ts)).'</span></div><div style="min-width:0"><strong>'.esc_html($e['cli']).'</strong><span class="gd-tag">'.esc_html($e['tipo']).'</span>'.($e['st']!=='agendado'?'<span class="gd-tag">'.($e['st']==='concluido'?'concluído':'cancelado').'</span>':'');
+  $h='<div class="'.$cls.'"><div class="gd-dt"><b>'.esc_html(date_i18n('d',$ts)).'</b><span>'.esc_html(date_i18n('M',$ts)).'</span></div><div style="min-width:0"><strong>'.esc_html($e['cli']).'</strong><span class="gd-tag">'.esc_html($e['tipo']).'</span>'.(!empty($e['origem'])?'<span class="gd-tag" style="background:#fff1ea;color:#FF4D00">pedido pela loja online</span>':'').($e['st']!=='agendado'?'<span class="gd-tag">'.($e['st']==='concluido'?'concluído':'cancelado').'</span>':'');
   $h.='<p>'.($e['hora']?esc_html($e['hora']).' · ':'').esc_html(date_i18n('l, d/m/Y',$ts)).($e['tel']?' · '.esc_html($e['tel']):'').'</p>'.($e['obs']!==''?'<p>'.nl2br(esc_html($e['obs'])).'</p>':'');
   $h.='<div class="gd-a">';
   if($e['st']==='agendado'){
@@ -1157,3 +1157,37 @@ function gad_catalogo_painel($u,$base){
   } else $h.='<p style="color:#6b6560">Marque as categorias acima e clique em Montar catálogo.</p>';
   return $h.'</div>';
 }
+
+/* ===== Agendar visita pela loja online (sanfona) -> cai na agenda do vendedor ===== */
+function gad_visita_horas(){ return array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'); }
+function gad_visita_html($u){
+  $ocup=array(); foreach(gad_agenda_get($u->ID) as $e){ if(($e['st']??'')==='agendado'&&!empty($e['hora'])) $ocup[]=$e['data'].' '.$e['hora']; }
+  $hoje=date_i18n('Y-m-d'); $max=date_i18n('Y-m-d',strtotime('+60 days',current_time('timestamp')));
+  $j=function($v){ return wp_json_encode($v,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); };
+  $o='<style>.gl .vis{margin-top:12px;background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden}.gl .vis summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.gl .vis summary::-webkit-details-marker{display:none}.gl .vis summary:after{content:"+";font-size:22px;color:var(--gold)}.gl .vis[open] summary:after{content:"\2212"}.gl .vis form{padding:0 16px 16px;display:grid;gap:10px}.gl .vis label{display:grid;gap:4px;font-size:13px;font-weight:600}.gl .vis input,.gl .vis select,.gl .vis textarea{width:100%;border:1px solid var(--ln);border-radius:10px;padding:10px;font:14px Poppins,system-ui,sans-serif;background:#fff;color:var(--fg)}.gl .vis button{border:0;border-radius:12px;padding:13px;font:700 15px Poppins,system-ui,sans-serif;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldfg)}.gl .vis .vm{margin:0;font-size:13px}.gl .vis .vm a{display:inline-block;margin-top:6px;background:#303B3E;color:#fff;border-radius:10px;padding:9px 14px;text-decoration:none;font-weight:600}</style>';
+  $o.='<details class="vis"><summary>📅 Agendar visita</summary><form id="gv" novalidate><label>Seu nome<input name="nome" required maxlength="80" autocomplete="name"></label><label>WhatsApp<input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(15) 99999-9999"></label><label>Dia<input type="date" name="data" required min="'.esc_attr($hoje).'" max="'.esc_attr($max).'"></label><label>Horário<select name="hora" required><option value="">Escolha o dia primeiro</option></select></label><label>Observação (opcional)<textarea name="obs" rows="2" maxlength="300"></textarea></label><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
+  $o.='<script>(function(){var f=document.getElementById("gv");if(!f)return;var T='.$j($ocup).',H='.$j(gad_visita_horas()).',HJ='.$j($hoje).',AG='.$j(date_i18n('H:i')).',AJ='.$j(admin_url('admin-ajax.php')).',V='.$j($u->user_nicename).',m=f.querySelector(".vm");'
+  .'function slots(){var d=f.data.value,s=f.hora;if(!d){s.innerHTML="<option value=\"\">Escolha o dia primeiro</option>";return}if(new Date(d+"T12:00:00").getDay()===0){s.innerHTML="<option value=\"\">Domingo sem atendimento</option>";return}s.innerHTML="<option value=\"\">Escolha o horário</option>";var ok=0;H.forEach(function(h){var o=document.createElement("option"),tk=T.indexOf(d+" "+h)>-1,pa=(d===HJ&&h<=AG);o.value=h;o.textContent=h+(tk?" · ocupado":"");if(tk||pa)o.disabled=true;else ok++;s.appendChild(o)});if(!ok)s.options[0].textContent="Sem horários neste dia"}'
+  .'f.data.addEventListener("change",slots);'
+  .'f.addEventListener("submit",function(e){e.preventDefault();m.style.color="";if(!f.nome.value.trim()||f.tel.value.replace(/\D/g,"").length<10||!f.data.value||!f.hora.value){m.style.color="#b71c22";m.textContent="Preencha nome, WhatsApp, dia e horário.";return}var b=f.querySelector("button");b.disabled=true;var x=new FormData(f);x.append("action","gad_visita");x.append("v",V);'
+  .'fetch(AJ,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(r){b.disabled=false;if(r&&r.success){T.push(f.data.value+" "+f.hora.value);m.style.color="#0a7d3b";m.textContent=r.data.msg+" ";if(r.data.wa){var a=document.createElement("a");a.href=r.data.wa;a.target="_blank";a.rel="noopener";a.textContent="Avisar no WhatsApp";m.appendChild(document.createElement("br"));m.appendChild(a)}f.reset();slots()}else{m.style.color="#b71c22";m.textContent=(r&&r.data&&r.data.msg)||"Não foi possível agendar. Tente de novo."}}).catch(function(){b.disabled=false;m.style.color="#b71c22";m.textContent="Sem conexão. Tente de novo."})});})();</script>';
+  return $o;
+}
+function gad_visita_ajax(){
+  $err=function($t){ wp_send_json_error(array('msg'=>$t)); };
+  if(!empty($_POST['site'])) $err('Não foi possível agendar.');
+  $u=get_user_by('slug',sanitize_title(wp_unslash($_POST['v']??''))); if(!$u||!gad_eh_vendedor_deco($u)) $err('Loja não encontrada.');
+  $ip=md5($_SERVER['REMOTE_ADDR']??'x'); $k='gad_vis_'.$ip; $n=(int)get_transient($k); if($n>=5) $err('Muitos pedidos seguidos. Tente mais tarde ou fale pelo WhatsApp.'); set_transient($k,$n+1,HOUR_IN_SECONDS);
+  $nome=mb_substr(sanitize_text_field(wp_unslash($_POST['nome']??'')),0,80); $tel=preg_replace('/[^0-9+() -]/','',(string)($_POST['tel']??'')); $data=sanitize_text_field($_POST['data']??''); $hora=sanitize_text_field($_POST['hora']??'');
+  $obs=mb_substr(sanitize_textarea_field(wp_unslash($_POST['obs']??'')),0,300);
+  if($nome===''||strlen(preg_replace('/\D/','',$tel))<10) $err('Informe seu nome e WhatsApp.');
+  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$data)||!in_array($hora,gad_visita_horas(),true)) $err('Escolha um dia e horário válidos.');
+  $ts=strtotime($data.' '.$hora,current_time('timestamp')); if(!$ts||$ts<=current_time('timestamp')||$ts>strtotime('+61 days',current_time('timestamp'))||(int)date('w',$ts)===0) $err('Esse dia ou horário não está disponível.');
+  $a=gad_agenda_get($u->ID); foreach($a as $e){ if(($e['st']??'')==='agendado'&&$e['data']===$data&&$e['hora']===$hora) $err('Esse horário acabou de ser ocupado. Escolha outro.'); }
+  $a[]=array('id'=>wp_generate_password(8,false),'cli'=>$nome,'tel'=>$tel,'data'=>$data,'hora'=>$hora,'tipo'=>'Visita ao showroom','obs'=>$obs,'st'=>'agendado','origem'=>'loja');
+  update_user_meta($u->ID,'gad_agenda',$a);
+  $quando=date_i18n('d/m/Y',$ts).' às '.$hora;
+  if($u->user_email) wp_mail($u->user_email,'Nova visita agendada pela loja online','Cliente: '.$nome."\nWhatsApp: ".$tel."\nQuando: ".$quando.($obs!==''?"\nObs.: ".$obs:'')."\n\nVeja na sua agenda do painel.");
+  wp_send_json_success(array('msg'=>'Visita agendada para '.$quando.'! O vendedor vai confirmar com você.','wa'=>gad_wa($u,'Olá '.$u->display_name.'! Sou '.$nome.' e agendei uma visita pela sua loja para '.$quando.'.')));
+}
+add_action('wp_ajax_nopriv_gad_visita','gad_visita_ajax'); add_action('wp_ajax_gad_visita','gad_visita_ajax');
