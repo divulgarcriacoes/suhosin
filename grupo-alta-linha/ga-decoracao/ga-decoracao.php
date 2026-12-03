@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.5
+ * Version: 1.9.6
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -715,7 +715,7 @@ function gad_showroom_acoes($u){
     $pid=wp_insert_post(array('post_type'=>'ga_produto','post_status'=>'publish','post_title'=>$nome,'post_author'=>$u->ID));
     if(!$pid||is_wp_error($pid)) return '<div class="ac-msg ac-erro"><b>Não foi possível cadastrar.</b></div>';
     update_post_meta($pid,'_gad_dono',$u->ID); update_post_meta($pid,'_gad_qtd',max(1,(int)($_POST['sr_qtd']??1)));
-    $cat=sanitize_text_field(wp_unslash($_POST['sr_cat']??'')); if($cat!=='') wp_set_object_terms($pid,$cat,'ga_categoria');
+    $cat=sanitize_text_field(wp_unslash($_POST['sr_cat']??'')); if($cat==='__nova') $cat=trim(sanitize_text_field(wp_unslash($_POST['sr_cat_nova']??''))); if($cat!=='') wp_set_object_terms($pid,$cat,'ga_categoria');
     $cod=sanitize_text_field(wp_unslash($_POST['sr_cod']??'')); if($cod!=='') update_post_meta($pid,'_gad_codigo',$cod);
     $d=sanitize_textarea_field(wp_unslash($_POST['sr_desc']??'')); if($d!=='') wp_update_post(array('ID'=>$pid,'post_content'=>$d));
     if(!empty($_FILES['sr_foto']['tmp_name'])&&!$_FILES['sr_foto']['error']){
@@ -734,9 +734,9 @@ function gad_showroom_form($u){
   $h='<h2 style="margin-top:22px">Showroom · pronta entrega</h2><p>Cadastre aqui os produtos que você tem em estoque na loja. Eles aparecem na sua loja online com o selo <b>PRONTA ENTREGA</b>, só para os seus clientes.</p>';
   $h.='<form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_sr','_gsr',true,false).'<div class="ac-grid">';
   $h.='<div><label>Nome do produto</label><input type="text" name="sr_nome" required></div>';
-  $h.='<div><label>Categoria</label><select name="sr_cat"><option value="">Escolha…</option>';
+  $h.='<div><label>Categoria</label><select name="sr_cat" id="sr_cat" onchange="document.getElementById(\'sr_nova\').style.display=this.value===\'__nova\'?\'block\':\'none\'"><option value="">Escolha…</option><option value="__nova">+ Cadastrar nova categoria…</option>';
   foreach(get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>false)) as $t) $h.='<option value="'.esc_attr($t->name).'">'.esc_html($t->name).'</option>';
-  $h.='</select></div><div><label>Código / Ref. (opcional)</label><input type="text" name="sr_cod"></div>';
+  $h.='</select><input type="text" name="sr_cat_nova" id="sr_nova" placeholder="Nome da nova categoria (ex.: Aparadores)" style="display:none;margin-top:8px"></div><div><label>Código / Ref. (opcional)</label><input type="text" name="sr_cod"></div>';
   $h.='<div><label>Quantidade em estoque</label><input type="number" min="1" name="sr_qtd" value="1"></div>';
   $h.='<div><label>Foto</label><input type="file" name="sr_foto" accept="image/*"></div>';
   $h.='<div style="grid-column:1/-1"><label>Descrição / medidas (opcional)</label><textarea name="sr_desc" rows="3" style="width:100%"></textarea></div></div>';
