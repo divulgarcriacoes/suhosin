@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.7
+ * Version: 1.9.8
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -267,7 +267,7 @@ fetch("'.esc_js($aj).'",{method:"POST",body:fd,credentials:"same-origin"}).then(
 /* ---------- Perfil do vendedor ---------- */
 function gad_campos(){ return array('loja'=>'Nome da loja (aparece no topo)','cargo'=>'Cargo (ex.: Vendedor Decoração)','whats'=>'WhatsApp (com DDD)','tel'=>'Telefone','email'=>'E-mail público','cidade'=>'Cidade / CEP','end'=>'Endereço','ig'=>'Instagram (link)','fb'=>'Facebook (link)','yt'=>'YouTube (link)'); }
 function gad_unidades(){ return array('prime'=>'Alta Linha Prime','moveis'=>'Alta Linha Móveis'); }
-function gad_logo_url($un){ $id=($un==='moveis')?206:205; $m=wp_get_attachment_metadata($id); if(!$m||empty($m['width'])||empty($m['height'])||$m['width']/$m['height']<2) return ''; $u=wp_get_attachment_url($id); return $u?:''; }
+function gad_logo_url($un){ if(class_exists('AC_Util')&&method_exists('AC_Util','logo_url')) return AC_Util::logo_url($un==='moveis'?'alta':'prime'); $id=($un==='moveis')?206:205; $m=wp_get_attachment_metadata($id); if(!$m||empty($m['width'])||empty($m['height'])||$m['width']/$m['height']<2) return ''; $u=wp_get_attachment_url($id); return $u?:''; }
 function gad_wa($u,$txt){ $n=preg_replace('/\D+/','',(string)get_user_meta($u->ID,'gad_whats',true)); if($n&&strlen($n)<=11) $n='55'.$n; return $n?('https://wa.me/'.$n.'?text='.rawurlencode($txt)):'#'; }
 function gad_foto_url($u){ $id=(int)get_user_meta($u->ID,'gad_foto',true); $x=$id?wp_get_attachment_image_url($id,'medium'):''; return $x?:get_avatar_url($u->ID,array('size'=>300)); }
 function gad_salva_perfil($uid){
@@ -337,7 +337,7 @@ add_shortcode('gad_loja',function(){
   $wa_top=esc_url(gad_wa($u,'Olá '.$u->display_name.', vim pela sua loja e gostaria de um orçamento.'));
   $logo=gad_logo_url($un);
   $wsvg='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.300 5.300 0 0 0 1.100 2.800 12 12 0 0 0 4.600 4c1.700.7 2.400.8 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.6.2-1.200.2-1.300-.1-.1-.3-.2-.5-.3z"/></svg>';
-  $lojan=get_user_meta($u->ID,'gad_loja',true); $logoh=$logo?'<img src="'.esc_url($logo).'" alt="Alta Linha" style="height:44px;width:auto;display:block">':'<div class="lg">'.($un==='prime'?'<span class="up">PRIME</span>':'').'ALTA LINHA<small>'.esc_html($lojan?:'DECORAÇÃO QUE INSPIRA').'</small></div>';
+  $lojan=get_user_meta($u->ID,'gad_loja',true); $logoh=$logo?'<span style="background:#141414;padding:8px 16px;border-radius:12px;display:inline-block;line-height:0"><img src="'.esc_url($logo).'" alt="Alta Linha" style="height:46px;width:auto;display:block"></span>':'<div class="lg">'.($un==='prime'?'<span class="up">PRIME</span>':'').'ALTA LINHA<small>'.esc_html($lojan?:'DECORAÇÃO QUE INSPIRA').'</small></div>';
   $cats=array(); $cards='';
   foreach($ids as $id){
     $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros'; $cats[$cn]=1; $ti=get_the_title($id); $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true);
