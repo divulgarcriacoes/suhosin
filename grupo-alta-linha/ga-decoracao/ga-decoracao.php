@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.2
+ * Version: 1.9.3
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -640,10 +640,11 @@ function gad_painel_vendedor($u,$parte='tudo'){
   $h='<div class="ac-box" style="max-width:none">'.$msg;
   {
   $h.='<div class="ac-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="ac-card"><b>'.count($sel).'</b><span>Produtos na loja</span></div><div class="ac-card"><b>'.(int)$ncat.'</b><span>Categorias</span></div></div>';
+  $h.='<div style="background:#fff8ec;border:1px solid #f0c987;border-radius:12px;padding:12px 16px;margin:0 0 14px"><b>Como colocar produtos na loja:</b> clique em “+ Escolher produtos da loja”, abra a categoria e toque em “+ Colocar na loja”. Produtos que você tem em estoque você cadastra aqui embaixo, em “Showroom · pronta entrega”.</div>';
   $h.='<p><b>Sua loja online:</b> <code>'.esc_html($url).'</code></p><p style="display:flex;gap:8px;flex-wrap:wrap">';
   $h.='<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a>';
   $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.$url)).'">Compartilhar loja</a>';
-  $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a>';
+  $h.='<a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(class_exists('AC_Acesso')?add_query_arg('aba','painel',AC_Acesso::url_painel()):home_url('/painel/')).'">+ Escolher produtos da loja</a>';
   $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url(add_query_arg('imprimir','1',$url)).'">Gerar catálogo (PDF)</a></p>';
   $h.=gad_showroom_form($u);
   }
@@ -795,6 +796,11 @@ function gad_dash_css(){ return '<style>
 .gd-ev p{margin:2px 0;font-size:13px;color:var(--m)}.gd-ev strong{font-size:15px}
 .gd-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gd-a form{display:inline}
 .gd-tag{display:inline-block;background:#f1ece4;border-radius:99px;font-size:11px;padding:2px 9px;margin-left:6px;color:var(--k)}
+.gd-how{background:#fff8ec;border:1px solid #f0c987;border-radius:12px;padding:14px 18px;margin-top:16px}.gd-how ol{margin:6px 0 8px 18px;padding:0}.gd-how li{margin:5px 0}.gd-how code{background:#fff;padding:2px 6px;border-radius:6px;word-break:break-all}
+.gd-cb{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.gd-g figure{display:flex;flex-direction:column}.gd-g figcaption{flex:1;margin:3px 0 4px}
+.gd-add{border:1px solid var(--r);background:#fff;color:var(--r);border-radius:8px;font-size:11px;font-weight:700;padding:6px 4px;cursor:pointer;width:100%}.gd-add i{display:none;font-style:normal}.gd-add.on{background:#0a7d3b;border-color:#0a7d3b;color:#fff}.gd-add.on b{display:none}.gd-add.on i{display:inline}.gd-add:disabled{opacity:.5}
+.gd-ps{font-size:11px;color:#0a7d3b;font-weight:700}
 .gd-al{background:#fff4e5;border:1px solid #f0c987;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
 </style>'; }
 function gad_agenda_tipos(){ return array('Visita ao showroom','Medição no local','Apresentação de orçamento','Entrega / montagem','Retorno de cliente','Outro'); }
@@ -880,16 +886,18 @@ function gad_dash_painel($u,$base){
   foreach($ag as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
   usort($prox,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
   $h=gad_dash_css().'<div class="gd"><p style="margin:0 0 14px;color:var(--m)">Panorama de hoje · '.esc_html(date_i18n('l, d \\d\\e F')).'</p>';
-  $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b>'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.$un.'</b><span>Unidades em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
-  $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja. Clique para ver os produtos.</p>';
+  $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b id="gd-sel">'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.$un.'</b><span>Unidades em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
+  $h.='<div class="gd-how"><h3>Como colocar produtos na sua loja</h3><ol><li><b>Abra uma categoria</b> aqui embaixo (clique na barra, ex.: Mesas de jantar).</li><li><b>Toque em “+ Colocar na loja”</b> nos produtos que você vende, ou em “Colocar todos desta categoria”. O botão fica verde com ✓.</li><li><b>Pronto:</b> o produto já aparece na sua loja online. Envie o link para o cliente: <code>'.esc_html(gad_loja_url($u)).'</code> <a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.gad_loja_url($u))).'">Enviar por WhatsApp</a></li></ol><p>Tem produto em estoque na loja física? Cadastre em <a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'">Minha loja de decoração</a> (pronta entrega).</p></div>';
+  $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja.</p><input type="search" id="gd-q" placeholder="Buscar produto ou referência…" style="width:100%;margin-bottom:8px">';
   foreach($cats as $cn=>$c){
-    $h.='<details><summary><div class="gd-bar" style="width:100%;margin:0"><span>'.esc_html($cn).'</span><div class="gd-t"><i style="width:'.round($c['n']/$max*100).'%"></i><u style="width:'.round($c['m']/$max*100).'%"></u></div><em>'.$c['m'].' / '.$c['n'].'</em></div></summary><div class="gd-g">';
-    foreach(array_slice($c['p'],0,24) as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $d=(int)get_post_meta($id,'_gad_dono',true);
-      $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':($d?'<span class="gd-n gd-s">PRONTA</span>':'')).'<figcaption>'.esc_html(get_the_title($id)).'</figcaption></figure>'; }
-    if(count($c['p'])>24) $h.='<p style="grid-column:1/-1;font-size:12px;color:var(--m)">+ '.(count($c['p'])-24).' no catálogo completo.</p>';
+    $h.='<details data-cat="'.esc_attr($cn).'"><summary><div class="gd-bar" style="width:100%;margin:0"><span>'.esc_html($cn).'</span><div class="gd-t"><i style="width:'.round($c['n']/$max*100).'%" data-max="'.$max.'" data-n="'.$c['n'].'"></i><u style="width:'.round($c['m']/$max*100).'%"></u></div><em class="gd-em">'.$c['m'].' / '.$c['n'].'</em></div></summary>';
+    $h.='<p class="gd-cb"><button type="button" class="ac-btn ac-peq gd-all" data-on="1">+ Colocar todos desta categoria na loja</button> <button type="button" class="ac-btn ac-peq ac-sec gd-all" data-on="0">Tirar todos</button></p><div class="gd-g">';
+    foreach($c['p'] as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $d=(int)get_post_meta($id,'_gad_dono',true); $in=isset($selk[$id]);
+      $h.='<figure data-t="'.esc_attr(mb_strtolower(get_the_title($id).' '.get_post_meta($id,'_gad_codigo',true))).'">'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':($d?'<span class="gd-n gd-s">PRONTA</span>':'')).'<figcaption>'.esc_html(get_the_title($id)).'</figcaption>'
+        .($d?'<span class="gd-ps">Já está na loja</span>':'<button type="button" class="gd-add'.($in?' on':'').'" data-p="'.$id.'"><b>+ Colocar na loja</b><i>✓ Na minha loja</i></button>').'</figure>'; }
     $h.='</div></details>';
   }
-  $h.='<p style="margin:12px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a></p></div>';
+  $h.='<p style="margin:12px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Ver catálogo completo</a></p></div>';
   $h.='<div><div class="gd-box"><h3>Agenda — próximos</h3>';
   if($prox){ foreach(array_slice($prox,0,4) as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p style="color:var(--m)">Sem compromissos marcados.</p>';
   $h.='<p style="margin:10px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','agenda',$base)).'">Abrir agenda</a></p></div>';
@@ -898,7 +906,15 @@ function gad_dash_painel($u,$base){
   else $h.='<p style="color:var(--m)">Nada cadastrado ainda. Cadastre em "Minha loja de decoração".</p>';
   $h.='</div></div></div>';
   $h.='<h2>Novidades no catálogo</h2><div class="gd-box"><div class="gd-g" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">';
-  foreach($novos as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $cod=get_post_meta($id,'_gad_codigo',true); $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':'').'<figcaption><b>'.esc_html(get_the_title($id)).'</b>'.($cod?'<br>Ref. '.esc_html($cod):'').'</figcaption></figure>'; }
+  foreach($novos as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $cod=get_post_meta($id,'_gad_codigo',true); $dn=(int)get_post_meta($id,'_gad_dono',true); $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':'').'<figcaption><b>'.esc_html(get_the_title($id)).'</b>'.($cod?'<br>Ref. '.esc_html($cod):'').'</figcaption>'.($dn?'<span class="gd-ps">Já está na loja</span>':'<button type="button" class="gd-add'.(isset($selk[$id])?' on':'').'" data-p="'.$id.'"><b>+ Colocar na loja</b><i>✓ Na minha loja</i></button>').'</figure>'; }
+  $nn_=wp_create_nonce('gad_t'); $aj_=admin_url('admin-ajax.php');
+  $h.='<script>(function(){var N="'.esc_js($nn_).'",AJ="'.esc_js($aj_).'";
+function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);fetch(AJ,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)cb(j.data)})}
+function recount(){var tot=0;document.querySelectorAll(".gd details[data-cat]").forEach(function(d){var on=d.querySelectorAll(".gd-add.on").length,ps=d.querySelectorAll(".gd-ps").length,all=d.querySelectorAll("figure").length,m=on+ps;d.querySelector(".gd-em").textContent=m+" / "+all;var i=d.querySelector(".gd-t i"),u=d.querySelector(".gd-t u");u.style.width=Math.round(m/i.dataset.max*100)+"%";tot+=on});var e=document.getElementById("gd-sel");if(e)e.textContent=tot}
+document.querySelectorAll(".gd-add").forEach(function(b){b.onclick=function(){var on=!b.classList.contains("on"),p=b.dataset.p;b.disabled=true;post({action:"gad_toggle",n:N,p:p,on:on?"1":"0"},function(){document.querySelectorAll(".gd-add[data-p=\""+p+"\"]").forEach(function(x){x.classList.toggle("on",on)});recount()});setTimeout(function(){b.disabled=false},600)}});
+document.querySelectorAll(".gd-all").forEach(function(b){b.onclick=function(){var d=b.closest("details"),on=b.dataset.on==="1";b.disabled=true;post({action:"gad_toggle_cat",n:N,cat:d.dataset.cat,on:on?"1":"0"},function(r){(r.ids||[]).forEach(function(id){document.querySelectorAll(".gd-add[data-p=\""+id+"\"]").forEach(function(x){x.classList.toggle("on",on)})});recount();b.disabled=false})}});
+var q=document.getElementById("gd-q");if(q)q.oninput=function(){var t=q.value.toLowerCase().trim();document.querySelectorAll(".gd details[data-cat]").forEach(function(d){var v=0;d.querySelectorAll("figure").forEach(function(f){var ok=!t||(f.dataset.t||"").indexOf(t)>-1;f.style.display=ok?"":"none";if(ok)v++});d.style.display=v?"":"none";if(t&&v)d.open=true})};
+})();</script>';
   return $h.'</div></div></div>';
 }
 
@@ -909,3 +925,14 @@ add_filter('get_user_metadata',function($v,$uid,$key,$single){
   $em=true; $o=(int)get_user_meta($uid,$key==='ac_foto'?'gad_foto':'ac_foto',true); $em=false;
   return $o?$o:$v;
 },10,4);
+
+add_action('wp_ajax_gad_toggle_cat',function(){
+  if(!is_user_logged_in()||!check_ajax_referer('gad_t','n',false)) wp_send_json_error();
+  $uid=get_current_user_id(); $cat=sanitize_text_field(wp_unslash($_POST['cat']??'')); $on=(($_POST['on']??'')==='1');
+  $args=array('post_type'=>'ga_produto','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','compare'=>'NOT EXISTS')));
+  if($cat==='Outros'){ $args['tax_query']=array(array('taxonomy'=>'ga_categoria','operator'=>'NOT EXISTS')); }
+  else $args['tax_query']=array(array('taxonomy'=>'ga_categoria','field'=>'name','terms'=>$cat));
+  $ids=array_map('intval',get_posts($args)); $s=array_map('intval',(array)get_user_meta($uid,'gad_sel',true));
+  $s=$on?array_values(array_unique(array_merge($s,$ids))):array_values(array_diff($s,$ids));
+  update_user_meta($uid,'gad_sel',$s); wp_send_json_success(array('on'=>$on,'total'=>count($s),'ids'=>$ids));
+});
