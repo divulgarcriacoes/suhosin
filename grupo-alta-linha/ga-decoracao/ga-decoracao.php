@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.3.4
+ * Version: 2.3.5
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1162,7 +1162,7 @@ function gad_catalogo_painel($u,$base){
 function gad_visita_horas(){ return array('09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'); }
 function gad_visita_form($u,$pid=0){
   $hoje=date_i18n('Y-m-d'); $max=date_i18n('Y-m-d',strtotime('+60 days',current_time('timestamp')));
-  return '<details class="vis"><summary>📅 Agendar visita</summary><form class="gv" data-p="'.(int)$pid.'" novalidate><input name="nome" required maxlength="80" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome"><input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp"><div class="r2"><input type="date" name="data" required aria-label="Dia" min="'.esc_attr($hoje).'" max="'.esc_attr($max).'"><select name="hora" required aria-label="Horário"><option value="">Horário</option></select></div><textarea name="obs" rows="1" maxlength="300" placeholder="Observação (opcional)" aria-label="Observação"></textarea><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
+  return '<details class="vis"><summary>📅 Agendar visita</summary><form class="gv" data-p="'.(int)$pid.'" novalidate onsubmit="return false"><input name="nome" required maxlength="80" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome"><input name="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp"><div class="r2"><input type="date" name="data" required aria-label="Dia" min="'.esc_attr($hoje).'" max="'.esc_attr($max).'"><select name="hora" required aria-label="Horário"><option value="">Horário</option></select></div><textarea name="obs" rows="1" maxlength="300" placeholder="Observação (opcional)" aria-label="Observação"></textarea><input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Confirmar visita</button><p class="vm" role="status"></p></form></details>';
 }
 /* Sanfona da lateral + CSS e script (uma vez só) que atendem todos os formulários .gv da loja */
 function gad_visita_html($u){
