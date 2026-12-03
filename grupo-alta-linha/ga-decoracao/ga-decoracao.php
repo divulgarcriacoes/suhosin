@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.4.0
+ * Version: 2.4.1
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -308,7 +308,7 @@ add_shortcode('gad_vendedor',function(){
     $h.=gad_sidebar('vend').'';
     $h='<div class="gad"><div class="gad-w">'.gad_sidebar('vend').'<div><h2 style="margin-top:0">Olá, '.esc_html($u->display_name).'!</h2><p>Gerencie sua loja e seus produtos.</p>'.$msg;
     $h.='<div class="gad-g" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px"><div class="gad-c"><div><small>Produtos na loja</small><b style="font-size:28px">'.count($sel).'</b></div></div><div class="gad-c"><div><small>Categorias</small><b style="font-size:28px">'.$ncat.'</b></div></div></div>';
-    $h.='<p><b>Sua loja online:</b> <code>'.esc_html($url).'</code></p><p><a class="gad-b" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a> <a class="gad-b" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.$url)).'">Compartilhar loja</a> <a class="gad-b" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a> <a class="gad-b" target="_blank" href="'.esc_url(add_query_arg('imprimir','1',$url)).'">Gerar catálogo (PDF)</a> <a class="gad-b" href="'.esc_url(wp_logout_url(home_url('/'))).'">Sair</a></p>';
+    $h.='<p><b>Sua loja online:</b> <code>'.esc_html($url).'</code></p><p><a class="gad-b" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a> <a class="gad-b" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.$url)).'">Compartilhar loja</a> <a class="gad-b" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a> <a class="gad-b" href="'.esc_url(add_query_arg('aba','catalogo',class_exists('AC_Acesso')?AC_Acesso::url_painel():home_url('/painel/'))).'">Criar catálogo em PDF</a> <a class="gad-b" href="'.esc_url(wp_logout_url(home_url('/'))).'">Sair</a></p>';
     $h.='<h2>Meu perfil</h2><form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
     $un0=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
     $h.='<p><img src="'.esc_url(gad_foto_url($u)).'" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></p><label>Foto (JPG, PNG, WEBP)<br><input type="file" name="gad_foto" accept="image/*"></label><br>';
@@ -697,7 +697,7 @@ function gad_painel_vendedor($u,$parte='tudo'){
   $h.='<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a>';
   $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.$url)).'">Compartilhar loja</a>';
   $h.='<a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(class_exists('AC_Acesso')?add_query_arg('aba','painel',AC_Acesso::url_painel()):home_url('/painel/')).'">+ Escolher produtos da loja</a>';
-  $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url(add_query_arg('imprimir','1',$url)).'">Gerar catálogo (PDF)</a></p>';
+  $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','catalogo',class_exists('AC_Acesso')?AC_Acesso::url_painel():home_url('/painel/'))).'">📄 Criar catálogo em PDF</a></p>';
   $h.=gad_showroom_form($u);
   }
   return $h.'</div>';
