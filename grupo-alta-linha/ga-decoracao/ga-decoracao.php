@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.6
+ * Version: 1.9.7
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -637,7 +637,7 @@ function gad_painel_vendedor($u,$parte='tudo'){
   $ncat=0; if($sel){ $c=array(); foreach($sel as $i){ $t=wp_get_post_terms($i,'ga_categoria'); if($t) $c[$t[0]->term_id]=1; } $ncat=count($c); }
   $msg.=gad_showroom_acoes($u);
   $url=gad_loja_url($u);
-  $h='<div class="ac-box" style="max-width:none">'.$msg;
+  $h=gad_dash_css().'<div class="ac-box gd" style="max-width:none">'.$msg;
   {
   $h.='<div class="ac-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="ac-card"><b>'.count($sel).'</b><span>Produtos na loja</span></div><div class="ac-card"><b>'.(int)$ncat.'</b><span>Categorias</span></div></div>';
   $h.='<div style="background:#fff8ec;border:1px solid #f0c987;border-radius:12px;padding:12px 16px;margin:0 0 14px"><b>Como colocar produtos na loja:</b> clique em “+ Escolher produtos da loja”, abra a categoria e toque em “+ Colocar na loja”. Produtos que você tem em estoque você cadastra aqui embaixo, em “Showroom · pronta entrega”.</div>';
@@ -759,7 +759,7 @@ function gad_showroom_form($u){
 function gad_perfil_form($u){
   $msg='';
   if(isset($_POST['gad_perfil'])&&wp_verify_nonce($_POST['_gp']??'','gad_perfil')){ gad_salva_perfil($u->ID); $u=get_userdata($u->ID); $msg='<div class="ac-msg ac-ok"><b>Perfil salvo.</b></div>'; }
-  $h='<div class="ac-box" style="max-width:none">'.$msg.'<form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
+  $h=gad_dash_css().'<div class="ac-box gd" style="max-width:none">'.$msg.'<form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
   $un0=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
   $h.='<p><img src="'.esc_url(gad_foto_url($u)).'" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></p><div class="ac-grid">';
   $h.='<div><label>Foto (JPG, PNG, WEBP)</label><input type="file" name="gad_foto" accept="image/*"></div>';
@@ -811,6 +811,7 @@ function gad_dash_css(){ return '<link href="https://fonts.googleapis.com/css2?f
 .gd-tag{display:inline-block;background:#f1ece4;border-radius:99px;font-size:11px;padding:2px 9px;margin-left:6px;color:var(--k)}
 .gd-vz{color:var(--m);font-size:14px;margin:4px 0 10px}
 .gd-pe{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--l);font-size:14px}.gd-pe:first-of-type{border-top:0}.gd-pe span{flex:1}.gd-pe em{font-style:normal;font-family:var(--bb);font-size:22px;letter-spacing:.03em}
+.gd .ac-cards .ac-card b{font-family:var(--bb);font-weight:400;letter-spacing:.03em;font-size:44px;line-height:1}.gd .ac-cards .ac-card span{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600}
 .gd-al{background:#fff4e5;border:1px solid #f0c987;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
 </style>'; }
 function gad_agenda_tipos(){ return array('Visita ao showroom','Medição no local','Apresentação de orçamento','Entrega / montagem','Retorno de cliente','Outro'); }
