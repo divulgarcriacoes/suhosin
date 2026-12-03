@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.2.1
+ * Version: 2.2.2
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -735,12 +735,12 @@ function gad_ac_encaixa($html){
     $link=function($k,$lb,$on) use($base){ return '<a href="'.esc_url(add_query_arg('aba',$k,$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">'.esc_html($lb).'</span></a>'; };
     if($so){
       /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. */
-      $tabs=array('painel'=>'Painel','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','perfil'=>'Meu perfil');
+      $tabs=array('painel'=>'Painel','catalogo'=>'Catálogos em PDF','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','perfil'=>'Meu perfil');
       $cur=isset($tabs[$aba])?$aba:'painel';
       $menu='<div class="acp-nav-t">Vendedor Decoração</div>'; foreach($tabs as $k=>$lb) $menu.=$link($k,$lb,$k===$cur);
       $menu.='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
       $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($menu){ return $m[1].$menu.$m[2]; },$html,1);
-      if($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
+      if($cur==='catalogo') $c=gad_catalogo_painel($u,$base); elseif($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
       $t=$tabs[$cur];
     }else{
       $dir=current_user_can('ac_ver_tudo'); $ond=($dir&&$aba==='decoracao');
@@ -970,7 +970,7 @@ function gad_dash_painel($u,$base){
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja.</p><input type="search" id="gd-q" placeholder="Buscar produto ou referência…" style="width:100%;margin-bottom:8px">';
   foreach($cats as $cn=>$c){
     $h.='<details data-cat="'.esc_attr($cn).'"><summary><div class="gd-bar" style="width:100%;margin:0"><span>'.esc_html($cn).'</span><div class="gd-t"><i style="width:'.round($c['n']/$max*100).'%" data-max="'.$max.'" data-n="'.$c['n'].'"></i><u style="width:'.round($c['m']/$max*100).'%"></u></div><em class="gd-em">'.$c['m'].' / '.$c['n'].'</em></div></summary>';
-    $h.='<p class="gd-cb"><a class="ac-btn ac-peq" style="background:#141414;color:#fff;text-decoration:none" target="_blank" href="'.esc_url(add_query_arg(array('gad_cat_pdf'=>$cn,'n'=>wp_create_nonce('gad_pdf')),home_url('/'))).'">📄 Catálogo em PDF desta categoria</a> <button type="button" class="ac-btn ac-peq gd-all" data-on="1">+ Colocar todos desta categoria na loja</button> <button type="button" class="ac-btn ac-peq ac-sec gd-all" data-on="0">Tirar todos</button></p><div class="gd-g">';
+    $h.='<p class="gd-cb"><a class="ac-btn ac-peq" style="background:#141414;color:#fff;text-decoration:none" href="'.esc_url(add_query_arg(array('aba'=>'catalogo','cat'=>$cn),$base)).'">📄 Criar catálogo em PDF desta categoria</a> <button type="button" class="ac-btn ac-peq gd-all" data-on="1">+ Colocar todos desta categoria na loja</button> <button type="button" class="ac-btn ac-peq ac-sec gd-all" data-on="0">Tirar todos</button></p><div class="gd-g">';
     foreach($c['p'] as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $d=(int)get_post_meta($id,'_gad_dono',true); $in=isset($selk[$id]);
       $h.='<figure data-t="'.esc_attr(mb_strtolower(get_the_title($id).' '.get_post_meta($id,'_gad_codigo',true))).'">'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':($d?'<span class="gd-n gd-s">PRONTA</span>':'')).'<figcaption>'.esc_html(get_the_title($id)).'</figcaption>'
         .($d?'<span class="gd-ps">Já está na loja</span>':'<button type="button" class="gd-add'.($in?' on':'').'" data-p="'.$id.'"><b>+ Colocar na loja</b><i>✓ Na minha loja</i></button>').'</figure>'; }
@@ -1136,3 +1136,17 @@ $("bdel").onclick=function(){if(!confirm("Excluir este layout?"))return;post("ga
 poe(D.lay[cur]);botoes();monta()})();</script></body></html>';
   exit;
 },1);
+
+/* Aba "Catálogos em PDF" dentro do painel do vendedor: escolhe a categoria e monta o catálogo ali mesmo. */
+function gad_catalogo_painel($u,$base){
+  $terms=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>true,'orderby'=>'name'));
+  $cat=isset($_GET['cat'])?sanitize_text_field(wp_unslash($_GET['cat'])):'';
+  $h=gad_dash_css().'<div class="gd"><div class="gd-how"><h3>Catálogo em PDF para o cliente</h3><p style="margin:0">1) Escolha a categoria (ex.: Mesas de jantar). 2) Marque os produtos que quer enviar, eles entram na hora no catálogo. 3) Clique em <b>Baixar PDF</b> e envie ao cliente pelo WhatsApp.</p></div><div class="gd-cp" style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap">';
+  if(is_wp_error($terms)) $terms=array();
+  foreach($terms as $t){ $on=($t->name===$cat); $h.='<a class="ac-btn ac-peq'.($on?'':' ac-sec').'" style="text-decoration:none" href="'.esc_url(add_query_arg(array('aba'=>'catalogo','cat'=>$t->name),$base)).'">'.esc_html($t->name).' <small>('.(int)$t->count.')</small></a>'; }
+  $h.='</div>';
+  if($cat!==''){ $src=add_query_arg(array('gad_cat_pdf'=>$cat,'n'=>wp_create_nonce('gad_pdf'),'emb'=>1),home_url('/'));
+    $h.='<iframe src="'.esc_url($src).'" style="width:100%;height:min(1500px,calc(100vh - 220px));min-height:700px;border:1px solid #e5e5e5;border-radius:12px;background:#F7F7F7"></iframe>';
+  } else $h.='<p style="color:#6b6560">Escolha uma categoria acima para montar o catálogo.</p>';
+  return $h.'</div>';
+}
