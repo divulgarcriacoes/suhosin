@@ -1,0 +1,14 @@
+# Grupo Alta Linha — plugin ga-decoracao
+
+- `ga-decoracao/` — código-fonte do plugin (v1.8.2). `ga-decoracao-v1.8.2.zip` — pronto para instalar (Plugins > Enviar plugin).
+- `pacotes-importacao/` — ZIPs de produtos/fotos (Catálogo > Importar). Usar: `pacote-heitor-nomes-reais-v1` (86 produtos com Ref.), `pacote-fotos-decoracao-v2-sem-genericos`, `pacote-correcao-fotos-recortadas-v1` (marcar "Trocar fotos"). Os `styllus` são de outros fornecedores; o `fotos-decoracao-v1` é antigo (recria nomes genéricos, não usar).
+
+## Estado
+- v1.8.x: aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
+- O site bloqueia edição de arquivos (DISALLOW_FILE_EDIT): instalar sempre por ZIP.
+
+## Pendências
+- 12 produtos sem foto (Mesas de Jantar Catânia/Chanelle/Charlotte/Davilla/Dinamarca/Soiê Redonda, Bancada reta Premium, Gaveteiro Premium, Cabeceira box Royale, Guarda roupa Taury, Conjunto 18/26) + Poltrona Eva duplicada (ID 290).
+- Nomes reais para Conjunto 01–30, Cama 01–17, Modular 01–03, Cabeceira 01 (precisa dos catálogos).
+- QR code (mapa ou loja online?), ícones de categoria (Magnific, enviar SVGs).
+- Conferir se o Vasco aparece onde não deve no painel da diretoria da Alta Conexão.

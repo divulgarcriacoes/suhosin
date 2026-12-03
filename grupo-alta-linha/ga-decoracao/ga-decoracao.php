@@ -1,0 +1,753 @@
+<?php
+/**
+ * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
+ * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
+ * Version: 1.8.2
+ * Author: Grupo Alta Linha
+ */
+if (!defined('ABSPATH')) exit;
+define('GAD_V','1.8.0');
+
+/* ---------- Categorias padrão e palavras-chave (classificação automática) ---------- */
+function gad_cats(){
+  return array(
+    'Sofás'=>array('sofá','sofa','chaise','retrátil','retratil'),
+    'Sofás modulares'=>array('modular','módulo','modulo','canto'),
+    'Poltronas'=>array('poltrona','namoradeira'),
+    'Puffs e bancos'=>array('puff','banco','calçadeira','calcadeira','recamier'),
+    'Mesas de jantar'=>array('mesa de jantar','mesa jantar','jantar'),
+    'Mesas de centro'=>array('mesa de centro','centro','lateral','apoio'),
+    'Cadeiras'=>array('cadeira'),
+    'Banquetas'=>array('banqueta','banco alto'),
+    'Buffets e aparadores'=>array('buffet','aparador','balcão','balcao','rack','painel'),
+    'Guarda-roupas'=>array('guarda-roupa','guarda roupa','roupeiro'),
+    'Camas'=>array('cama','box','bibox'),
+    'Cabeceiras'=>array('cabeceira'),
+    'Cômodas'=>array('cômoda','comoda','sapateira'),
+    'Mesas de cabeceira'=>array('criado','mesa de cabeceira','mesa cabeceira'),
+    'Gaveteiros e bancadas'=>array('gaveteiro','bancada'),
+    'Móveis de fibra'=>array('fibra','sintético','trançado'),
+    'Colchões'=>array('colchão','colchao'),
+    'Tapetes'=>array('tapete'),
+    'Espelhos'=>array('espelho'),
+  );
+}
+function gad_classifica($texto){
+  $t=mb_strtolower($texto);
+  foreach(gad_cats() as $cat=>$kw){ foreach($kw as $k){ if(mb_strpos($t,$k)!==false) return $cat; } }
+  return 'Outros';
+}
+
+/* ---------- Tipos ---------- */
+function gad_registra(){
+  register_post_type('ga_produto',array(
+    'labels'=>array('name'=>'Produtos Decoração','singular_name'=>'Produto','menu_name'=>'Decoração','add_new_item'=>'Novo produto','edit_item'=>'Editar produto'),
+    'public'=>true,'show_ui'=>true,'menu_icon'=>'dashicons-admin-home','supports'=>array('title','editor','thumbnail'),
+    'has_archive'=>false,'rewrite'=>array('slug'=>'produto-decoracao')));
+  register_taxonomy('ga_categoria','ga_produto',array(
+    'labels'=>array('name'=>'Categorias','singular_name'=>'Categoria'),'hierarchical'=>true,'show_admin_column'=>true,'public'=>true,'rewrite'=>array('slug'=>'categoria-decoracao')));
+  if(!get_role('ga_vendedor')) add_role('ga_vendedor','Vendedor (decoração)',array('read'=>true));
+}
+add_action('init','gad_registra');
+register_activation_hook(__FILE__,function(){
+  gad_registra();
+  foreach(array_keys(gad_cats()) as $c){ if(!term_exists($c,'ga_categoria')) wp_insert_term($c,'ga_categoria'); }
+  if(!term_exists('Outros','ga_categoria')) wp_insert_term('Outros','ga_categoria');
+  $pgs=array('catalogo-decoracao'=>array('Catálogo de decoração','[gad_catalogo]'),
+             'vendedor-decoracao'=>array('Área do vendedor','[gad_vendedor]'),
+             'loja-decoracao'=>array('Loja','[gad_loja]'));
+  foreach($pgs as $slug=>$p){ if(!get_page_by_path($slug)) wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>$p[0],'post_name'=>$slug,'post_content'=>$p[1])); }
+  flush_rewrite_rules();
+});
+
+/* ---------- Admin: importação ---------- */
+add_action('admin_menu',function(){
+  add_submenu_page('edit.php?post_type=ga_produto','Importar catálogo','Importar catálogo','manage_options','gad-importar','gad_tela_importar');
+  add_submenu_page('edit.php?post_type=ga_produto','Vendedores','Vendedores','manage_options','gad-vendedores','gad_tela_vendedores');
+});
+function gad_anexa_foto($pid,$nome,$img_path){
+  require_once ABSPATH.'wp-admin/includes/image.php'; require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/media.php';
+  $tmp=wp_tempnam($img_path); copy($img_path,$tmp);
+  $aid=media_handle_sideload(array('name'=>sanitize_title($nome).'.jpg','tmp_name'=>$tmp),$pid,$nome);
+  if(!is_wp_error($aid)){ set_post_thumbnail($pid,$aid); update_post_meta($aid,'_wp_attachment_image_alt',$nome); }
+}
+function gad_cria_produto($nome,$cat,$img_path,$codigo=''){
+  $ex=get_posts(array('post_type'=>'ga_produto','title'=>$nome,'numberposts'=>1,'fields'=>'ids','tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'name','terms'=>$cat))));
+  if($ex){
+    if($codigo!==''&&get_post_meta($ex[0],'_gad_codigo',true)==='') update_post_meta($ex[0],'_gad_codigo',sanitize_text_field($codigo));
+    if($img_path&&file_exists($img_path)){
+      if(!has_post_thumbnail($ex[0])){ gad_anexa_foto($ex[0],$nome,$img_path); return $ex[0]; }
+      if(!empty($GLOBALS['gad_repor'])){ $old=get_post_thumbnail_id($ex[0]); gad_anexa_foto($ex[0],$nome,$img_path); if($old) wp_delete_attachment($old,true); return $ex[0]; }
+    }
+    return 0;
+  }
+  $pid=wp_insert_post(array('post_type'=>'ga_produto','post_status'=>'publish','post_title'=>$nome));
+  if(!$pid||is_wp_error($pid)) return 0;
+  wp_set_object_terms($pid,$cat,'ga_categoria');
+  if($codigo!=='') update_post_meta($pid,'_gad_codigo',sanitize_text_field($codigo));
+  if($img_path&&file_exists($img_path)) gad_anexa_foto($pid,$nome,$img_path);
+  return $pid;
+}
+function gad_exec_ok(){ return function_exists('exec') && !in_array('exec',array_map('trim',explode(',',ini_get('disable_functions')))); }
+function gad_tela_importar(){
+  if(!current_user_can('manage_options')) return;
+  echo '<div class="wrap"><h1>Importar catálogo</h1>';
+  if(isset($_POST['gad_go'])&&check_admin_referer('gad_imp')){
+    $msg=gad_processa();
+    echo '<div class="notice notice-info"><p>'.wp_kses_post($msg).'</p></div>';
+  }
+  if(isset($_POST['gad_dup'])&&check_admin_referer('gad_dup')){
+    $v=get_posts(array('post_type'=>'ga_produto','numberposts'=>-1,'orderby'=>'ID','order'=>'ASC','fields'=>'ids')); $vis=array(); $n=0;
+    foreach($v as $id){ $t=wp_get_post_terms($id,'ga_categoria'); $k=mb_strtolower(trim(get_the_title($id))).'|'.($t?$t[0]->term_id:0);
+      if(isset($vis[$k])){ wp_trash_post($id); $n++; } else $vis[$k]=1; }
+    echo '<div class="notice notice-success"><p>'.(int)$n.' produtos repetidos movidos para a lixeira (ficou o mais antigo de cada).</p></div>';
+  }
+  echo '<form method="post" style="margin:12px 0">'; wp_nonce_field('gad_dup'); echo '<button class="button" name="gad_dup" value="1" onclick="return confirm(\'Mover produtos repetidos (mesmo nome e categoria) para a lixeira?\')">Remover produtos repetidos</button></form>';
+  echo '<p>Envie <b>um PDF</b> (classificação automática pelo texto do catálogo) ou <b>várias fotos</b> e escolha a categoria. A marca do fornecedor <b>não é gravada</b> em lugar nenhum.</p>';
+  echo '<form method="post" enctype="multipart/form-data">'; wp_nonce_field('gad_imp');
+  echo '<table class="form-table"><tr><th>PDF do catálogo</th><td><input type="file" name="pdf" accept="application/pdf"> <p class="description">'.(gad_exec_ok()?'Servidor com leitura de PDF disponível.':'<b>Este servidor não permite ler PDF.</b> Use fotos abaixo.').' Limite de envio do servidor: '.esc_html(ini_get('upload_max_filesize')).'.</p></td></tr>';
+  echo '<tr><th>ZIP de fotos</th><td><input type="file" name="zipf" accept=".zip"> <p class="description">Cada <b>pasta</b> dentro do zip vira uma categoria (ex.: Sofás/foto1.jpg). Fotos soltas na raiz são classificadas pelo nome.</p></td></tr>';
+  echo '<tr><th>Trocar fotos</th><td><label><input type="checkbox" name="gad_repor" value="1"> Se o produto já existir, <b>substituir a foto</b> pela do zip</label></td></tr>';
+  echo '<tr><th>Fotos (várias)</th><td><input type="file" name="fotos[]" multiple accept="image/*"></td></tr>';
+  echo '<tr><th>Categoria das fotos</th><td><select name="cat"><option value="">Automática (pelo nome do arquivo)</option>';
+  foreach(array_keys(gad_cats()) as $c) echo '<option>'.esc_html($c).'</option>';
+  echo '</select></td></tr></table><p><button class="button button-primary" name="gad_go" value="1">Importar</button></p></form></div>';
+}
+function gad_processa(){
+  @set_time_limit(300); $criados=0; $out=array(); $GLOBALS['gad_repor']=!empty($_POST['gad_repor']);
+  $tmpdir=get_temp_dir().'gad_'.wp_generate_password(8,false); wp_mkdir_p($tmpdir);
+  if(!empty($_FILES['pdf']['tmp_name'])){
+    if(!gad_exec_ok()) return 'Servidor sem leitura de PDF. Envie fotos.';
+    $pdf=$tmpdir.'/c.pdf'; move_uploaded_file($_FILES['pdf']['tmp_name'],$pdf);
+    exec('pdfinfo '.escapeshellarg($pdf).' 2>&1',$info); $n=0;
+    foreach($info as $l) if(preg_match('/^Pages:\s+(\d+)/',$l,$m)) $n=(int)$m[1];
+    if(!$n) return 'Não consegui ler o PDF (pdftotext/pdfinfo ausentes no servidor). Envie fotos.';
+    for($p=1;$p<=min($n,200);$p++){
+      $txt=''; exec('pdftotext -f '.$p.' -l '.$p.' -layout '.escapeshellarg($pdf).' - 2>/dev/null',$lines); $txt=trim(implode(' ',$lines)); $lines=array();
+      $img=$tmpdir.'/p'.$p; exec('pdftoppm -f '.$p.' -l '.$p.' -jpeg -r 70 -singlefile '.escapeshellarg($pdf).' '.escapeshellarg($img));
+      if(!file_exists($img.'.jpg')) continue;
+      if(strlen($txt)<15){ $cat='Outros'; $nome='Produto página '.$p; }
+      else { $cat=gad_classifica($txt); $nome=trim(mb_substr(preg_replace('/\s+/',' ',$txt),0,40)); }
+      if(gad_cria_produto($nome,$cat,$img.'.jpg')) $criados++;
+    }
+    $out[]="$criados produtos criados do PDF. Revise os de categoria <b>Outros</b> (páginas sem texto: catálogo em imagem precisa de categoria manual).";
+  }
+  if(!empty($_FILES['zipf']['tmp_name'])){
+    if(!class_exists('ZipArchive')) return 'Servidor sem suporte a ZIP.';
+    $z=new ZipArchive; $zp=$tmpdir.'/i.zip'; move_uploaded_file($_FILES['zipf']['tmp_name'],$zp);
+    if($z->open($zp)===true){
+      $z->extractTo($tmpdir.'/z'); $z->close(); $c=0;
+      $it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpdir.'/z',FilesystemIterator::SKIP_DOTS));
+      foreach($it as $f){
+        if(!preg_match('/\.(jpe?g|png|webp)$/i',$f->getFilename())) continue;
+        $rel=trim(str_replace($tmpdir.'/z','',dirname($f->getPathname())),'/\\'); $pasta=basename($rel);
+        $nm=pathinfo($f->getFilename(),PATHINFO_FILENAME);
+        $cat=$pasta?:gad_classifica($nm); if(!term_exists($cat,'ga_categoria')) wp_insert_term($cat,'ga_categoria');
+        $cod=''; if(preg_match('/^(.*?)\s*\[([^\]]+)\]$/u',$nm,$mm)){ $nm=$mm[1]; $cod=$mm[2]; }
+        if(gad_cria_produto(ucfirst(preg_replace('/[-_]+/',' ',$nm)),$cat,$f->getPathname(),$cod)) $c++;
+      }
+      $out[]="$c produtos criados do ZIP.";
+    } else $out[]='ZIP inválido.';
+  }
+  if(!empty($_FILES['fotos']['tmp_name'][0])){
+    $c=0; $catf=sanitize_text_field($_POST['cat']??'');
+    foreach($_FILES['fotos']['tmp_name'] as $i=>$tmp){
+      if(!$tmp) continue; $dest=$tmpdir.'/f'.$i.'.jpg'; move_uploaded_file($tmp,$dest);
+      $nm=pathinfo($_FILES['fotos']['name'][$i],PATHINFO_FILENAME);
+      $cat=$catf?:gad_classifica($nm);
+      if(gad_cria_produto(ucfirst(preg_replace('/[-_]+/',' ',$nm)),$cat,$dest)) $c++;
+    }
+    $out[]="$c produtos criados das fotos.";
+  }
+  
+  return implode('<br>',$out)?:'Nada enviado.';
+}
+function gad_tela_vendedores(){
+  echo '<div class="wrap"><h1>Vendedores</h1><table class="widefat"><tr><th>Nome</th><th>E-mail</th><th>Produtos</th><th>Unidade</th><th>Loja</th></tr>';
+  foreach(get_users(array('role'=>'ga_vendedor')) as $u){
+    $sel=(array)get_user_meta($u->ID,'gad_sel',true); $un=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
+    echo '<tr><td>'.esc_html($u->display_name).'</td><td>'.esc_html($u->user_email).'</td><td>'.count(array_filter($sel)).'</td><td><form method="post" style="display:flex;gap:6px">'; wp_nonce_field('gad_un'); echo '<input type="hidden" name="gad_uid" value="'.(int)$u->ID.'"><select name="gad_un">';
+    foreach(gad_unidades() as $k=>$lb) echo '<option value="'.esc_attr($k).'"'.selected($un,$k,false).'>'.esc_html($lb).'</option>';
+    echo '</select><button class="button">Salvar</button></form></td><td><a target="_blank" href="'.esc_url(gad_loja_url($u)).'">ver</a></td></tr>';
+  }
+  echo '</table></div>';
+}
+function gad_loja_url($u){ return add_query_arg('v',$u->user_nicename,home_url('/loja-decoracao/')); }
+
+/* ---------- Front: estilos ---------- */
+add_action('wp_head',function(){ echo '<style>
+.gad{--v:#5a0f1a;--o:#b8892f;max-width:1280px;margin:0 auto;padding:16px;font-family:inherit;color:#222}
+.gad-w{display:grid;grid-template-columns:210px 1fr;gap:20px}
+.gad-sb{background:linear-gradient(180deg,#5a0f1a,#3a0a12);border-radius:14px;padding:18px 12px;align-self:start;position:sticky;top:20px}
+.gad-sb a{display:block;color:#f3e6d0;text-decoration:none;padding:10px 12px;border-radius:8px;margin-bottom:4px;font-size:15px}
+.gad-sb a.on{background:var(--o);color:#fff}
+.gad-sb small{display:block;color:#e8d7b5;padding:12px;font-size:13px}
+.gad-bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.gad-bar input,.gad-bar select{padding:10px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:15px}
+.gad-bar input{flex:1;min-width:200px}
+.gad h2{margin:26px 0 12px}
+.gad-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.gad-c{border:1px solid #e8e2d6;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 4px #0001}
+.gad-c img{width:100%;aspect-ratio:1;object-fit:contain;background:#f6f4ef;display:block}
+.gad-c div{padding:10px}.gad-c b{display:block}.gad-c small{color:#777;display:block;margin-top:2px}
+.gad-ref{font-size:12px}
+.gad-bt{width:100%;border:1px solid var(--o);background:#fff;color:var(--o);border-radius:8px;padding:8px;margin-top:8px;cursor:pointer;font-size:14px}
+.gad-bt.on{background:#e6f4e8;border-color:#7bbf86;color:#216a2e}
+.gad-pill{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border:1px solid var(--o);border-radius:20px;text-decoration:none;color:#222}
+.gad .gad-b{background:var(--o);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 6px 0 0}
+.gad input.t{padding:8px;margin:4px 0;width:100%;max-width:340px}
+@media(max-width:760px){.gad-w{grid-template-columns:1fr}.gad-sb{position:static;display:flex;flex-wrap:wrap}.gad-sb small{display:none}}
+</style>'; });
+
+function gad_ambientes(){
+  return array(
+    'Sala'=>array('Sofás','Sofás modulares','Poltronas','Puffs e bancos','Mesas de centro','Buffets e aparadores','Carrinhos e apoio','Tapetes'),
+    'Jantar'=>array('Mesas de jantar','Conjuntos de jantar','Cadeiras','Cadeiras e bistrô','Banquetas'),
+    'Quarto'=>array('Camas','Cabeceiras','Guarda-roupas','Cômodas','Mesas de cabeceira','Colchões'),
+    'Escritório'=>array('Gaveteiros e bancadas'),
+    'Área externa'=>array('Móveis de fibra'),
+  );
+}
+function gad_amb_de($cat){ foreach(gad_ambientes() as $a=>$l) if(in_array($cat,$l)) return $a; return 'Outros'; }
+
+function gad_cards($ids,$sel=null,$modo='cat',$cat=''){
+  $h='<div class="gad-g">';
+  foreach($ids as $id){
+    $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true); $ti=get_the_title($id);
+    $on=($sel!==null&&in_array($id,$sel));
+    $h.='<div class="gad-c" data-t="'.esc_attr(mb_strtolower($ti.' '.$cod.' '.$cat)).'" data-c="'.esc_attr($cat).'" data-a="'.esc_attr(gad_amb_de($cat)).'">'.($img?'<img loading="lazy" src="'.esc_url($img).'" alt="">':'').'<div><b>'.esc_html($ti).'</b>';
+    if($cod) $h.='<small class="gad-ref">Ref. '.esc_html($cod).'</small>';
+    $h.='<small>'.($cat?esc_html($cat).' · ':'').'Consulte o valor</small>';
+    if($modo==='cat'&&$sel!==null) $h.='<button type="button" class="gad-bt'.($on?' on':'').'" data-p="'.$id.'">'.($on?'✓ Na minha loja':'+ Adicionar à minha loja').'</button>';
+    $h.='</div></div>';
+  }
+  return $h.'</div>';
+}
+function gad_sidebar($ativo){
+  $u=is_user_logged_in()?wp_get_current_user():null;
+  $it=array('cat'=>array('Produtos',home_url('/catalogo-decoracao/')),'loja'=>array('Minha loja',$u?gad_loja_url($u):home_url('/vendedor-decoracao/')),'vend'=>array('Área do vendedor',home_url('/vendedor-decoracao/')));
+  $h='<div class="gad-sb">';
+  foreach($it as $k=>$v) $h.='<a class="'.($k===$ativo?'on':'').'" href="'.esc_url($v[1]).'">'.esc_html($v[0]).'</a>';
+  return $h.'<small>Sua loja, seu estilo.</small></div>';
+}
+
+add_action('wp_ajax_gad_toggle',function(){
+  if(!is_user_logged_in()||!check_ajax_referer('gad_t','n',false)) wp_send_json_error();
+  $uid=get_current_user_id(); $p=(int)$_POST['p']; $s=array_map('intval',(array)get_user_meta($uid,'gad_sel',true));
+  $s=array_values(array_diff($s,array($p))); $on=($_POST['on']==='1'); if($on) $s[]=$p; update_user_meta($uid,'gad_sel',$s);
+  wp_send_json_success(array('on'=>$on,'total'=>count($s)));
+});
+
+/* ---------- Shortcode: catálogo ---------- */
+add_shortcode('gad_catalogo',function(){
+  $logado=is_user_logged_in();
+  $sel=$logado?array_map('intval',(array)get_user_meta(get_current_user_id(),'gad_sel',true)):null;
+  $terms=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>true));
+  $h='<div class="gad"><div class="gad-w">'.gad_sidebar('cat').'<div>';
+  $h.='<div class="gad-bar"><input type="search" id="gq" placeholder="Buscar produtos ou referências"><select id="gc"><option value="">Categoria</option>';
+  foreach($terms as $t) $h.='<option value="'.esc_attr($t->name).'">'.esc_html($t->name).' ('.(int)$t->count.')</option>';
+  $h.='</select><select id="ga"><option value="">Ambiente</option>';
+  foreach(array_keys(gad_ambientes()) as $a) $h.='<option>'.esc_html($a).'</option>';
+  $h.='</select></div>';
+  if(!$logado) $h.='<p><i>Vendedores: <a href="'.esc_url(home_url('/vendedor-decoracao/')).'">entrem ou cadastrem-se</a> para montar sua loja.</i></p>';
+  foreach($terms as $t){
+    $ids=get_posts(array('post_type'=>'ga_produto','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','compare'=>'NOT EXISTS')),'tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'term_id','terms'=>$t->term_id))));
+    if(!$ids) continue;
+    $h.='<section class="gad-s"><h2>'.esc_html($t->name).' <small style="font-weight:400;color:#888">('.count($ids).')</small></h2>'.gad_cards($ids,$sel,'cat',$t->name).'</section>';
+  }
+  $n=wp_create_nonce('gad_t'); $aj=admin_url('admin-ajax.php');
+  $h.='</div></div></div><script>(function(){var q=document.getElementById("gq"),c=document.getElementById("gc"),a=document.getElementById("ga");
+function f(){var t=q.value.toLowerCase().trim();document.querySelectorAll(".gad-s").forEach(function(s){var v=0;s.querySelectorAll(".gad-c").forEach(function(x){var ok=(!t||x.dataset.t.indexOf(t)>-1)&&(!c.value||x.dataset.c===c.value)&&(!a.value||x.dataset.a===a.value);x.style.display=ok?"":"none";if(ok)v++});s.style.display=v?"":"none"})}
+q.oninput=c.onchange=a.onchange=f;
+document.querySelectorAll(".gad-bt").forEach(function(b){b.onclick=function(){var on=!b.classList.contains("on"),fd=new FormData();fd.append("action","gad_toggle");fd.append("n","'.esc_js($n).'");fd.append("p",b.dataset.p);fd.append("on",on?"1":"0");b.disabled=true;
+fetch("'.esc_js($aj).'",{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(r){b.disabled=false;if(r.success){b.classList.toggle("on",r.data.on);b.textContent=r.data.on?"✓ Na minha loja":"+ Adicionar à minha loja"}})}})})();</script>';
+  return $h;
+});
+
+/* ---------- Perfil do vendedor ---------- */
+function gad_campos(){ return array('loja'=>'Nome da loja (aparece no topo)','cargo'=>'Cargo (ex.: Vendedor Decoração)','whats'=>'WhatsApp (com DDD)','tel'=>'Telefone','email'=>'E-mail público','cidade'=>'Cidade / CEP','end'=>'Endereço','ig'=>'Instagram (link)','fb'=>'Facebook (link)','yt'=>'YouTube (link)'); }
+function gad_unidades(){ return array('prime'=>'Alta Linha Prime','moveis'=>'Alta Linha Móveis'); }
+function gad_logo_url($un){ $id=($un==='moveis')?206:205; $m=wp_get_attachment_metadata($id); if(!$m||empty($m['width'])||empty($m['height'])||$m['width']/$m['height']<2) return ''; $u=wp_get_attachment_url($id); return $u?:''; }
+function gad_wa($u,$txt){ $n=preg_replace('/\D+/','',(string)get_user_meta($u->ID,'gad_whats',true)); if($n&&strlen($n)<=11) $n='55'.$n; return $n?('https://wa.me/'.$n.'?text='.rawurlencode($txt)):'#'; }
+function gad_foto_url($u){ $id=(int)get_user_meta($u->ID,'gad_foto',true); $x=$id?wp_get_attachment_image_url($id,'medium'):''; return $x?:get_avatar_url($u->ID,array('size'=>300)); }
+function gad_salva_perfil($uid){
+  if(!empty($_POST['gad_nome'])) wp_update_user(array('ID'=>$uid,'display_name'=>sanitize_text_field($_POST['gad_nome'])));
+  if(isset($_POST['gad_un'])){ $un=sanitize_key($_POST['gad_un']); if(isset(gad_unidades()[$un])) update_user_meta($uid,'gad_unidade',$un); }
+  foreach(array_keys(gad_campos()) as $k){ if(isset($_POST['gad_'.$k])){ $v=($k==='email')?sanitize_email($_POST['gad_'.$k]):(in_array($k,array('ig','fb','yt'))?esc_url_raw($_POST['gad_'.$k]):sanitize_text_field($_POST['gad_'.$k])); update_user_meta($uid,'gad_'.$k,$v); } }
+  if(!empty($_FILES['gad_banner']['tmp_name'])){
+    require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/image.php'; require_once ABSPATH.'wp-admin/includes/media.php';
+    $chb=wp_check_filetype_and_ext($_FILES['gad_banner']['tmp_name'],$_FILES['gad_banner']['name'],array('jpg|jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'));
+    if($chb['ext']){ $bid=media_handle_upload('gad_banner',0); if(!is_wp_error($bid)) update_user_meta($uid,'gad_banner',$bid); }
+  }
+  if(!empty($_POST['gad_banner_rm'])) delete_user_meta($uid,'gad_banner');
+  if(!empty($_FILES['gad_foto']['tmp_name'])){
+    require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/image.php'; require_once ABSPATH.'wp-admin/includes/media.php';
+    $chk=wp_check_filetype_and_ext($_FILES['gad_foto']['tmp_name'],$_FILES['gad_foto']['name'],array('jpg|jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'));
+    if($chk['ext']){ $id=media_handle_upload('gad_foto',0); if(!is_wp_error($id)) update_user_meta($uid,'gad_foto',$id); }
+  }
+}
+
+/* ---------- Shortcode: área do vendedor (cadastro, login, painel) ---------- */
+add_shortcode('gad_vendedor',function(){
+  $h='<div class="gad">'; $erro='';
+  if(isset($_POST['gad_reg'])&&wp_verify_nonce($_POST['_gr']??'','gad_reg')){
+    $em=sanitize_email($_POST['email']); $nm=sanitize_text_field($_POST['nome']); $pw=$_POST['senha'];
+    if(!is_email($em)||strlen($pw)<6||!$nm) $erro='Preencha nome, e-mail válido e senha (mín. 6).';
+    elseif(email_exists($em)) $erro='E-mail já cadastrado. Entre abaixo.';
+    else{
+      $uid=wp_insert_user(array('user_login'=>$em,'user_email'=>$em,'user_pass'=>$pw,'display_name'=>$nm,'nickname'=>$nm,'role'=>'ga_vendedor'));
+      if(!is_wp_error($uid)){ update_user_meta($uid,'gad_unidade','prime'); wp_set_current_user($uid); wp_set_auth_cookie($uid); wp_safe_redirect(home_url('/vendedor-decoracao/')); exit; } else $erro=$uid->get_error_message();
+    }
+  }
+  if(is_user_logged_in()){
+    $u=wp_get_current_user(); $msg='';
+    if(isset($_POST['gad_perfil'])&&wp_verify_nonce($_POST['_gp']??'','gad_perfil')){ gad_salva_perfil($u->ID); $msg='<p style="color:#216a2e"><b>Perfil salvo.</b></p>'; }
+    $sel=array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true)));
+    $ncat=0; if($sel){ $c=array(); foreach($sel as $i){ $t=wp_get_post_terms($i,'ga_categoria'); if($t) $c[$t[0]->term_id]=1; } $ncat=count($c); }
+    $url=gad_loja_url($u);
+    $h.=gad_sidebar('vend').'';
+    $h='<div class="gad"><div class="gad-w">'.gad_sidebar('vend').'<div><h2 style="margin-top:0">Olá, '.esc_html($u->display_name).'!</h2><p>Gerencie sua loja e seus produtos.</p>'.$msg;
+    $h.='<div class="gad-g" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px"><div class="gad-c"><div><small>Produtos na loja</small><b style="font-size:28px">'.count($sel).'</b></div></div><div class="gad-c"><div><small>Categorias</small><b style="font-size:28px">'.$ncat.'</b></div></div></div>';
+    $h.='<p><b>Sua loja online:</b> <code>'.esc_html($url).'</code></p><p><a class="gad-b" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a> <a class="gad-b" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.$url)).'">Compartilhar loja</a> <a class="gad-b" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a> <a class="gad-b" target="_blank" href="'.esc_url(add_query_arg('imprimir','1',$url)).'">Gerar catálogo (PDF)</a> <a class="gad-b" href="'.esc_url(wp_logout_url(home_url('/'))).'">Sair</a></p>';
+    $h.='<h2>Meu perfil</h2><form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
+    $un0=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
+    $h.='<p><img src="'.esc_url(gad_foto_url($u)).'" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></p><label>Foto (JPG, PNG, WEBP)<br><input type="file" name="gad_foto" accept="image/*"></label><br>';
+    $h.='<label>Fundo do banner da loja (JPG, PNG, WEBP · ideal 1500×750)<br><input type="file" name="gad_banner" accept="image/*"></label><br><label><input type="checkbox" name="gad_banner_rm" value="1"> Voltar ao banner padrão</label><br><label>Nome<br><input class="t" name="gad_nome" value="'.esc_attr($u->display_name).'"></label><br><label>Unidade<br><select class="t" name="gad_un">';
+    foreach(gad_unidades() as $k=>$lb) $h.='<option value="'.esc_attr($k).'"'.selected($un0,$k,false).'>'.esc_html($lb).'</option>';
+    $h.='</select></label><br>';
+    foreach(gad_campos() as $k=>$lb) $h.='<label>'.esc_html($lb).'<br><input class="t" name="gad_'.$k.'" value="'.esc_attr(get_user_meta($u->ID,'gad_'.$k,true)).'"></label><br>';
+    $h.='<button class="gad-b" name="gad_perfil" value="1">Salvar perfil</button></form></div></div></div>';
+    return $h;
+  }
+  if($erro) $h.='<p style="color:#b00"><b>'.esc_html($erro).'</b></p>';
+  $h.='<h2>Cadastro de vendedor</h2><form method="post">'.wp_nonce_field('gad_reg','_gr',true,false).'<input class="t" name="nome" placeholder="Seu nome" required><br><input class="t" type="email" name="email" placeholder="E-mail" required><br><input class="t" type="password" name="senha" placeholder="Senha" required><br><button class="gad-b" name="gad_reg" value="1">Cadastrar</button></form>';
+  $h.='<h2>Já tenho cadastro</h2>'.wp_login_form(array('echo'=>false,'redirect'=>home_url('/vendedor-decoracao/'),'label_username'=>'E-mail'));
+  return $h.'</div>';
+});
+
+/* ---------- Shortcode: loja pública do vendedor ---------- */
+add_shortcode('gad_loja',function(){
+  $u=get_user_by('slug',sanitize_title($_GET['v']??''));
+  if(!$u) return '<div class="gad"><p>Loja não encontrada.</p></div>';
+  $un=get_user_meta($u->ID,'gad_unidade',true); if(!isset(gad_unidades()[$un])) $un='prime';
+  $ids=array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true)));
+  $ids=$ids?get_posts(array('post_type'=>'ga_produto','post__in'=>$ids,'numberposts'=>-1,'fields'=>'ids','orderby'=>'post__in')):array();
+  $sr=get_posts(array('post_type'=>'ga_produto','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','value'=>$u->ID)))); $ids=array_values(array_unique(array_merge($sr,$ids)));
+  $nome=esc_html($u->display_name); $cargo=get_user_meta($u->ID,'gad_cargo',true)?:'Consultor de Decoração';
+  $wa_top=esc_url(gad_wa($u,'Olá '.$u->display_name.', vim pela sua loja e gostaria de um orçamento.'));
+  $logo=gad_logo_url($un);
+  $wsvg='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.300 5.300 0 0 0 1.100 2.800 12 12 0 0 0 4.600 4c1.700.7 2.400.8 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.6.2-1.200.2-1.300-.1-.1-.3-.2-.5-.3z"/></svg>';
+  $lojan=get_user_meta($u->ID,'gad_loja',true); $logoh=$logo?'<img src="'.esc_url($logo).'" alt="Alta Linha" style="height:44px;width:auto;display:block">':'<div class="lg">'.($un==='prime'?'<span class="up">PRIME</span>':'').'ALTA LINHA<small>'.esc_html($lojan?:'DECORAÇÃO QUE INSPIRA').'</small></div>';
+  $cats=array(); $cards='';
+  foreach($ids as $id){
+    $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros'; $cats[$cn]=1; $ti=get_the_title($id); $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true);
+    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img loading="lazy" src="'.esc_url($img).'" alt="'.esc_attr($ti).'">':'').'<div class="cb">'.(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<p class="cn">Consulte-nos</p><a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a></div></article>';
+  }
+  $ic=function($c){ $c=mb_strtolower($c); $P=array(
+    'sof'=>'<path d="M4 11V9a3 3 0 013-3h10a3 3 0 013 3v2M3 13a2 2 0 014 0v2h10v-2a2 2 0 014 0v5H3zM6 18v2M18 18v2"/>',
+    'poltrona'=>'<path d="M7 11V8a3 3 0 013-3h4a3 3 0 013 3v3M5 12a2 2 0 014 0v2h6v-2a2 2 0 014 0v5H5zM7 17v3M17 17v3"/>',
+    'cama'=>'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5M6 11a1.500 1.500 0 100-.01"/>',
+    'cabeceira'=>'<path d="M4 20V6h16v14M4 13h16M8 9h8"/>',
+    'mesa'=>'<path d="M3 9h18M5 9v10M19 9v10M8 9v4M16 9v4"/>',
+    'jantar'=>'<path d="M3 9h18M5 9v10M19 9v10M8 9v4M16 9v4"/>',
+    'buffet'=>'<path d="M4 6h16v12H4zM12 6v12M4 12h16M8 20v1M16 20v1"/>',
+    'gaveteiro'=>'<path d="M5 4h14v16H5zM5 9h14M5 14h14M10 6.500h4M10 11.500h4M10 16.500h4"/>',
+    'banqueta'=>'<path d="M6 8h12M8 8l-2 12M16 8l2 12M7 14h10"/>',
+    'cadeira'=>'<path d="M8 4h8v7H8zM6 11h12v3H6zM7 14v6M17 14v6"/>',
+    'rack'=>'<path d="M3 8h18v8H3zM12 8v8M7 19v1M17 19v1"/>',
+    'estante'=>'<path d="M5 3h14v18H5zM5 9h14M5 15h14"/>',
+    'tapete'=>'<path d="M4 7h16v10H4zM7 10h10v4H7z"/>',
+    'espelho'=>'<ellipse cx="12" cy="11" rx="6" ry="8"/><path d="M12 19v3"/>',
+    'luminaria'=>'<path d="M9 3h6l3 9H6zM12 12v8M9 20h6"/>',
+    'todos'=>'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>','comoda'=>'<path d="M4 6h16v13H4zM4 12.500h16M9 9h6M9 16h6"/>','carrinho'=>'<path d="M3 5h3l2 10h10l2-7H7M9 19a1 1 0 100 .01M17 19a1 1 0 100 .01"/>','apoio'=>'<path d="M5 8h14M7 8v11M17 8v11M7 14h10"/>','puff'=>'<path d="M6 10h12a2 2 0 012 2v6H4v-6a2 2 0 012-2zM8 10a4 2 0 018 0"/>'); foreach($P as $k=>$v) if(mb_strpos($c,$k)!==false) return $v; return '<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>'; };
+  $icon=function($c) use($ic){ return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$ic($c).'</svg>'; };
+  $names=array_keys($cats); usort($names,function($a,$b){ if($a==='Outros') return 1; if($b==='Outros') return -1; return strcasecmp(remove_accents($a),remove_accents($b)); });
+  $chips='<a class="ct" href="#" data-c="">'.$icon('todos').'<span>Todos</span></a>'; foreach($names as $c) $chips.='<a class="ct" href="#" data-c="'.esc_attr($c).'">'.$icon($c).'<span>'.esc_html($c).'</span></a>';
+  $end=get_user_meta($u->ID,'gad_end',true); $cid=get_user_meta($u->ID,'gad_cidade',true); $tel=get_user_meta($u->ID,'gad_tel',true); $wh=get_user_meta($u->ID,'gad_whats',true); $em=get_user_meta($u->ID,'gad_email',true);
+  $soc=''; foreach(array('ig'=>'Instagram','fb'=>'Facebook','yt'=>'YouTube') as $k=>$lb){ $x=get_user_meta($u->ID,'gad_'.$k,true); if($x) $soc.='<a href="'.esc_url($x).'" target="_blank" rel="noopener" style="margin-right:10px">'.$lb.'</a>'; }
+  $hero=(int)get_user_meta($u->ID,'gad_banner',true); if(!$hero) $hero=(int)get_option('gad_hero_img'); $heroU=$hero?wp_get_attachment_url($hero):''; if(!$heroU) $heroU=plugins_url('hero.jpg',__FILE__);
+  $o='<style>.wp-block-post-title,.entry-title,.page-title,.post-title{display:none!important}'.GAD_LOJA_CSS.'@media print{.hd,.bf,.cts,.vd .gb,.gb,.fav{display:none!important}}</style><div class="gl u-'.esc_attr($un).'">';
+  $o.='<header class="hd"><div class="in">'.$logoh.'<nav class="nv"><a class="on" href="#produtos">Produtos</a></nav><a class="fc" target="_blank" rel="noopener" href="'.$wa_top.'">'.$wsvg.'Fale Conosco</a></div></header>';
+  $o.='<div class="in"><div class="wrap"><aside class="vd"><img src="'.esc_url(gad_foto_url($u)).'" alt="'.$nome.'"><h1>'.$nome.'</h1><p class="rl">'.esc_html($cargo).'</p>';
+  $ci=function($svg,$txt,$cls=''){ return '<div class="ln"><span class="li '.$cls.'">'.$svg.'</span><b>'.$txt.'</b></div>'; };
+  if($wh) $o.=$ci($wsvg,esc_html($wh),'lw');
+  if($tel) $o.=$ci('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.2a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>',esc_html($tel));
+  if($em) $o.=$ci('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',esc_html($em));
+  if($end||$cid) $o.=$ci('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',esc_html($end).($end&&$cid?'<br>':'').esc_html($cid));
+  $sc=array('ig'=>array('Instagram','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>'),'fb'=>array('Facebook','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 00-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.500a.5.5 0 01.5-.5z"/></svg>'),'yt'=>array('YouTube','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="M10 9.500v5l4.500-2.500z" fill="currentColor"/></svg>'));
+  $soc=''; foreach($sc as $k=>$d){ $x=get_user_meta($u->ID,'gad_'.$k,true); if($x) $soc.='<a class="so" href="'.esc_url($x).'" target="_blank" rel="noopener" aria-label="'.esc_attr($d[0]).'">'.$d[1].'</a>'; }
+  if($soc) $o.='<div class="sos">'.$soc.'</div>';
+  $o.='<a class="gb" target="_blank" rel="noopener" href="'.$wa_top.'">'.$wsvg.'Fale comigo agora</a></aside><main class="main">';
+  $o.='<section class="hero"><div class="ph"'.($heroU?' style="background-image:url(\''.esc_url($heroU).'\')"':'').'></div><div class="ht"><h2>Transforme seus ambientes <em>com muito estilo!</em></h2><hr><p>Móveis e decoração para todos os momentos da sua vida.</p></div></section>';
+  $o.='<div class="ctw"><button type="button" class="cnb cp" aria-label="Anterior">&#10094;</button><div class="cts">'.$chips.'</div><button type="button" class="cnb cx" aria-label="Próxima">&#10095;</button></div><div class="ph2" id="produtos"><h2>Nossos Produtos</h2><i></i></div>';
+  $o.=($cards?'<div class="grid">'.$cards.'</div>':'<p>Ainda sem produtos.</p>').'</main></div></div>';
+  $o.='<footer class="bf"><div class="in"><div class="bn"><span>Entrega para toda a região</span><span>Qualidade garantida</span><span>Atendimento personalizado</span><span>Decoração que valoriza seu espaço</span></div><a class="gb" target="_blank" rel="noopener" href="'.$wa_top.'">'.$wsvg.'Fale Conosco · Solicite um orçamento</a></div></footer></div>';
+  $o.='<script>(function(){var cs=document.querySelector(".gl .cts");if(cs){document.querySelector(".gl .cp").onclick=function(){cs.scrollBy({left:-360,behavior:"smooth"})};document.querySelector(".gl .cx").onclick=function(){cs.scrollBy({left:360,behavior:"smooth"})}}var g=document.querySelector(".gl");function fit(){if(!g)return;g.style.marginLeft="0px";g.style.marginTop="0px";g.style.width="auto";var w=document.documentElement.clientWidth,l=g.getBoundingClientRect().left;g.style.marginLeft=(-l)+"px";g.style.width=w+"px";var b=document.getElementById("wpadminbar"),bh=b?b.offsetHeight:0,t=g.getBoundingClientRect().top+window.pageYOffset;g.style.marginTop=(-(t-bh))+"px"}fit();window.addEventListener("resize",fit);window.addEventListener("load",fit);document.querySelectorAll(".gl .ct").forEach(function(a){a.onclick=function(e){e.preventDefault();var c=a.dataset.c;document.querySelectorAll(".gl .card").forEach(function(x){x.style.display=(!c||x.dataset.c===c)?"":"none"})}});'.(isset($_GET['imprimir'])?'window.print();':'').'})();</script>';
+  return $o;
+});
+/* Loja em página própria (sem o tema em volta): largura total garantida */
+add_action('template_redirect',function(){
+  if(!is_singular('page')) return; $po=get_queried_object(); if(!$po||!has_shortcode($po->post_content,'gad_loja')) return;
+  $u=null; if(!empty($_GET['v'])) $u=get_user_by('slug',sanitize_title($_GET['v']));
+  $t=$u?($u->display_name.' - Alta Linha Decoração'):'Alta Linha Decoração';
+  $og=''; $pid=isset($_GET['p'])?(int)$_GET['p']:0; if($pid&&get_post_type($pid)==='ga_produto'){ $pt=get_the_title($pid); $pi=get_the_post_thumbnail_url($pid,'large'); $og='<meta property="og:type" content="product"><meta property="og:title" content="'.esc_attr($pt).'"><meta property="og:description" content="Solicite seu orçamento com '.esc_attr($u?$u->display_name:'Alta Linha').'">'.($pi?'<meta property="og:image" content="'.esc_url($pi).'">':'').'<meta property="og:url" content="'.esc_url(home_url(add_query_arg(null,null))).'">'; }
+  $body=do_shortcode('[gad_loja]');
+  nocache_headers(); header('Content-Type: text/html; charset=utf-8');
+  echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.esc_html($t).'</title>'.$og.'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"><style>html,body{margin:0;padding:0;background:#f6f1ea}</style></head><body>'.$body.'</body></html>';
+  exit;
+});
+define('GAD_LOJA_CSS',<<<'GADCSS'
+
+.gl{--bg:#f6f1ea;--card:#fff;--fg:#1d1416;--mut:#7a6d68;--ln:#eadfd3;--wine:#4a0a12;--wine2:#6b1220;--gold:#c9a24a;--gold2:#e2c070;--goldfg:#3a2406}
+
+.gl *{box-sizing:border-box}
+.gl{background:var(--bg);color:var(--fg);font-family:Poppins,system-ui,sans-serif;font-size:15px;padding-block:0;padding-left:0;padding-right:0}
+.in{max-width:1332px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hd{background:linear-gradient(90deg,var(--wine),var(--wine2));color:#f6e9d6;border-bottom:2px solid var(--gold)}
+.hd .in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px}
+.lg{font-size:26px;letter-spacing:.12em;line-height:1;font-weight:500;color:#fff}.lg small{display:block;font-size:8px;letter-spacing:.3em;color:var(--gold2);margin-top:6px}
+.nv{display:flex;gap:26px;flex-wrap:wrap}.nv a{color:#f6e9d6;text-decoration:none;font-size:14px;padding-bottom:4px}.nv a.on{color:var(--gold2);border-bottom:2px solid var(--gold2)}
+.fc{border:1.500px solid var(--gold);color:var(--gold2);border-radius:12px;padding:10px 18px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;font-weight:500}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:20px;padding-block:20px}
+.vd{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 2px 10px #0002;align-self:start;min-width:0;text-align:center}
+.vd img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+.vd h1{font-size:19px;margin:12px 0 0}.vd .rl{font-size:12px;margin:0 0 10px}
+.ln{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13.500px;margin:8px 0}.ln b{font-weight:500}
+.gb{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldfg);border-radius:10px;padding:11px 14px;font-weight:600;text-decoration:none;font-size:14px;width:100%}
+.vd .gb{margin-top:10px}.li{flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center;color:var(--wine2)}.li.lw{color:#25a244}.li.lw svg{width:20px;height:20px}.sos{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}.so{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--fg);display:inline-flex;align-items:center;justify-content:center;color:var(--fg);text-decoration:none}.so:hover{background:var(--wine2);border-color:var(--wine2);color:#fff}
+.main{min-width:0}
+.hero{border-radius:16px;overflow:hidden;position:relative;min-height:290px;background:linear-gradient(100deg,#2a0a0f 0%,#5b1a20 55%,#a67d4a 130%);color:#fff;display:flex;align-items:center;padding:34px}
+.hero h2{font-size:clamp(28px,4.200vw,50px);line-height:1.05;margin:0;font-weight:500;text-wrap:balance;max-width:11em}.hero h2 em{font-style:normal;color:var(--gold2);font-weight:600;display:block}
+.hero hr{width:120px;border:0;border-top:2px solid var(--gold);margin:18px 0 14px}.hero p{margin:0;max-width:22em;opacity:.92}
+.hero .ht{position:relative;z-index:1}
+.hero .ph{position:absolute;right:0;top:0;bottom:0;width:48%;background:center/cover;opacity:.55;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.ctw{position:relative;background:#efe3d3;border-radius:0 0 16px 16px;margin-top:-6px}.cts{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:46px;scrollbar-width:none;padding:14px 46px}.cts::-webkit-scrollbar{display:none}.cts .ct{scroll-snap-align:start}.cnb{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:var(--wine2);color:#fff;font-size:14px;box-shadow:0 2px 6px #0003}.cp{left:6px}.cx{right:6px}
+
+.ct{flex:0 0 112px;min-width:96px;text-align:center;text-decoration:none;color:var(--fg);background:var(--card);border-radius:12px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.500px;box-shadow:0 1px 4px #0001}.ct svg{color:var(--wine2)}
+.ph2{display:flex;align-items:center;gap:16px;margin:26px 0 14px}.ph2 h2{font-size:22px;margin:0;white-space:nowrap}.ph2 i{flex:1;border-top:1px solid var(--gold)}.ph2 a{color:var(--fg);text-decoration:none;font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border-radius:14px;overflow:hidden;position:relative;box-shadow:0 2px 8px #0002;min-width:0}
+.card img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;display:block}
+.fav{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:#fffc;color:#222;display:grid;place-items:center;cursor:pointer}
+.cb{padding:12px}.cb h3{font-size:15px;margin:0}.cn{color:var(--gold);font-size:13px;margin:2px 0 10px;font-weight:500}
+.bf{background:linear-gradient(90deg,var(--wine),var(--wine2));color:#f6e9d6;border-top:2px solid var(--gold);margin-top:34px}
+.bf .in{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center;padding-block:22px}
+.bn{display:flex;gap:22px;flex-wrap:wrap;font-size:13px}.bn span{max-width:150px}
+.bf .gb{width:auto;padding:16px 28px;font-size:18px;border-radius:16px}
+.bt{padding-block:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px}
+.bt .tag{font-style:italic;font-size:22px;color:var(--gold2)}
+.note{font-size:12px;color:var(--mut);padding-block:14px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.nv{display:none}.hero{padding:24px;min-height:240px}.hero .ph{width:100%;opacity:.3}}
+.up{display:block;font-size:11px;letter-spacing:.4em;font-weight:600;color:var(--gold2);margin-bottom:5px}
+.gl.u-prime .hd,.gl.u-prime .bf{background:linear-gradient(90deg,#1c0508,#4a0a12 60%,#2a0a0f);border-color:var(--gold)}
+.gl.u-prime .hd .fc,.gl.u-prime .nv a.on{color:var(--gold2);border-color:var(--gold2)}
+.gl.u-moveis{--gold:#B71C22;--gold2:#d9363d;--goldfg:#fff;--wine:#8f1217;--wine2:#B71C22}
+.gl.u-moveis .gb{background:#B71C22;color:#fff}
+.gl.u-moveis .up{display:none}
+.gl.u-moveis .hd,.gl.u-moveis .bf{background:#B71C22;border-color:#8f1217}
+.gl.u-moveis .hd .fc,.gl.u-moveis .nv a.on{color:#fff;border-color:#fff}
+.gl.u-moveis .lg small{color:#ffd7d9}
+.gl.u-moveis .hero{background:linear-gradient(100deg,#3a0a0d,#8f1217 60%,#d9363d 130%)}
+.gl.u-moveis .hero h2 em,.gl.u-moveis .cn,.gl.u-moveis .bt .tag{color:#B71C22}
+.gl.u-moveis .bf .bt .tag{color:#ffd7d9}
+.gl.u-moveis .ph2 i{border-color:#B71C22}
+
+
+.gl{width:100%;max-width:none;overflow-x:hidden}.gl .in{width:100%}.gl h1,.gl h2,.gl h3,.gl p,.gl a,.gl span,.gl b{font-family:Poppins,system-ui,sans-serif}.gl h1,.gl h2,.gl h3{font-weight:600}.gl .hero h2{font-weight:500}.gl .hero h2 em{font-weight:600}
+/* Prime = amarelo ouro */
+.gl.u-prime{--gold:#c9a24a;--gold2:#e8c76a;--goldfg:#2b1a04;--wine:#4a3208;--wine2:#8a6414}
+.gl.u-prime .hd,.gl.u-prime .bf{background:linear-gradient(90deg,#b8891f,#e2c070 50%,#c9a24a);color:#2b1a04;border-color:#8a6414}
+.gl.u-prime .lg,.gl.u-prime .lg small,.gl.u-prime .up,.gl.u-prime .nv a,.gl.u-prime .bn span{color:#2b1a04}
+.gl.u-prime .nv a.on{color:#2b1a04;border-color:#2b1a04}
+.gl.u-prime .hd .fc,.gl.u-prime .hd .gb{background:transparent;color:#2b1a04;border:1.5px solid #2b1a04}
+.gl.u-prime .bf .gb{background:#2b1a04;color:#f1d58a}
+.gl.u-prime .hero{background:linear-gradient(100deg,#241702 0%,#5e4209 55%,#c9a24a 130%)}
+.gl.u-prime .hero h2 em,.gl.u-prime .cn{color:#9a6f10}
+.gl.u-prime .hero h2 em{color:#f1d58a}
+.gl.u-prime .ph2 i{border-color:#c9a24a}
+.gl.u-prime .ctw{background:#f1e4c4}
+
+.vd .ln{font-size:12px;gap:8px}.vd .ln b{min-width:0;overflow-wrap:anywhere;line-height:1.35}.vd .li{flex:0 0 20px}.vd .li svg{width:16px;height:16px}.vd .li.lw svg{width:18px;height:18px}
+
+.vd .li.lw+b{font-size:17.4px;font-weight:600;letter-spacing:.2px}.vd .li.lw svg{width:22px;height:22px}.vd .li.lw{flex:0 0 24px}
+
+GADCSS
+);
+
+/* Vendedores: o diretor define a unidade */
+add_action('admin_init',function(){
+  if(isset($_POST['gad_un'],$_POST['gad_uid'])&&current_user_can('manage_options')&&check_admin_referer('gad_un')){
+    $un=sanitize_key($_POST['gad_un']); if(isset(gad_unidades()[$un])) update_user_meta((int)$_POST['gad_uid'],'gad_unidade',$un);
+  }
+});
+add_action('add_meta_boxes',function(){ add_meta_box('gad_cod','Código do catálogo',function($p){ wp_nonce_field('gad_cod','_gc'); echo '<input style="width:100%" name="gad_codigo" value="'.esc_attr(get_post_meta($p->ID,'_gad_codigo',true)).'">'; },'ga_produto','side'); });
+add_action('save_post_ga_produto',function($id){ if(isset($_POST['gad_codigo'])&&wp_verify_nonce($_POST['_gc']??'','gad_cod')&&current_user_can('edit_post',$id)) update_post_meta($id,'_gad_codigo',sanitize_text_field($_POST['gad_codigo'])); });
+
+/* ---------- Importar PDF no navegador (pdf.js) ---------- */
+add_action('wp_ajax_gad_up',function(){
+  if(!current_user_can('manage_options')||!check_ajax_referer('gad_up','n',false)) wp_send_json_error('sem permissão');
+  if(empty($_FILES['img']['tmp_name'])) wp_send_json_error('sem imagem');
+  $dest=get_temp_dir().'gadu_'.wp_generate_password(8,false).'.jpg'; move_uploaded_file($_FILES['img']['tmp_name'],$dest);
+  $nome=sanitize_text_field($_POST['nome']??'Produto'); $cat=sanitize_text_field($_POST['cat']??'Outros'); $cod=sanitize_text_field($_POST['cod']??'');
+  if(!term_exists($cat,'ga_categoria')) wp_insert_term($cat,'ga_categoria');
+  $id=gad_cria_produto($nome,$cat,$dest,$cod); @unlink($dest);
+  $id?wp_send_json_success($id):wp_send_json_error('já existe ou falhou');
+});
+add_action('admin_menu',function(){ add_submenu_page('edit.php?post_type=ga_produto','Importar PDF','Importar PDF','manage_options','gad-pdf','gad_tela_pdf'); });
+function gad_tela_pdf(){
+  $cats=array_keys(gad_cats()); $cats[]='Outros';
+  $kw=array(); foreach(gad_cats() as $c=>$k) $kw[$c]=$k;
+  ?>
+  <div class="wrap"><h1>Importar PDF</h1>
+  <p>O PDF é lido <b>no seu navegador</b> (não precisa de nada no servidor). Escolha o arquivo, confira nome/categoria/código de cada página, desmarque as que não são produto e clique em Importar.</p>
+  <p><input type="file" id="gpf" accept="application/pdf"> <span id="gps"></span></p>
+  <p id="gpb" style="display:none"><label><input type="checkbox" id="gpt" checked> Marcar todas</label> &nbsp; Categoria para todas: <select id="gpa"><option value="">—</option><?php foreach($cats as $c) echo '<option>'.esc_html($c).'</option>'; ?></select> <button class="button button-primary" id="gpi">Importar selecionadas</button></p>
+  <div id="gpg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px"></div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+  (function(){
+    var CATS=<?php echo wp_json_encode($cats); ?>,KW=<?php echo wp_json_encode($kw); ?>,N='<?php echo esc_js(wp_create_nonce('gad_up')); ?>',AJ='<?php echo esc_js(admin_url('admin-ajax.php')); ?>';
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    var itens=[],g=document.getElementById('gpg'),st=document.getElementById('gps');
+    function cls(t){t=t.toLowerCase();for(var c in KW){for(var i=0;i<KW[c].length;i++){if(t.indexOf(KW[c][i])>-1)return c}}return 'Outros'}
+    function nome(t){var m=t.replace(/\s+/g,' ').trim();return m.substr(0,40)||'Produto'}
+    function cod(t){var m=t.match(/(?:c[óo]d(?:igo)?\.?|ref\.?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\.\/]{2,})/i);return m?m[1]:''}
+    document.getElementById('gpf').onchange=async function(e){
+      var f=e.target.files[0];if(!f)return;g.innerHTML='';itens=[];
+      var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(var p=1;p<=pdf.numPages;p++){
+        st.textContent='Lendo página '+p+' de '+pdf.numPages+'…';
+        var pg=await pdf.getPage(p),v0=pg.getViewport({scale:1}),sc=Math.min(1.6,1000/v0.width),v=pg.getViewport({scale:sc});
+        var cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;
+        await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;
+        var tc=await pg.getTextContent(),tx=tc.items.map(function(i){return i.str}).join(' ');
+        var blob=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.8)});
+        var it={blob:blob,url:URL.createObjectURL(blob),nome:nome(tx)||('Produto página '+p),cat:cls(tx),cod:cod(tx),on:true};
+        itens.push(it);
+        var d=document.createElement('div');d.style.cssText='border:1px solid #ccd;padding:6px;background:#fff';
+        d.innerHTML='<label><input type="checkbox" checked> pág. '+p+'</label><img src="'+it.url+'" style="width:100%;display:block;margin:4px 0"><input class="n" style="width:100%" value="'+it.nome.replace(/"/g,'&quot;')+'"><input class="k" style="width:100%;margin-top:3px" placeholder="Código" value="'+it.cod+'"><select class="c" style="width:100%;margin-top:3px">'+CATS.map(function(c){return '<option'+(c===it.cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select>';
+        d.querySelector('input[type=checkbox]').onchange=function(ev){it.on=ev.target.checked};
+        d.querySelector('.n').oninput=function(ev){it.nome=ev.target.value};
+        d.querySelector('.k').oninput=function(ev){it.cod=ev.target.value};
+        d.querySelector('.c').onchange=function(ev){it.cat=ev.target.value};
+        it.el=d;g.appendChild(d);
+      }
+      st.textContent=pdf.numPages+' páginas lidas.';document.getElementById('gpb').style.display='block';
+    };
+    document.getElementById('gpt').onchange=function(e){itens.forEach(function(i){i.on=e.target.checked;i.el.querySelector('input[type=checkbox]').checked=e.target.checked})};
+    document.getElementById('gpa').onchange=function(e){if(!e.target.value)return;itens.forEach(function(i){i.cat=e.target.value;i.el.querySelector('.c').value=e.target.value})};
+    document.getElementById('gpi').onclick=async function(){
+      var b=this;b.disabled=true;var ok=0,fail=0,tot=itens.filter(function(i){return i.on}).length,n=0;
+      for(var i=0;i<itens.length;i++){var it=itens[i];if(!it.on)continue;n++;
+        st.textContent='Enviando '+n+' de '+tot+'…';
+        var fd=new FormData();fd.append('action','gad_up');fd.append('n',N);fd.append('nome',it.nome);fd.append('cat',it.cat);fd.append('cod',it.cod);fd.append('img',it.blob,'p.jpg');
+        try{var r=await (await fetch(AJ,{method:'POST',body:fd,credentials:'same-origin'})).json();r.success?ok++:fail++;if(r.success){it.el.style.opacity=.35;it.on=false}}catch(x){fail++}
+      }
+      st.textContent=ok+' produtos criados'+(fail?', '+fail+' falharam ou já existiam':'')+'.';b.disabled=false;
+    };
+  })();
+  </script>
+  <?php
+}
+
+/* ---------- Painel do Diretor (admin) ---------- */
+add_action('admin_menu',function(){
+  add_menu_page('Painel do Diretor','Alta Linha','manage_options','gad-diretor','gad_tela_diretor','dashicons-store',3);
+  add_submenu_page('gad-diretor','Dashboard','Dashboard','manage_options','gad-diretor','gad_tela_diretor');
+  add_submenu_page('gad-diretor','Catálogo central','Catálogo central','manage_options','edit.php?post_type=ga_produto');
+  add_submenu_page('gad-diretor','Categorias','Categorias','manage_options','edit-tags.php?taxonomy=ga_categoria&post_type=ga_produto');
+  add_submenu_page('gad-diretor','Vendedores','Vendedores','manage_options','gad-vendedores','gad_tela_vendedores');
+  add_submenu_page('gad-diretor','Importar catálogo','Importar catálogo','manage_options','gad-importar','gad_tela_importar');
+  add_submenu_page('gad-diretor','Importar PDF','Importar PDF','manage_options','gad-pdf','gad_tela_pdf');
+},5);
+function gad_tela_diretor(){
+  $np=(int)wp_count_posts('ga_produto')->publish; $nc=(int)wp_count_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>false));
+  $vs=get_users(array('role'=>'ga_vendedor','orderby'=>'registered','order'=>'DESC'));
+  $lojas=0; $nu=array('prime'=>0,'moveis'=>0); $rows='';
+  foreach($vs as $i=>$u){
+    $sel=array_filter((array)get_user_meta($u->ID,'gad_sel',true)); $n=count($sel); if($n) $lojas++;
+    $un=get_user_meta($u->ID,'gad_unidade',true); if(!isset(gad_unidades()[$un])) $un='prime'; $nu[$un]++;
+    if($i<8) $rows.='<tr><td>'.esc_html($u->display_name).'</td><td>'.esc_html(gad_unidades()[$un]).'</td><td>'.$n.'</td><td>'.esc_html(mysql2date('d/m/Y',$u->user_registered)).'</td><td><a target="_blank" href="'.esc_url(gad_loja_url($u)).'">Ver loja</a></td></tr>';
+  }
+  $cats=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>false,'orderby'=>'count','order'=>'DESC')); $max=1; foreach($cats as $c) $max=max($max,$c->count);
+  $bars=''; foreach(array_slice($cats,0,12) as $c) $bars.='<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:150px;font-size:13px">'.esc_html($c->name).'</span><div style="flex:1;background:#f0e6d6;border-radius:4px"><div style="width:'.round($c->count/$max*100).'%;background:linear-gradient(90deg,#4a0a12,#c9a24a);height:12px;border-radius:4px"></div></div><b style="width:36px;text-align:right">'.(int)$c->count.'</b></div>';
+  $k=function($t,$v,$s=''){ return '<div style="background:#fff;border:1px solid #eadfd3;border-radius:12px;padding:16px"><small style="color:#7a6d68">'.$t.'</small><div style="font-size:30px;font-weight:700;color:#4a0a12">'.$v.'</div><small>'.$s.'</small></div>'; };
+  echo '<div class="wrap"><h1 style="color:#4a0a12">Painel do Diretor · Alta Linha</h1>';
+  echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px 0">'.$k('Produtos no catálogo',$np).$k('Categorias',$nc).$k('Vendedores',count($vs),'Prime '.$nu['prime'].' · Móveis '.$nu['moveis']).$k('Lojas ativas',$lojas,'com produtos selecionados').'</div>';
+  echo '<p><a class="button button-primary" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-importar')).'">Importar catálogo</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-pdf')).'">Importar PDF</a> <a class="button" href="'.esc_url(admin_url('post-new.php?post_type=ga_produto')).'">Novo produto</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto')).'">Gerenciar produtos</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-vendedores')).'">Vendedores</a></p>';
+  if(isset($_GET['gad_apagados'])) echo '<div class="notice notice-success"><p>'.(int)$_GET['gad_apagados'].' produtos sem foto apagados.</p></div>';
+  $sf=count(gad_sem_foto_ids());
+  if($sf){ echo '<form method="post" style="background:#fff7e0;border:1px solid #e2c070;border-radius:10px;padding:12px 16px;margin:12px 0" onsubmit="return confirm(\'Apagar '.$sf.' produtos sem foto? Não dá para desfazer.\')">'.wp_nonce_field('gad_limpa_sf','_wpnonce',true,false).'<b>'.$sf.' produtos estão sem foto</b> (restos da importação antiga). <button class="button button-secondary" name="gad_limpa_sf" value="1">Apagar produtos sem foto</button></form>'; }
+  echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px"><div style="background:#fff;border:1px solid #eadfd3;border-radius:12px;padding:16px"><h2 style="margin-top:0">Produtos por categoria</h2>'.($bars?:'<p>Sem categorias.</p>').'</div>';
+  echo '<div style="background:#fff;border:1px solid #eadfd3;border-radius:12px;padding:16px"><h2 style="margin-top:0">Últimos vendedores</h2><table class="widefat striped"><tr><th>Nome</th><th>Unidade</th><th>Produtos</th><th>Cadastro</th><th>Loja</th></tr>'.($rows?:'<tr><td colspan="5">Nenhum vendedor ainda.</td></tr>').'</table></div></div></div>';
+}
+
+/* ---------- Preenchimento único: loja do Vasco Barisão ---------- */
+add_action('init',function(){
+  if(get_option('gad_seed_vasco')) return; $u=get_user_by('login','vascobarisao'); if(!$u) return;
+  update_option('gad_seed_vasco',1);
+  $m=array('gad_unidade'=>'prime','gad_cargo'=>'Vendedor Decoração','gad_whats'=>'(15) 99630-3300','gad_loja'=>'Vasco Barisão · Além Ponte','gad_cidade'=>'Sorocaba - SP · CEP 18013-120','gad_end'=>'Av. São Paulo, 1016 · Além Ponte');
+  foreach($m as $k=>$v) update_user_meta($u->ID,$k,$v);
+  $ids=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids')); update_user_meta($u->ID,'gad_sel',array_map('intval',$ids));
+  $f=plugin_dir_path(__FILE__).'vasco.jpg';
+  if(file_exists($f)){ require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/image.php'; require_once ABSPATH.'wp-admin/includes/media.php';
+    $tmp=wp_tempnam('vasco.jpg'); copy($f,$tmp); $id=media_handle_sideload(array('name'=>'vasco-barisao.jpg','tmp_name'=>$tmp),0); if(!is_wp_error($id)) update_user_meta($u->ID,'gad_foto',$id); }
+},20);
+
+/* Ajuste único do endereço do Vasco: "Além Ponte - Sorocaba" na mesma linha */
+add_action('init',function(){
+  if(get_option('gad_seed_vasco2')) return; $u=get_user_by('login','vascobarisao'); if(!$u) return;
+  update_option('gad_seed_vasco2',1);
+  update_user_meta($u->ID,'gad_end','Av. São Paulo, 1016');
+  update_user_meta($u->ID,'gad_cidade','Além Ponte - Sorocaba - SP');
+},21);
+
+/* Ajuste único: e-mail público do Vasco no cartão */
+add_action('init',function(){
+  if(get_option('gad_seed_vasco3')) return; $u=get_user_by('login','vascobarisao'); if(!$u) return;
+  update_option('gad_seed_vasco3',1);
+  update_user_meta($u->ID,'gad_email','vascobarisao@grupoaltalinha.com.br');
+},22);
+
+/* Varredura: fotos já importadas com título 'produto-123' passam a ter o nome do produto (título e texto alternativo) */
+add_action('admin_init',function(){
+  if(!current_user_can('manage_options')) return;
+  global $wpdb;
+  $r=$wpdb->get_results("SELECT a.ID aid, p.post_title nome FROM {$wpdb->posts} a JOIN {$wpdb->posts} p ON p.ID=a.post_parent WHERE a.post_type='attachment' AND a.post_title LIKE 'produto-%' AND p.post_type='ga_produto' AND p.post_title NOT LIKE 'produto-%' LIMIT 300");
+  foreach($r as $x){ wp_update_post(array('ID'=>$x->aid,'post_title'=>$x->nome)); update_post_meta($x->aid,'_wp_attachment_image_alt',$x->nome); }
+});
+
+/* Limpeza: apagar produtos sem foto (restos da importação antiga) */
+function gad_sem_foto_ids(){
+  return get_posts(array('post_type'=>'ga_produto','post_status'=>'any','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_thumbnail_id','compare'=>'NOT EXISTS'))));
+}
+add_action('admin_init',function(){
+  if(!isset($_POST['gad_limpa_sf'])||!current_user_can('manage_options')||!check_admin_referer('gad_limpa_sf')) return;
+  $n=0; foreach(gad_sem_foto_ids() as $id){ if(wp_delete_post($id,true)) $n++; }
+  wp_safe_redirect(add_query_arg(array('page'=>'gad-diretor','gad_apagados'=>$n),admin_url('admin.php'))); exit;
+});
+
+/* ---------- Painel "Minha loja de decoração" para dentro do painel Alta Conexão (aba minha_loja) ---------- */
+function gad_eh_vendedor_deco($u){ return $u && $u->exists() && (in_array('ga_vendedor',(array)$u->roles,true) || get_user_meta($u->ID,'gad_unidade',true)!==''); }
+function gad_painel_vendedor($u){
+  $msg='';
+  if(isset($_POST['gad_perfil'])&&wp_verify_nonce($_POST['_gp']??'','gad_perfil')){ gad_salva_perfil($u->ID); $msg='<div class="ac-msg ac-ok"><b>Perfil salvo.</b></div>'; }
+  $sel=array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true)));
+  $ncat=0; if($sel){ $c=array(); foreach($sel as $i){ $t=wp_get_post_terms($i,'ga_categoria'); if($t) $c[$t[0]->term_id]=1; } $ncat=count($c); }
+  $msg.=gad_showroom_acoes($u);
+  $url=gad_loja_url($u);
+  $h='<div class="ac-box" style="max-width:none">'.$msg;
+  $h.='<div class="ac-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="ac-card"><b>'.count($sel).'</b><span>Produtos na loja</span></div><div class="ac-card"><b>'.(int)$ncat.'</b><span>Categorias</span></div></div>';
+  $h.='<p><b>Sua loja online:</b> <code>'.esc_html($url).'</code></p><p style="display:flex;gap:8px;flex-wrap:wrap">';
+  $h.='<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" href="'.esc_url($url).'">Visualizar minha loja</a>';
+  $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.$url)).'">Compartilhar loja</a>';
+  $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a>';
+  $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" href="'.esc_url(add_query_arg('imprimir','1',$url)).'">Gerar catálogo (PDF)</a></p>';
+  $h.=gad_showroom_form($u);
+  $h.='<h2 style="margin-top:22px">Meu perfil na loja</h2><form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_perfil','_gp',true,false);
+  $un0=get_user_meta($u->ID,'gad_unidade',true)?:'prime';
+  $h.='<p><img src="'.esc_url(gad_foto_url($u)).'" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></p><div class="ac-grid">';
+  $h.='<div><label>Foto (JPG, PNG, WEBP)</label><input type="file" name="gad_foto" accept="image/*"></div>';
+  $h.='<div><label>Fundo do banner da loja (ideal 1500×750)</label><input type="file" name="gad_banner" accept="image/*"><label style="font-weight:400;margin-top:6px"><input type="checkbox" name="gad_banner_rm" value="1"> Voltar ao banner padrão</label></div>';
+  $h.='<div><label>Nome</label><input type="text" name="gad_nome" value="'.esc_attr($u->display_name).'"></div>';
+  $h.='<div><label>Unidade</label><select name="gad_un">'; foreach(gad_unidades() as $k=>$lb) $h.='<option value="'.esc_attr($k).'"'.selected($un0,$k,false).'>'.esc_html($lb).'</option>'; $h.='</select></div>';
+  foreach(gad_campos() as $k=>$lb) $h.='<div><label>'.esc_html($lb).'</label><input type="text" name="gad_'.$k.'" value="'.esc_attr(get_user_meta($u->ID,'gad_'.$k,true)).'"></div>';
+  $h.='</div><p><button class="ac-btn" name="gad_perfil" value="1">Salvar perfil</button></p></form></div>';
+  return $h;
+}
+
+/* Liga o Vasco ao Alta Conexão (uma vez): perfil Vendedor da loja, unidade Além Ponte, ativo. Continua listado como vendedor de decoração. */
+add_action('init',function(){
+  if(get_option('gad_seed_vasco_ac')||!get_role('ac_vendedor')) return; $u=get_user_by('login','vascobarisao'); if(!$u) return;
+  global $wpdb; $t=$wpdb->prefix.'ac_unidades'; $uid=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE nome=%s LIMIT 1",'Além Ponte')); if(!$uid) return;
+  update_option('gad_seed_vasco_ac',1);
+  $u->set_role('ac_vendedor'); $u->add_role('ga_vendedor');
+  update_user_meta($u->ID,'ac_status','ativo'); update_user_meta($u->ID,'ac_unidade_id',$uid); update_user_meta($u->ID,'ac_whatsapp','15996303300');
+},30);
+
+/* Encaixa a aba no painel da Alta Conexão (/painel/) sem alterar o plugin dela: acrescenta o item no menu e troca o miolo. */
+add_filter('template_include',function($t){
+  if(function_exists('is_page')&&is_page('painel')&&is_user_logged_in()&&gad_eh_vendedor_deco(wp_get_current_user())) ob_start('gad_ac_encaixa');
+  return $t;
+},50);
+function gad_so_deco($u){
+  if(!gad_eh_vendedor_deco($u)) return false;
+  foreach((array)$u->roles as $r){ if($r!=='ga_vendedor'&&$r!=='ac_vendedor') return false; }
+  return true;
+}
+function gad_ac_encaixa($html){
+  if(stripos($html,'class="acp-nav"')===false) return $html;
+  try{
+    $u=wp_get_current_user(); $so=gad_so_deco($u);
+    $aba=isset($_GET['aba'])?sanitize_key(wp_unslash($_GET['aba'])):'';
+    $base=class_exists('AC_Acesso')?AC_Acesso::url_painel():home_url('/painel/');
+    $on=$so||($aba==='minha_loja');
+    $item='<a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">Minha loja de decoração</span></a>';
+    if($so){
+      /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. Menu = Minha loja + Sair. */
+      $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($item){
+        $sair='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
+        return $m[1].'<div class="acp-nav-t">Minha loja</div>'.$item.$sair.$m[2]; },$html,1);
+    }else{
+      if($on) $html=preg_replace_callback('/<nav class="acp-nav".*?<\/nav>/s',function($m){ return str_replace(' class="on"',' class=""',$m[0]); },$html,1);
+      $n=0;
+      $html=preg_replace_callback('/<a href="[^"]*aba=carteira[^"]*"[^>]*>.*?<\/a>/s',function($m) use($item){ return $m[0].$item; },$html,1,$n);
+      if(!$n) $html=preg_replace_callback('/<a href="[^"]*wp-login[^"]*action=logout[^"]*"/s',function($m) use($item){ return $item.$m[0]; },$html,1);
+    }
+    if($on){
+      $painel='<section class="acp-card"><header><h3>Minha loja de decoração</h3></header><div class="acp-corpo">'.gad_painel_vendedor($u).'</div></section>';
+      $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
+    }
+  }catch(\Throwable $e){}
+  return $html;
+}
+
+/* Showroom: produtos de pronta entrega cadastrados pelo próprio vendedor (aparecem só na loja dele, com selo). */
+function gad_showroom_acoes($u){
+  if(empty($_POST['gad_sr'])||!wp_verify_nonce($_POST['_gsr']??'','gad_sr')) return '';
+  $a=sanitize_key($_POST['gad_sr']);
+  if($a==='novo'){
+    $nome=sanitize_text_field(wp_unslash($_POST['sr_nome']??'')); if($nome==='') return '<div class="ac-msg ac-erro"><b>Informe o nome do produto.</b></div>';
+    $pid=wp_insert_post(array('post_type'=>'ga_produto','post_status'=>'publish','post_title'=>$nome,'post_author'=>$u->ID));
+    if(!$pid||is_wp_error($pid)) return '<div class="ac-msg ac-erro"><b>Não foi possível cadastrar.</b></div>';
+    update_post_meta($pid,'_gad_dono',$u->ID); update_post_meta($pid,'_gad_qtd',max(1,(int)($_POST['sr_qtd']??1)));
+    $cat=sanitize_text_field(wp_unslash($_POST['sr_cat']??'')); if($cat!=='') wp_set_object_terms($pid,$cat,'ga_categoria');
+    $cod=sanitize_text_field(wp_unslash($_POST['sr_cod']??'')); if($cod!=='') update_post_meta($pid,'_gad_codigo',$cod);
+    $d=sanitize_textarea_field(wp_unslash($_POST['sr_desc']??'')); if($d!=='') wp_update_post(array('ID'=>$pid,'post_content'=>$d));
+    if(!empty($_FILES['sr_foto']['tmp_name'])&&!$_FILES['sr_foto']['error']){
+      require_once ABSPATH.'wp-admin/includes/image.php'; require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/media.php';
+      $aid=media_handle_upload('sr_foto',$pid); if(!is_wp_error($aid)) set_post_thumbnail($pid,$aid);
+    }
+    return '<div class="ac-msg ac-ok"><b>Produto de pronta entrega cadastrado e já está na sua loja.</b></div>';
+  }
+  $pid=(int)($_POST['sr_id']??0);
+  if(!$pid||(int)get_post_meta($pid,'_gad_dono',true)!==(int)$u->ID) return '';
+  if($a==='qtd'){ update_post_meta($pid,'_gad_qtd',max(0,(int)($_POST['sr_qtd']??0))); return '<div class="ac-msg ac-ok"><b>Quantidade atualizada.</b></div>'; }
+  if($a==='del'){ wp_trash_post($pid); return '<div class="ac-msg ac-ok"><b>Produto removido do showroom.</b></div>'; }
+  return '';
+}
+function gad_showroom_form($u){
+  $h='<h2 style="margin-top:22px">Showroom · pronta entrega</h2><p>Cadastre aqui os produtos que você tem em estoque na loja. Eles aparecem na sua loja online com o selo <b>PRONTA ENTREGA</b>, só para os seus clientes.</p>';
+  $h.='<form method="post" enctype="multipart/form-data">'.wp_nonce_field('gad_sr','_gsr',true,false).'<div class="ac-grid">';
+  $h.='<div><label>Nome do produto</label><input type="text" name="sr_nome" required></div>';
+  $h.='<div><label>Categoria</label><select name="sr_cat"><option value="">Escolha…</option>';
+  foreach(get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>false)) as $t) $h.='<option value="'.esc_attr($t->name).'">'.esc_html($t->name).'</option>';
+  $h.='</select></div><div><label>Código / Ref. (opcional)</label><input type="text" name="sr_cod"></div>';
+  $h.='<div><label>Quantidade em estoque</label><input type="number" min="1" name="sr_qtd" value="1"></div>';
+  $h.='<div><label>Foto</label><input type="file" name="sr_foto" accept="image/*"></div>';
+  $h.='<div style="grid-column:1/-1"><label>Descrição / medidas (opcional)</label><textarea name="sr_desc" rows="3" style="width:100%"></textarea></div></div>';
+  $h.='<p><button class="ac-btn" name="gad_sr" value="novo">Cadastrar produto</button></p></form>';
+  $ids=get_posts(array('post_type'=>'ga_produto','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','value'=>$u->ID))));
+  if($ids){
+    $h.='<h3>Meus produtos de pronta entrega ('.count($ids).')</h3><div style="overflow-x:auto"><table class="ac-tab" style="width:100%"><tr><th></th><th>Produto</th><th>Qtd.</th><th></th></tr>';
+    foreach($ids as $id){
+      $im=get_the_post_thumbnail_url($id,'thumbnail');
+      $h.='<tr><td>'.($im?'<img src="'.esc_url($im).'" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px">':'').'</td><td>'.esc_html(get_the_title($id)).'</td>';
+      $h.='<td><form method="post" style="display:flex;gap:6px">'.wp_nonce_field('gad_sr','_gsr',true,false).'<input type="hidden" name="sr_id" value="'.$id.'"><input type="number" min="0" name="sr_qtd" value="'.(int)get_post_meta($id,'_gad_qtd',true).'" style="width:70px"><button class="ac-btn ac-peq ac-sec" name="gad_sr" value="qtd">Salvar</button></form></td>';
+      $h.='<td><form method="post" onsubmit="return confirm(\'Remover este produto?\')">'.wp_nonce_field('gad_sr','_gsr',true,false).'<input type="hidden" name="sr_id" value="'.$id.'"><button class="ac-btn ac-peq ac-sec" name="gad_sr" value="del">Remover</button></form></td></tr>';
+    }
+    $h.='</table></div>';
+  }
+  return $h;
+}
