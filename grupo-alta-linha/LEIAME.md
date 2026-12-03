@@ -2,7 +2,7 @@
 
 - `ga-decoracao/` — código-fonte do plugin (v2.2.3). `ga-decoracao-v2.2.3.zip` — pronto para instalar (Plugins > Enviar plugin).
 - v2.2.3: catálogo PDF dentro do painel do vendedor: menu "Catálogos em PDF" + botão em cada categoria do Painel; escolhe categoria, marca produtos (entram na hora), layouts prontos/salvos (user meta gad_layouts), Baixar PDF. Estilo Divulgar (#FF4D00, Poppins/Roboto). Ainda não testado no site.
-- v2.2.3: fundo da capa (liso/grão/madeira) e escolha de imagem de capa (pasta ga-decoracao/assets/capas/*.jpg, as 5 capas de Natal geradas no Magnific ainda precisam ser baixadas para lá).
+- v2.2.3: fundo da capa (liso/grão/madeira) e escolha de imagem de capa (pasta ga-decoracao/assets/capas/*.jpg, as 5 capas de Natal geradas no Magnific já estão na pasta).
 - `pacotes-importacao/` — ZIPs de produtos/fotos (Catálogo > Importar). Usar: `pacote-heitor-nomes-reais-v1` (86 produtos com Ref.), `pacote-fotos-decoracao-v2-sem-genericos`, `pacote-correcao-fotos-recortadas-v1` (marcar "Trocar fotos"). Os `styllus` são de outros fornecedores; o `fotos-decoracao-v1` é antigo (recria nomes genéricos, não usar).
 
 ## Estado
