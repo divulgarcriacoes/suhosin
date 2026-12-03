@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.9.3
+ * Version: 1.9.4
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -936,3 +936,13 @@ add_action('wp_ajax_gad_toggle_cat',function(){
   $s=$on?array_values(array_unique(array_merge($s,$ids))):array_values(array_diff($s,$ids));
   update_user_meta($uid,'gad_sel',$s); wp_send_json_success(array('on'=>$on,'total'=>count($s),'ids'=>$ids));
 });
+
+/* Vendedor de decoração logado: o catálogo e a área do vendedor antigos abrem DENTRO do painel da Alta Conexão. */
+add_action('template_redirect',function(){
+  if(!is_user_logged_in()||!is_singular('page')||!class_exists('AC_Acesso')) return;
+  $u=wp_get_current_user(); if(!gad_so_deco($u)) return;
+  $po=get_queried_object(); if(!$po) return;
+  $go=in_array($po->post_name,array('catalogo-decoracao','vendedor-decoracao'),true)||has_shortcode($po->post_content,'gad_catalogo')||has_shortcode($po->post_content,'gad_vendedor');
+  if(!$go) return;
+  wp_safe_redirect(add_query_arg('aba','painel',AC_Acesso::url_painel())); exit;
+},5);

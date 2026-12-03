@@ -1,11 +1,11 @@
 # Grupo Alta Linha — plugin ga-decoracao
 
-- `ga-decoracao/` — código-fonte do plugin (v1.9.3). `ga-decoracao-v1.9.3.zip` — pronto para instalar (Plugins > Enviar plugin).
+- `ga-decoracao/` — código-fonte do plugin (v1.9.4). `ga-decoracao-v1.9.4.zip` — pronto para instalar (Plugins > Enviar plugin).
 - `pacotes-importacao/` — ZIPs de produtos/fotos (Catálogo > Importar). Usar: `pacote-heitor-nomes-reais-v1` (86 produtos com Ref.), `pacote-fotos-decoracao-v2-sem-genericos`, `pacote-correcao-fotos-recortadas-v1` (marcar "Trocar fotos"). Os `styllus` são de outros fornecedores; o `fotos-decoracao-v1` é antigo (recria nomes genéricos, não usar).
 
 ## Estado
-- v1.9.3: menu do Vasco = Minha loja + Meu perfil (completo: foto, banner, contatos, endereço, redes) + Sair; aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
-- v1.9.3: menu do vendedor de decoração = Painel (dashboard: KPIs, produtos por categoria, novidades, pronta entrega), Agenda de clientes (WhatsApp, Google Agenda), Minha loja, Meu perfil. Dados da agenda em user meta gad_agenda.
+- v1.9.4: menu do Vasco = Minha loja + Meu perfil (completo: foto, banner, contatos, endereço, redes) + Sair; aba "Minha loja de decoração" no /painel/ da Alta Conexão (sem editar o plugin dela), vendedor só de decoração (Vasco) não vê indicações/prêmios; showroom de pronta entrega (selo, quantidade, só na loja dele). Ainda NÃO instalada nem testada no site real.
+- v1.9.4: menu do vendedor de decoração = Painel (dashboard: KPIs, produtos por categoria, novidades, pronta entrega), Agenda de clientes (WhatsApp, Google Agenda), Minha loja, Meu perfil. Dados da agenda em user meta gad_agenda.
 - O site bloqueia edição de arquivos (DISALLOW_FILE_EDIT): instalar sempre por ZIP.
 
 ## Pendências
