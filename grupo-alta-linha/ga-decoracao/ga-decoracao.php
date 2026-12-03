@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.2.8
+ * Version: 2.2.9
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1090,7 +1090,7 @@ add_action('template_redirect',function(){
 .cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px;font-size:13px}.cf label{display:flex;flex-direction:column;gap:3px}.cf input[type=text],.cf select{padding:7px 9px;border:1px solid #cfc8bd;border-radius:7px;font:13px Poppins}.cf .ck{flex-direction:row;align-items:center;gap:8px}
 .cp{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.cp button{border:2px solid #e5e5e5;background:#fff;border-radius:10px;padding:3px;cursor:pointer;font:600 11px Poppins}.cp button.on{border-color:#FF4D00}.cp img{display:block;width:70px;height:98px;object-fit:cover;border-radius:7px}.cp .nn{width:70px;height:98px;display:flex;align-items:center;justify-content:center;color:#6b6560}.sv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.sv input{padding:8px 10px;border:1px solid #cfc8bd;border-radius:7px;font:13px Poppins;min-width:200px}.ok{color:#0a7d3b;font-size:13px}
 .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;font-size:12px}.ls label{position:relative;display:flex;flex-direction:column;gap:6px;border:2px solid #e5e5e5;border-radius:12px;padding:8px;cursor:pointer;background:#fff;font-weight:600}.ls label:has(input:checked){border-color:#FF4D00;background:#fff1ea}.ls img{width:100%;height:110px;object-fit:contain;border-radius:8px;background:#F7F7F7}.ls input{position:absolute;top:10px;left:10px;width:20px;height:20px;accent-color:#FF4D00}.tl{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;font-size:13px}
-.pg{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:12mm 12mm 10mm;display:flex;flex-direction:column;box-shadow:0 2px 14px rgba(0,0,0,.15);break-after:page}
+.pg{width:210mm;height:296mm;overflow:hidden;margin:16px auto;background:#fff;padding:12mm 12mm 10mm;display:flex;flex-direction:column;box-shadow:0 2px 14px rgba(0,0,0,.15);break-after:page}
 .cv{padding:0;justify-content:space-between}.cv .t{padding:16mm 16mm 0}.cv img.lg{height:22mm;width:auto}
 .cv h1{font-family:Poppins,sans-serif;font-weight:700;font-size:54pt;line-height:.95;letter-spacing:0;margin:34mm 0 6mm}.cv h1 span{display:block;color:var(--c)}.cv .sb{font-size:13pt;opacity:.85}
 .cv .b{padding:12mm 16mm;display:flex;gap:8mm;align-items:center}.cv .b img{width:30mm;height:30mm;border-radius:50%;object-fit:cover;border:2px solid #fff}.cv .b div{font-size:11pt;line-height:1.5}
@@ -1098,11 +1098,11 @@ add_action('template_redirect',function(){
 .cv.clara{background:#F7F7F7;color:#303B3E}.cv.clara .b{background:#303B3E;color:#fff}
 .cv.vermelha{background:var(--c);color:#fff}.cv.vermelha .b{background:#303B3E}.cv.vermelha h1 span{color:#fff;opacity:.85}
 .hd{display:flex;justify-content:space-between;border-bottom:2px solid var(--c);padding-bottom:4mm;margin-bottom:6mm;font-family:"Bebas Neue",sans-serif;font-size:18pt;letter-spacing:0}.hd small{font:400 9pt Poppins;color:#6b6560;align-self:flex-end}
-.gr{display:grid;gap:5mm;flex:1}.gr.c2{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,1fr)}.gr.c6{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}.gr.c9{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
-.pr{border:1px solid #e7e1d8;border-radius:3mm;padding:4mm;display:flex;flex-direction:column;position:relative;min-height:0}.pr .im{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}.pr img{max-width:100%;max-height:100%;object-fit:contain}.gr.c2 img{max-height:100mm}.gr.c6 img{max-height:62mm}.gr.c9 img{max-height:40mm}
+.gr{display:grid;gap:5mm;flex:1;min-height:0}.gr.c2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.gr.c6{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.gr.c9{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.pr{border:1px solid #e7e1d8;border-radius:3mm;padding:4mm;display:flex;flex-direction:column;position:relative;min-height:0;min-width:0;overflow:hidden}.pr .im{flex:1 1 0;position:relative;min-height:0}.pr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .pr .nb{position:absolute;top:3mm;right:3mm;background:var(--c);color:#fff;border-radius:99px;min-width:9mm;text-align:center;font:700 10pt Poppins,sans-serif;padding:1mm 3mm}.pr .zap svg{width:4mm;height:4mm;flex:none}.pr .zap{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:3mm;background:#303B3E;color:#fff!important;text-decoration:none;text-align:center;font:600 9pt Poppins,sans-serif;border-radius:99px;padding:2.2mm 3mm}.gr.c9 .zap{font-size:7.5pt;padding:1.6mm 2mm;margin-top:2mm}.pr h3{font-family:Poppins,sans-serif;font-weight:700;font-size:17pt;margin:3mm 0 0;letter-spacing:0}.gr.c9 h3{font-size:13pt}.pr p{margin:1mm 0 0;font-size:9pt;color:#6b6560}.pr .pe{position:absolute;top:3mm;left:3mm;background:#0a7d3b;color:#fff;border-radius:99px;font-size:8pt;font-weight:600;padding:1mm 3mm}
 .ft{margin-top:5mm;border-top:1px solid #e7e1d8;padding-top:3mm;font-size:8.5pt;color:#444;line-height:1.5}
-@page{size:A4;margin:0}@media print{body{background:#fff}.bar,.box{display:none!important}.pg{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4;margin:0}@media print{.pg:last-child{break-after:auto}body{background:#fff}.bar,.box{display:none!important}.pg{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body><div class="bar"><b>Catálogo · '.esc_html($cat).'</b><button onclick="gadPrint()">Baixar PDF</button><span style="font-size:12px;color:#d9d4cb">Na janela que abrir, escolha “Salvar como PDF” em Destino.</span></div>
 <div class="box"><h4>Layouts salvos</h4><div class="lay" id="lays"></div>
 <div class="cf"><label>Modelo da capa<select id="f-capa"><option value="escura">Escura</option><option value="clara">Clara</option><option value="vermelha">Colorida</option></select></label>
