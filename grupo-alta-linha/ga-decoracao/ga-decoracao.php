@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -586,9 +586,9 @@ function gad_diretor_corpo($embed=false){
 .gdm h1{font-size:44px;line-height:1;margin:18px 0 4px;color:var(--k)}.gdm .sub{color:var(--m);margin:0 0 16px}
 .gdm h2{font-size:28px;margin:0 0 12px;display:flex;align-items:center;gap:10px}.gdm h2:before{content:"";width:5px;height:24px;background:var(--r);border-radius:3px}
 .gdm .ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.gdm .k{background:#fff;border:1px solid var(--l);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}.gdm .k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r)}
-.gdm .k b{display:block;font-size:48px;line-height:1;color:var(--k)}.gdm .k span{display:block;margin-top:6px;color:var(--m);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}.gdm .k small{color:var(--m)}
-.gdm .k.d{background:linear-gradient(135deg,#141414,#2b1a14)}.gdm .k.d b{color:#fff}.gdm .k.d span,.gdm .k.d small{color:#d9d4cb}
+.gdm .k{background:rgba(20,20,20,.92);border:1px solid #2a2a2a;border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;color:#fff}.gdm .k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r)}
+.gdm .k b{display:block;font-size:48px;line-height:1;color:#fff}.gdm .k span{display:block;margin-top:6px;color:#d9d4cb;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}.gdm .k small{color:#d9d4cb}
+.gdm .k.d{background:linear-gradient(135deg,#B71C22,#7a1015);border-color:#B71C22}.gdm .k.d b{color:#fff}.gdm .k.d span,.gdm .k.d small{color:#d9d4cb}
 .gdm .acts{margin:16px 0}.gdm .acts a{margin-right:6px}
 .gdm .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start;margin-top:6px}@media(max-width:1100px){.gdm .g2{grid-template-columns:1fr}}
 .gdm .bx{background:#fff;border:1px solid var(--l);border-radius:14px;padding:18px;min-width:0;overflow-x:auto}
@@ -596,7 +596,7 @@ function gad_diretor_corpo($embed=false){
 .gdm table{width:100%;border-collapse:collapse}.gdm th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--m);padding:8px;border-bottom:2px solid var(--l)}.gdm td{padding:10px 8px;border-bottom:1px solid var(--l);vertical-align:middle}.gdm td.n{font-size:26px;text-align:center}.gdm td small{color:var(--m)}
 .gdm .ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--l);align-items:center}.gdm .ev:first-of-type{border-top:0}.gdm .ev .dt{flex:0 0 54px;text-align:center;background:var(--k);color:#fff;border-radius:10px;padding:6px 0}.gdm .ev .dt b{display:block;font-size:26px;line-height:1}.gdm .ev .dt span{font-size:10px;text-transform:uppercase;letter-spacing:.1em}
 .gdm .nv{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.gdm .nv figure{flex:0 0 130px;margin:0;font-size:12px;background:#fff;border:1px solid var(--l);border-radius:12px;padding:8px}.gdm .nv img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.gdm .nv figcaption{margin-top:6px;font-weight:600}
-</style><div class="gdm'.($embed?'':' wrap').'">'.($embed?'':'<h1>Painel do Diretor · Alta Linha</h1>').'<p class="sub">Visão geral do catálogo de decoração, das lojas dos vendedores e da agenda.</p>';
+</style><div class="gdm'.($embed?'':' wrap').'">'.($embed?'':'<h1>Painel do Diretor · Alta Linha</h1>').'<p class="sub" style="'.($embed?'font-size:15px;margin-top:0':'').'">Visão geral do catálogo de decoração, das lojas dos vendedores e da agenda.</p>';
   echo '<div class="ks">'.$k('Produtos no catálogo',$np,'',true).$k('Categorias',count($cn)).$k('Novidades (14 dias)',$nov).$k('Vendedores',count($vs),'Prime '.$un_n['prime'].' · Móveis '.$un_n['moveis']).$k('Lojas ativas',$lojas,'com produtos selecionados').$k('Pronta entrega',$pe_tot,'unidades nos showrooms').$k('Compromissos',$ev7,'nos próximos 7 dias',true).'</div>';
   if(current_user_can('manage_options')) echo '<p class="acts"><a class="button button-primary" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-importar')).'">Importar catálogo</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-pdf')).'">Importar PDF</a> <a class="button" href="'.esc_url(admin_url('post-new.php?post_type=ga_produto')).'">Novo produto</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto')).'">Gerenciar produtos</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-vendedores')).'">Vendedores</a></p>';
   echo '<div class="g2"><div class="bx"><h2>Produtos por categoria</h2>';
@@ -734,7 +734,7 @@ function gad_ac_encaixa($html){
       if(preg_match('/<section class="acp-banner".*?<\/section>/s',$html,$bm)) $banner=$bm[0];
       if($banner!=='') $cab='';
     }
-    $painel=$banner.'<section class="acp-card">'.$cab.'<div class="acp-corpo">'.$c.'</div></section>';
+    $painel=(!$so&&isset($ond)&&$ond)?'<div style="padding-top:22px">'.$c.'</div>':$banner.'<section class="acp-card">'.$cab.'<div class="acp-corpo">'.$c.'</div></section>';
     $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
   }catch(\Throwable $e){}
   return $html;
