@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 1.8.4
+ * Version: 1.9.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -675,25 +675,27 @@ function gad_ac_encaixa($html){
     $u=wp_get_current_user(); $so=gad_so_deco($u);
     $aba=isset($_GET['aba'])?sanitize_key(wp_unslash($_GET['aba'])):'';
     $base=class_exists('AC_Acesso')?AC_Acesso::url_painel():home_url('/painel/');
-    $no_perfil=$so&&$aba==='perfil';
-    $on=($so&&!$no_perfil)||($aba==='minha_loja');
-    $perfil='<a href="'.esc_url(add_query_arg('aba','perfil',$base)).'" class="'.($no_perfil?'on':'').'"><span class="acp-nav-l">Meu perfil</span></a>';
-    $item='<a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">Minha loja de decoração</span></a>';
+    $link=function($k,$lb,$on) use($base){ return '<a href="'.esc_url(add_query_arg('aba',$k,$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">'.esc_html($lb).'</span></a>'; };
     if($so){
-      /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. Menu = Minha loja + Sair. */
-      $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($item,$perfil){
-        $sair='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
-        return $m[1].'<div class="acp-nav-t">Minha loja</div>'.$item.$perfil.$sair.$m[2]; },$html,1);
+      /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. */
+      $tabs=array('painel'=>'Painel','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','perfil'=>'Meu perfil');
+      $cur=isset($tabs[$aba])?$aba:'painel';
+      $menu='<div class="acp-nav-t">Vendedor Decoração</div>'; foreach($tabs as $k=>$lb) $menu.=$link($k,$lb,$k===$cur);
+      $menu.='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
+      $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($menu){ return $m[1].$menu.$m[2]; },$html,1);
+      if($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
+      $t=$tabs[$cur];
     }else{
+      $on=($aba==='minha_loja'); $item=$link('minha_loja','Minha loja de decoração',$on);
       if($on) $html=preg_replace_callback('/<nav class="acp-nav".*?<\/nav>/s',function($m){ return str_replace(' class="on"',' class=""',$m[0]); },$html,1);
       $n=0;
       $html=preg_replace_callback('/<a href="[^"]*aba=carteira[^"]*"[^>]*>.*?<\/a>/s',function($m) use($item){ return $m[0].$item; },$html,1,$n);
       if(!$n) $html=preg_replace_callback('/<a href="[^"]*wp-login[^"]*action=logout[^"]*"/s',function($m) use($item){ return $item.$m[0]; },$html,1);
+      if(!$on) return $html;
+      $c=gad_painel_vendedor($u); $t='Minha loja de decoração';
     }
-    if($no_perfil||$on){
-      $painel=$no_perfil?'<section class="acp-card"><header><h3>Meu perfil</h3></header><div class="acp-corpo">'.gad_perfil_form($u).'</div></section>':'<section class="acp-card"><header><h3>Minha loja de decoração</h3></header><div class="acp-corpo">'.gad_painel_vendedor($u).'</div></section>';
-      $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
-    }
+    $painel='<section class="acp-card"><header><h3>'.esc_html($t).'</h3></header><div class="acp-corpo">'.$c.'</div></section>';
+    $html=preg_replace_callback('/(<main class="acp-main[^"]*"[^>]*>).*?(<\/main>)/s',function($m) use($painel){ return $m[1].$painel.$m[2]; },$html,1);
   }catch(\Throwable $e){}
   return $html;
 }
@@ -761,4 +763,136 @@ function gad_perfil_form($u){
   foreach(gad_campos() as $k=>$lb) $h.='<div><label>'.esc_html($lb).'</label><input type="text" name="gad_'.$k.'" value="'.esc_attr(get_user_meta($u->ID,'gad_'.$k,true)).'"></div>';
   $h.='</div><p><button class="ac-btn" name="gad_perfil" value="1">Salvar perfil</button></p></form></div>';
   return $h;
+}
+
+/* ===== Dashboard + Agenda do vendedor de decoração ===== */
+function gad_dash_css(){ return '<style>
+.gd{--r:#B71C22;--k:#141414;--m:#6b6560;--l:#e7e1d8}
+.gd h2{margin:26px 0 10px;font-size:20px}.gd h3{margin:0 0 8px}
+.gd-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.gd-k div{background:#fff;border:1px solid var(--l);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.gd-k b{display:block;font-size:30px;line-height:1.1;color:var(--k)}.gd-k span{color:var(--m);font-size:13px}
+.gd-k div:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r)}
+.gd-k .v{background:var(--k)}.gd-k .v b,.gd-k .v span{color:#fff}
+.gd-2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.gd-2{grid-template-columns:1fr}}
+.gd-box{background:#fff;border:1px solid var(--l);border-radius:12px;padding:16px;min-width:0}
+.gd-bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}.gd-bar>a,.gd-bar>span{flex:0 0 150px;color:var(--k);text-decoration:none;font-weight:600}
+.gd-t{flex:1;height:16px;background:#f1ece4;border-radius:99px;overflow:hidden;position:relative}.gd-t i{display:block;height:100%;background:#e0b9bb;border-radius:99px}.gd-t u{position:absolute;left:0;top:0;height:100%;background:var(--r);border-radius:99px}
+.gd-bar em{font-style:normal;flex:0 0 78px;text-align:right;color:var(--m);font-size:13px}
+.gd details{border-top:1px solid var(--l);padding:8px 0}.gd summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.gd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.gd-g figure{margin:0;font-size:11px;line-height:1.25;position:relative}.gd-g img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--l);border-radius:8px;display:block}
+.gd-n{position:absolute;top:4px;left:4px;background:var(--r);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:2px 7px}
+.gd-s{background:#0a7d3b}
+.gd-ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--l);align-items:flex-start}.gd-ev:first-of-type{border-top:0}
+.gd-dt{flex:0 0 58px;text-align:center;background:var(--k);color:#fff;border-radius:10px;padding:6px 0}.gd-dt b{display:block;font-size:22px;line-height:1}.gd-dt span{font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.gd-ev.hoje .gd-dt{background:var(--r)}.gd-ev.ok{opacity:.55}
+.gd-ev p{margin:2px 0;font-size:13px;color:var(--m)}.gd-ev strong{font-size:15px}
+.gd-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gd-a form{display:inline}
+.gd-tag{display:inline-block;background:#f1ece4;border-radius:99px;font-size:11px;padding:2px 9px;margin-left:6px;color:var(--k)}
+.gd-al{background:#fff4e5;border:1px solid #f0c987;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
+</style>'; }
+function gad_agenda_tipos(){ return array('Visita ao showroom','Medição no local','Apresentação de orçamento','Entrega / montagem','Retorno de cliente','Outro'); }
+function gad_agenda_get($uid){ $a=get_user_meta($uid,'gad_agenda',true); return is_array($a)?$a:array(); }
+function gad_agenda_ts($e){ return strtotime($e['data'].' '.($e['hora']?:'00:00')); }
+function gad_agenda_acoes($u){
+  if(empty($_POST['gad_ag'])||!wp_verify_nonce($_POST['_gag']??'','gad_ag')) return '';
+  $a=gad_agenda_get($u->ID); $acao=sanitize_key($_POST['gad_ag']);
+  if($acao==='novo'){
+    $cli=sanitize_text_field(wp_unslash($_POST['ag_cli']??'')); $data=sanitize_text_field($_POST['ag_data']??''); $hora=sanitize_text_field($_POST['ag_hora']??'');
+    if($cli===''||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$data)) return '<div class="ac-msg ac-erro"><b>Informe o cliente e a data.</b></div>';
+    if($hora!==''&&!preg_match('/^\d{2}:\d{2}$/',$hora)) $hora='';
+    $tipos=gad_agenda_tipos(); $tp=sanitize_text_field(wp_unslash($_POST['ag_tipo']??'')); if(!in_array($tp,$tipos,true)) $tp=$tipos[0];
+    $aviso='';
+    foreach($a as $e){ if($e['st']==='agendado'&&$e['data']===$data&&$hora!==''&&$e['hora']===$hora) $aviso=' <br>Atenção: você já tinha "'.esc_html($e['cli']).'" nesse mesmo horário.'; }
+    $a[]=array('id'=>wp_generate_password(8,false),'cli'=>$cli,'tel'=>sanitize_text_field($_POST['ag_tel']??''),'data'=>$data,'hora'=>$hora,'tipo'=>$tp,'obs'=>sanitize_textarea_field(wp_unslash($_POST['ag_obs']??'')),'st'=>'agendado');
+    update_user_meta($u->ID,'gad_agenda',$a);
+    return '<div class="ac-msg ac-ok"><b>Agendamento salvo.</b>'.$aviso.'</div>';
+  }
+  $id=sanitize_text_field($_POST['ag_id']??''); $n=array();
+  foreach($a as $e){
+    if($e['id']!==$id){ $n[]=$e; continue; }
+    if($acao==='ok'){ $e['st']='concluido'; $n[]=$e; } elseif($acao==='cancela'){ $e['st']='cancelado'; $n[]=$e; } elseif($acao==='volta'){ $e['st']='agendado'; $n[]=$e; }
+  }
+  update_user_meta($u->ID,'gad_agenda',array_values($n));
+  return '<div class="ac-msg ac-ok"><b>Agenda atualizada.</b></div>';
+}
+function gad_agenda_link_wa($u,$e){
+  $n=preg_replace('/\D+/','',(string)$e['tel']); if(!$n) return ''; if(strlen($n)<=11) $n='55'.$n;
+  $txt='Olá '.$e['cli'].'! Aqui é '.$u->display_name.' da Alta Linha. Confirmando nosso encontro ('.$e['tipo'].') em '.date_i18n('d/m/Y',strtotime($e['data'])).($e['hora']?' às '.$e['hora']:'').'. Tudo certo?';
+  return 'https://wa.me/'.$n.'?text='.rawurlencode($txt);
+}
+function gad_agenda_link_cal($e){
+  $ini=gmdate('Ymd',strtotime($e['data'])).($e['hora']?'T'.str_replace(':','',$e['hora']).'00':''); 
+  if($e['hora']){ $fim=gmdate('Ymd\THis',strtotime($e['data'].' '.$e['hora'].' +1 hour')); } else { $fim=gmdate('Ymd',strtotime($e['data'].' +1 day')); }
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='.rawurlencode($e['tipo'].' - '.$e['cli']).'&dates='.$ini.'/'.$fim.'&details='.rawurlencode($e['obs']);
+}
+function gad_agenda_item($u,$e,$base){
+  $ts=gad_agenda_ts($e); $hoje=(date_i18n('Y-m-d')===$e['data']); $cls='gd-ev'.($hoje&&$e['st']==='agendado'?' hoje':'').($e['st']!=='agendado'?' ok':'');
+  $h='<div class="'.$cls.'"><div class="gd-dt"><b>'.esc_html(date_i18n('d',$ts)).'</b><span>'.esc_html(date_i18n('M',$ts)).'</span></div><div style="min-width:0"><strong>'.esc_html($e['cli']).'</strong><span class="gd-tag">'.esc_html($e['tipo']).'</span>'.($e['st']!=='agendado'?'<span class="gd-tag">'.($e['st']==='concluido'?'concluído':'cancelado').'</span>':'');
+  $h.='<p>'.($e['hora']?esc_html($e['hora']).' · ':'').esc_html(date_i18n('l, d/m/Y',$ts)).($e['tel']?' · '.esc_html($e['tel']):'').'</p>'.($e['obs']!==''?'<p>'.nl2br(esc_html($e['obs'])).'</p>':'');
+  $h.='<div class="gd-a">';
+  if($e['st']==='agendado'){
+    if($w=gad_agenda_link_wa($u,$e)) $h.='<a class="ac-btn ac-peq" style="text-decoration:none" target="_blank" rel="noopener" href="'.esc_url($w).'">Confirmar no WhatsApp</a>';
+    $h.='<a class="ac-btn ac-peq ac-sec" style="text-decoration:none" target="_blank" rel="noopener" href="'.esc_url(gad_agenda_link_cal($e)).'">Google Agenda</a>';
+    foreach(array('ok'=>'Concluir','cancela'=>'Cancelar') as $k=>$lb) $h.='<form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<input type="hidden" name="ag_id" value="'.esc_attr($e['id']).'"><button class="ac-btn ac-peq ac-sec" name="gad_ag" value="'.$k.'">'.$lb.'</button></form>';
+  } else $h.='<form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<input type="hidden" name="ag_id" value="'.esc_attr($e['id']).'"><button class="ac-btn ac-peq ac-sec" name="gad_ag" value="volta">Reabrir</button></form>';
+  return $h.'</div></div></div>';
+}
+function gad_agenda_painel($u,$base){
+  $msg=gad_agenda_acoes($u); $a=gad_agenda_get($u->ID); usort($a,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
+  $hoje=date_i18n('Y-m-d'); $prox=array(); $pas=array(); $hj=0;
+  foreach($a as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } else $pas[]=$e; }
+  $h=gad_dash_css().'<div class="gd">'.$msg;
+  $h.='<div class="gd-k"><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div><div><b>'.count($prox).'</b><span>Próximos agendados</span></div><div><b>'.count(array_filter($a,function($e){return $e['st']==='concluido';})).'</b><span>Atendimentos concluídos</span></div></div>';
+  $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Novo agendamento</h3><form method="post">'.wp_nonce_field('gad_ag','_gag',true,false).'<div class="ac-grid">';
+  $h.='<div><label>Cliente</label><input type="text" name="ag_cli" required></div><div><label>WhatsApp / telefone</label><input type="text" name="ag_tel" placeholder="(15) 9...."></div>';
+  $h.='<div><label>Data</label><input type="date" name="ag_data" required value="'.esc_attr($hoje).'"></div><div><label>Hora</label><input type="time" name="ag_hora"></div>';
+  $h.='<div style="grid-column:1/-1"><label>Tipo</label><select name="ag_tipo">'; foreach(gad_agenda_tipos() as $t) $h.='<option>'.esc_html($t).'</option>'; $h.='</select></div>';
+  $h.='<div style="grid-column:1/-1"><label>Observações (ambiente, produtos de interesse…)</label><textarea name="ag_obs" rows="3" style="width:100%"></textarea></div></div><p><button class="ac-btn" name="gad_ag" value="novo">Agendar</button></p></form></div>';
+  $h.='<div class="gd-box"><h3>Próximos compromissos</h3>';
+  if($prox){ foreach($prox as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p style="color:var(--m)">Nenhum compromisso à frente. Que tal chamar um cliente para visitar o showroom?</p>';
+  $h.='</div></div>';
+  if($pas){ $h.='<h2>Histórico</h2><div class="gd-box">'; foreach(array_slice(array_reverse($pas),0,15) as $e) $h.=gad_agenda_item($u,$e,$base); $h.='</div>'; }
+  return $h.'</div>';
+}
+function gad_dash_painel($u,$base){
+  $meu=$u->ID; $sel=array_filter(array_map('intval',(array)get_user_meta($meu,'gad_sel',true))); $selk=array_flip($sel);
+  $ids=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'date','order'=>'DESC'));
+  $cats=array(); $novos=array(); $pe=array(); $corte=strtotime('-14 days'); $nn=0; $total=0;
+  foreach($ids as $id){
+    $dono=(int)get_post_meta($id,'_gad_dono',true); if($dono&&$dono!==(int)$meu) continue; $total++;
+    $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros';
+    if(!isset($cats[$cn])) $cats[$cn]=array('n'=>0,'m'=>0,'p'=>array());
+    $cats[$cn]['n']++; if(isset($selk[$id])||$dono) $cats[$cn]['m']++; $cats[$cn]['p'][]=$id;
+    $isn=(get_post_time('U',false,$id)>=$corte); if($isn){ $nn++; } if(count($novos)<8) $novos[]=$id;
+    if($dono) $pe[]=$id;
+  }
+  uasort($cats,function($a,$b){ return $b['n']<=>$a['n']; });
+  $max=1; foreach($cats as $c) $max=max($max,$c['n']);
+  $un=0; foreach($pe as $id) $un+=(int)get_post_meta($id,'_gad_qtd',true);
+  $ag=gad_agenda_get($meu); $hoje=date_i18n('Y-m-d'); $hj=0; $prox=array();
+  foreach($ag as $e){ if($e['st']==='agendado'&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
+  usort($prox,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
+  $h=gad_dash_css().'<div class="gd"><p style="margin:0 0 14px;font-size:16px">Olá, <b>'.esc_html(strtok($u->display_name,' ')).'</b>! Aqui está o panorama de hoje, '.esc_html(date_i18n('l, d \d\e F')).'.</p>';
+  $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b>'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.$un.'</b><span>Unidades em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
+  $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja. Clique para ver os produtos.</p>';
+  foreach($cats as $cn=>$c){
+    $h.='<details><summary><div class="gd-bar" style="width:100%;margin:0"><span>'.esc_html($cn).'</span><div class="gd-t"><i style="width:'.round($c['n']/$max*100).'%"></i><u style="width:'.round($c['m']/$max*100).'%"></u></div><em>'.$c['m'].' / '.$c['n'].'</em></div></summary><div class="gd-g">';
+    foreach(array_slice($c['p'],0,24) as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $d=(int)get_post_meta($id,'_gad_dono',true);
+      $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':($d?'<span class="gd-n gd-s">PRONTA</span>':'')).'<figcaption>'.esc_html(get_the_title($id)).'</figcaption></figure>'; }
+    if(count($c['p'])>24) $h.='<p style="grid-column:1/-1;font-size:12px;color:var(--m)">+ '.(count($c['p'])-24).' no catálogo completo.</p>';
+    $h.='</div></details>';
+  }
+  $h.='<p style="margin:12px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(home_url('/catalogo-decoracao/')).'">Selecionar produtos</a></p></div>';
+  $h.='<div><div class="gd-box"><h3>Agenda — próximos</h3>';
+  if($prox){ foreach(array_slice($prox,0,4) as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p style="color:var(--m)">Sem compromissos marcados.</p>';
+  $h.='<p style="margin:10px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','agenda',$base)).'">Abrir agenda</a></p></div>';
+  $h.='<div class="gd-box" style="margin-top:16px"><h3>Pronta entrega (showroom)</h3>';
+  if($pe){ foreach($pe as $id){ $q=(int)get_post_meta($id,'_gad_qtd',true); $h.='<div class="gd-bar" style="margin:4px 0"><span style="flex:1;font-weight:500">'.esc_html(get_the_title($id)).'</span><em style="color:'.($q<=1?'#b71c22':'#0a7d3b').';font-weight:700">'.$q.' un.'.($q<=1?' · acabando':'').'</em></div>'; } }
+  else $h.='<p style="color:var(--m)">Nada cadastrado ainda. Cadastre em "Minha loja de decoração".</p>';
+  $h.='</div></div></div>';
+  $h.='<h2>Novidades no catálogo</h2><div class="gd-box"><div class="gd-g" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">';
+  foreach($novos as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $cod=get_post_meta($id,'_gad_codigo',true); $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':'').'<figcaption><b>'.esc_html(get_the_title($id)).'</b>'.($cod?'<br>Ref. '.esc_html($cod):'').'</figcaption></figure>'; }
+  return $h.'</div></div></div>';
 }
