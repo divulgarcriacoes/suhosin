@@ -62,3 +62,6 @@ Box 'Pronta entrega (showroom)' do painel do vendedor lista também 'Estoque da 
 
 ### v2.5.12
 Painel do vendedor: 1º grupo 'Produtos em estoque' dentro de 'Produtos por categoria' (aberto), com os produtos do estoque da matriz e botão + Colocar na loja. Contador 'Selecionados' conta produtos distintos.
+
+### v2.5.13
+Estoque geral (painel da diretoria) em sanfona (fechada por padrão).
