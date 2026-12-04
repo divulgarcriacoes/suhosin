@@ -1,8 +1,9 @@
 # Grupo Alta Linha — plugin ga-decoracao
 
-- `ga-decoracao/` — código-fonte do plugin (v2.5.5). `ga-decoracao-v2.5.5.zip` — pronto para instalar (Plugins > Enviar plugin).
-- v2.5.5: caixa "Estoque" no produto (Em estoque + quantidade que abre ao marcar; metas _gad_estoque e _gad_estoque_qtd) e selo "EM ESTOQUE · N un." na loja. NÃO testado no site.
-- v2.5.5: botão "+ Importar capa" no catálogo (envia JPG/PNG/WEBP, fica salva na lista do vendedor, meta gad_capas_up, funciona também no link público); foto do card do vendedor (.vd img) sem recorte (contain). corrigido: botão Importar capa agora clica. NÃO testado no site.
+- `ga-decoracao/` — código-fonte do plugin (v2.5.6). `ga-decoracao-v2.5.6.zip` — pronto para instalar (Plugins > Enviar plugin).
+- v2.5.6: "Estoque geral" no painel da diretoria (aba Decoração do /painel/ E no Painel de cada vendedor de decoração; qualquer vendedor pode editar, não só diretor): lista todos os produtos, busca, filtro por categoria e "só em estoque"; marcar abre a quantidade e salva na hora (ajax gad_estoque_set); vale para todos os vendedores. NÃO testado no site.
+- v2.5.6: caixa "Estoque" no produto (Em estoque + quantidade que abre ao marcar; metas _gad_estoque e _gad_estoque_qtd) e selo "EM ESTOQUE · N un." na loja. NÃO testado no site.
+- v2.5.6: botão "+ Importar capa" no catálogo (envia JPG/PNG/WEBP, fica salva na lista do vendedor, meta gad_capas_up, funciona também no link público); foto do card do vendedor (.vd img) sem recorte (contain). corrigido: botão Importar capa agora clica. NÃO testado no site.
 - v2.5.2: catálogo PDF dentro do painel do vendedor: menu "Catálogos em PDF" + botão em cada categoria do Painel; escolhe categoria, marca produtos (entram na hora), layouts prontos/salvos (user meta gad_layouts), Baixar PDF. Estilo Divulgar (#FF4D00, Poppins/Roboto). Ainda não testado no site.
 - v2.5.2: barra de progresso e botão "Enviando…" ao confirmar a visita na loja (testado com Playwright).
 - v2.5.2: campos dos formulários do painel do vendedor modernizados (data, hora em lista de 30 em 30 min, listas, foco laranja).
