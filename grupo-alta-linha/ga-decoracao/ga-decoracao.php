@@ -763,12 +763,12 @@ function gad_ac_encaixa($html){
     $link=function($k,$lb,$on) use($base){ return '<a href="'.esc_url(add_query_arg('aba',$k,$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">'.esc_html($lb).'</span></a>'; };
     if($so){
       /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. */
-      $tabs=array('painel'=>'Painel','catalogo'=>'Catálogos em PDF','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','perfil'=>'Meu perfil');
+      $tabs=array('painel'=>'Painel','catalogo'=>'Catálogos em PDF','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','estoque'=>'Estoque geral','perfil'=>'Meu perfil');
       $cur=isset($tabs[$aba])?$aba:'painel';
       $menu='<div class="acp-nav-t">Vendedor Decoração</div>'; foreach($tabs as $k=>$lb) $menu.=$link($k,$lb,$k===$cur);
       $menu.='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
       $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($menu){ return $m[1].$menu.$m[2]; },$html,1);
-      if($cur==='catalogo') $c=gad_catalogo_painel($u,$base); elseif($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
+      if($cur==='catalogo') $c=gad_catalogo_painel($u,$base); elseif($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='estoque'){ ob_start(); gad_estoque_box(); $c=ob_get_clean(); } elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
       $t=$tabs[$cur];
     }else{
       $dir=current_user_can('ac_ver_tudo'); $ond=($dir&&$aba==='decoracao');
@@ -1019,6 +1019,8 @@ function gad_dash_painel($u,$base){
   $h.='<div><div class="gd-box"><h3>Agenda — próximos</h3>';
   if($prox){ foreach(array_slice($prox,0,4) as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p class="gd-vz">Sem compromissos marcados.</p>';
   $h.='<p style="margin:10px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','agenda',$base)).'">Abrir agenda</a></p></div>';
+  $ne=count(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_estoque','meta_value'=>'1')));
+  $h.='<div class="gd-box" style="margin-top:16px"><h3>Estoque geral</h3><p style="margin:0 0 10px"><b>'.$ne.'</b> produto(s) marcados em estoque. Vale para todos os vendedores.</p><p style="margin:0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','estoque',$base)).'">Abrir estoque</a></p></div>';
   $h.='<div class="gd-box" style="margin-top:16px"><h3>Pronta entrega (showroom)</h3>';
   if($pe) $h.='<p style="margin:0 0 10px"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg(array('aba'=>'catalogo','cat'=>array('Pronta entrega')),$base)).'">📄 Catálogo da pronta entrega</a></p>';
   if($pe){ foreach($pe as $id){ $q=(int)get_post_meta($id,'_gad_qtd',true); $h.='<div class="gd-pe"><span>'.esc_html(get_the_title($id)).'</span><em style="color:'.($q<=1?'#b71c22':'#0a7d3b').'">'.$q.' un.'.($q<=1?' · acabando':'').'</em></div>'; } }
@@ -1034,7 +1036,6 @@ document.querySelectorAll(".gd-add").forEach(function(b){b.onclick=function(){va
 document.querySelectorAll(".gd-all").forEach(function(b){b.onclick=function(){var d=b.closest("details"),on=b.dataset.on==="1";b.disabled=true;post({action:"gad_toggle_cat",n:N,cat:d.dataset.cat,on:on?"1":"0"},function(r){(r.ids||[]).forEach(function(id){document.querySelectorAll(".gd-add[data-p=\""+id+"\"]").forEach(function(x){x.classList.toggle("on",on)})});recount();b.disabled=false})}});
 var q=document.getElementById("gd-q");if(q)q.oninput=function(){var t=q.value.toLowerCase().trim();document.querySelectorAll(".gd details[data-cat]").forEach(function(d){var v=0;d.querySelectorAll("figure").forEach(function(f){var ok=!t||(f.dataset.t||"").indexOf(t)>-1;f.style.display=ok?"":"none";if(ok)v++});d.style.display=v?"":"none";if(t&&v)d.open=true})};
 })();</script>';
-  ob_start(); gad_estoque_box(); $h.='<h2>Estoque</h2>'.ob_get_clean();
   return $h.'</div></div></div>';
 }
 

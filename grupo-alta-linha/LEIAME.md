@@ -37,3 +37,6 @@
 - Catálogos de fornecedores (25 PDFs) foram enviados ao Drive em 03/12; só o Herval (Estofados_Catalogo_2026) traz camas/cabeceiras. Categoria Camas tem apenas 6 produtos publicados.
 - QR code (mapa ou loja online?), ícones de categoria (Magnific, enviar SVGs).
 - Conferir se o Vasco aparece onde não deve no painel da diretoria da Alta Conexão.
+
+### v2.5.6 (ajuste de lugar)
+Estoque geral: card "Estoque geral" na coluna da direita do painel do vendedor (acima de Pronta entrega) e item "Estoque geral" no menu da esquerda, que abre a tabela. Na diretoria continua no fim da página Decoração.
