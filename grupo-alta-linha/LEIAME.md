@@ -72,6 +72,9 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
 
+### v2.5.26
+- Painel do diretor: primeira linha "Pronta entrega" (showrooms + estoque da matriz) em Produtos por categoria.
+
 ### v2.5.25
 - Painel do diretor: clicar na barra vermelha de cada categoria abre os produtos (foto, nome, selo Em estoque e preço; admin clica no nome para editar).
 

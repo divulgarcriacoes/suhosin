@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.25
+ * Version: 2.5.26
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -621,6 +621,12 @@ function gad_diretor_corpo($embed=false){
   $sem=count($vs)-$lojas;
   gad_estoque_box();
   echo '<div class="g2"><div class="bx"><h2>'.$ic($I_bar).'Produtos por categoria <small>('.count($cn).' categorias)</small></h2>';
+  $pron=array_values(array_unique(array_merge((array)$pe_ids,get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_estoque','meta_value'=>'1')))));
+  if($pron){ usort($pron,function($a,$b){ return strcasecmp(get_the_title($a),get_the_title($b)); });
+    echo '<details class="dcat"><summary><div class="br"><span>Pronta entrega</span><div class="t"><i style="width:100%;background:linear-gradient(90deg,#0a7d3b,#16a34a)"></i></div><em>'.count($pron).'</em></div></summary><div class="dg">';
+    foreach($pron as $pid){ $im=get_the_post_thumbnail_url($pid,'thumbnail'); $ed=current_user_can('manage_options')?get_edit_post_link($pid,'raw'):''; $dn=(int)get_post_meta($pid,'_gad_dono',true); $dq=(int)get_post_meta($pid,'_gad_qtd',true);
+      echo '<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').($dn?'<span class="gd-e">SHOWROOM'.($dq?' · '.$dq.' un.':'').'</span>':gad_selo_est($pid)).'<figcaption>'.($ed?'<a href="'.esc_url($ed).'" target="_blank" style="color:inherit;text-decoration:none">':'').esc_html(get_the_title($pid)).($ed?'</a>':'').'</figcaption>'.gad_preco_html($pid).'</figure>'; }
+    echo '</div></details>'; }
   foreach($cn as $nm=>$q){
     echo '<details class="dcat"><summary><div class="br"><span>'.esc_html($nm).'</span><div class="t"><i style="width:'.round($q/$max*100).'%"></i></div><em>'.$q.'</em></div></summary><div class="dg">';
     $pp=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_query'=>$semdono,'tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'name','terms'=>$nm))));
