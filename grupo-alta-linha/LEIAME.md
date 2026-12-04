@@ -47,3 +47,6 @@ Tabela do Estoque geral ganhou coluna **Marca** (editável, salva na hora) e fil
 
 ### v2.5.7
 Mesmo conteúdo do 2.5.6 final (estoque só no painel geral + marca + selo nos cards do vendedor); só trocou o número para não confundir com os ZIPs anteriores.
+
+### v2.5.8
+Card do painel do vendedor: 'Produtos em pronta entrega' (conta produtos, não unidades).
