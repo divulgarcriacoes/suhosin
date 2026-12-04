@@ -72,6 +72,9 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
 
+### v2.5.22
+- Loja do vendedor: clicar na foto do produto abre ampliada (foto grande, fecha clicando fora, no X ou Esc).
+
 ### v2.5.21
 - Selos (nº e Pronta entrega/Em estoque) sempre na frente da foto no catálogo PDF.
 
