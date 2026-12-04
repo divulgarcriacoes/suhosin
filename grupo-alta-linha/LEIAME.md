@@ -44,3 +44,6 @@ Estoque geral: card "Estoque geral" na coluna da direita do painel do vendedor (
 ### v2.5.6 (marca no estoque)
 Tabela do Estoque geral ganhou coluna **Marca** (editável, salva na hora) e filtro por marca. Meta `_gad_marca` (uso interno; NUNCA exibida no site público). Na 1ª abertura do painel, `gad_marcas_aplicar()` preenche as marcas a partir de `ga-decoracao/marcas.csv` (1.309 produtos, gerado dos ZIPs por fornecedor; produtos dos pacotes heitor/fotos-decoracao/correção ficam sem marca). Também há campo "Marca" na edição do produto. NÃO testado no site.
 - v2.5.6: selo verde 'EM ESTOQUE · N un.' (canto direito) nos cards do painel do vendedor (categorias e novidades), ao montar a loja. NÃO testado.
+
+### v2.5.7
+Mesmo conteúdo do 2.5.6 final (estoque só no painel geral + marca + selo nos cards do vendedor); só trocou o número para não confundir com os ZIPs anteriores.
