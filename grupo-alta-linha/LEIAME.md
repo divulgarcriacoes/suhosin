@@ -50,3 +50,6 @@ Mesmo conteúdo do 2.5.6 final (estoque só no painel geral + marca + selo nos c
 
 ### v2.5.8
 Card do painel do vendedor: 'Produtos em pronta entrega' (conta produtos, não unidades).
+
+### v2.5.9
+Card 'Produtos em pronta entrega' = produtos em estoque geral + showroom cadastrado pelo vendedor (sem contar duplicado).

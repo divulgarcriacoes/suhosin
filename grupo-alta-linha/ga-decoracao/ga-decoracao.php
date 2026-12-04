@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.8
+ * Version: 2.5.9
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1027,7 +1027,7 @@ function gad_dash_painel($u,$base){
   foreach($ag as $e){ if(in_array($e['st'],array('agendado','pendente'),true)&&$e['data']>=$hoje){ $prox[]=$e; if($e['data']===$hoje) $hj++; } }
   usort($prox,function($x,$y){ return gad_agenda_ts($x)<=>gad_agenda_ts($y); });
   $h=gad_dash_css().'<div class="gd"><p class="gd-dt-l">Panorama de hoje · '.esc_html(date_i18n('l, d \\d\\e F')).'</p>';
-  $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b id="gd-sel">'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.count($pe).'</b><span>Produtos em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
+  $h.='<div class="gd-k"><div class="v"><b>'.$total.'</b><span>Produtos no catálogo</span></div><div><b>'.count($cats).'</b><span>Categorias</span></div><div><b id="gd-sel">'.count($sel).'</b><span>Selecionados na minha loja</span></div><div><b>'.$nn.'</b><span>Novidades (14 dias)</span></div><div><b>'.count(array_unique(array_merge($pe,get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_estoque','meta_value'=>'1'))))).'</b><span>Produtos em pronta entrega</span></div><div class="v"><b>'.$hj.'</b><span>Compromissos hoje</span></div></div>';
   $h.='<div class="gd-how"><h3>Como colocar produtos na sua loja</h3><div class="gd-st"><div><b>1</b><p><b style="font-family:inherit">Abra uma categoria</b> aqui embaixo, clicando na barra (ex.: Mesas de jantar).</p></div><div><b>2</b><p>Toque em <b>“+ Colocar na loja”</b> nos produtos que você vende, ou em “Colocar todos desta categoria”. O botão fica verde ✓.</p></div><div><b>3</b><p>Pronto, já aparece na sua loja online. Envie o link: <code>'.esc_html(gad_loja_url($u)).'</code><br><a class="ac-btn ac-peq" style="text-decoration:none;margin-top:6px;display:inline-block" target="_blank" href="'.esc_url('https://wa.me/?text='.rawurlencode('Conheça minha loja de decoração: '.gad_loja_url($u))).'">Enviar por WhatsApp</a></p></div></div><p>Tem produto em estoque na loja física? Cadastre em <a href="'.esc_url(add_query_arg('aba','minha_loja',$base)).'">Minha loja de decoração</a> (pronta entrega).</p></div>';
   $h.='<div class="gd-2" style="margin-top:16px"><div class="gd-box"><h3>Produtos por categoria</h3><p style="margin:0 0 8px;color:var(--m);font-size:13px">Barra vermelha = o que já está na sua loja.</p><input type="search" id="gd-q" placeholder="Buscar produto ou referência…" style="width:100%;margin-bottom:8px">';
   foreach($cats as $cn=>$c){
