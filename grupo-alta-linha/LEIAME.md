@@ -72,6 +72,9 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
 
+### v2.5.18
+- Corrige o Sofá VP 06: já existia no site (ID 3329); o preço agora vai nele e a foto do ZIP não é usada.
+
 ### v2.5.17 (Natal 2026 – faltantes)
 - Novo `ofertas-natal-novos.csv`: preço, "de", Em estoque e 2 un. aplicados por nome+categoria nos produtos novos (16) assim que existirem. Rodar a importação de `pacote-natal-faltantes-v1.zip` (sem "Trocar fotos") e abrir Decoração > Estoque geral.
 - Não achados nos catálogos enviados: Bar London, Banqueta Haruki, Banqueta Lins baixa, Mesa lateral Half, Puff Half, Painel Home 108, Poltrona Clean/Maori, Home Ripado Slim, Console Sabrina, Artes Estofados, conjuntos Florida/Betania/Daiana, Poltrona Anna, Poltrona Costela.
