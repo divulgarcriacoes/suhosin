@@ -72,6 +72,9 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
 
+### v2.5.20
+- Catálogo em PDF: mostra preço (de/por) e selo "EM ESTOQUE · N un." nos cards.
+
 ### v2.5.19
 - Catálogo em PDF "Pronta entrega" = showroom do vendedor + estoque da matriz (antes só showroom). Botão do catálogo aparece também só com estoque da matriz.
 
