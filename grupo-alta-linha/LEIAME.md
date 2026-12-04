@@ -68,3 +68,6 @@ Estoque geral (painel da diretoria) em sanfona (fechada por padrão).
 
 ### v2.5.14
 Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / Vendedores' no topo do painel da diretoria viraram botões legíveis (antes texto preto sobre fundo escuro).
+
+### v2.5.15
+Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
