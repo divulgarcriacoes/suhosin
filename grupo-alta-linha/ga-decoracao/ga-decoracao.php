@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.16
+ * Version: 2.5.17
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -664,6 +664,16 @@ function gad_natal_aplicar(){
   }
   fclose($h); update_option('gad_natal_v','1');
 }
+function gad_natal2_aplicar(){
+  $f=__DIR__.'/ofertas-natal-novos.csv'; if(!is_readable($f)) return; $ok=get_option('gad_natal2_ok',array()); if(!is_array($ok)) $ok=array(); $mud=false;
+  $h=fopen($f,'r'); fgetcsv($h,0,';');
+  while(($l=fgetcsv($h,0,';'))!==false){ if(count($l)<5) continue; $k=md5($l[0].'|'.$l[1]); if(isset($ok[$k])) continue;
+    $ex=get_posts(array('post_type'=>'ga_produto','title'=>$l[1],'numberposts'=>1,'fields'=>'ids','tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'name','terms'=>$l[0])))); if(!$ex) continue; $id=$ex[0];
+    update_post_meta($id,'_gad_preco',$l[2]); update_post_meta($id,'_gad_preco_de',$l[3]); update_post_meta($id,'_gad_preco_obs',$l[4]);
+    update_post_meta($id,'_gad_estoque','1'); update_post_meta($id,'_gad_estoque_qtd',2); $ok[$k]=1; $mud=true;
+  }
+  fclose($h); if($mud) update_option('gad_natal2_ok',$ok);
+}
 function gad_brl($v){ return 'R$ '.number_format((float)$v,2,',','.'); }
 function gad_estoque_pode(){ return current_user_can('ac_ver_tudo')||current_user_can('manage_options'); }
 add_action('wp_ajax_gad_estoque_set',function(){
@@ -674,7 +684,7 @@ add_action('wp_ajax_gad_estoque_set',function(){
 });
 function gad_estoque_box(){
   $ids=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_query'=>array(array('key'=>'_gad_dono','compare'=>'NOT EXISTS'))));
-  gad_marcas_aplicar(); gad_natal_aplicar(); $cats=array(); $rows=''; $tot=0; $marcas=array();
+  gad_marcas_aplicar(); gad_natal_aplicar(); gad_natal2_aplicar(); $cats=array(); $rows=''; $tot=0; $marcas=array();
   foreach($ids as $id){ $t=get_the_terms($id,'ga_categoria'); $cn=($t&&!is_wp_error($t))?$t[0]->name:'Outros'; $cats[$cn]=1; $mk=(string)get_post_meta($id,'_gad_marca',true); if($mk!=='') $marcas[$mk]=1; $on=get_post_meta($id,'_gad_estoque',true)==='1'; $q=(int)get_post_meta($id,'_gad_estoque_qtd',true); if($on) $tot++;
     $rows.='<tr data-id="'.$id.'" data-t="'.esc_attr(mb_strtolower(get_the_title($id).' '.get_post_meta($id,'_gad_codigo',true))).'" data-c="'.esc_attr($cn).'" data-m="'.esc_attr($mk).'" data-e="'.($on?1:0).'"><td>'.esc_html(get_the_title($id)).'</td><td>'.esc_html($cn).'</td><td style="white-space:nowrap" title="'.esc_attr(get_post_meta($id,'_gad_preco_obs',true)).'">'.(get_post_meta($id,'_gad_preco',true)!==''?'<b>'.esc_html(gad_brl(get_post_meta($id,'_gad_preco',true))).'</b>'.(get_post_meta($id,'_gad_preco_de',true)!==''?'<br><s style="color:#888;font-size:11px">'.esc_html(gad_brl(get_post_meta($id,'_gad_preco_de',true))).'</s>':''):'<span style="color:#bbb">—</span>').'</td><td><input type="text" class="em" value="'.esc_attr($mk).'" placeholder="—" style="width:130px;border:1px solid #e7e1d8;border-radius:6px;padding:4px 6px"></td><td style="text-align:center"><input type="checkbox" class="ek"'.($on?' checked':'').'></td><td><input type="number" min="0" class="eq" value="'.($q?:'').'" placeholder="Qtd." style="width:90px;'.($on?'':'display:none').'"></td><td class="es" style="font-size:12px;color:#0a7d3b"></td></tr>'; }
   ksort($marcas); $om='<option value="">Todas as marcas</option>'; foreach(array_keys($marcas) as $m) $om.='<option>'.esc_html($m).'</option>';
