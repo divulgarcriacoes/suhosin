@@ -71,3 +71,6 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
+
+### v2.5.16 (Natal 2026)
+Catálogo Natal 2026 (PDF, 89 ofertas) cruzado com o site: 24 produtos casaram (41 ofertas; conjuntos mesa+cadeiras viram 1 produto com o menor preço e obs. com as variações). ofertas-natal.csv (id;preco;preco_de;obs) é aplicado UMA vez ao abrir o Estoque geral: grava _gad_preco/_gad_preco_de/_gad_preco_obs e marca Em estoque com 2 un. (só se ainda não tinha quantidade). Coluna Preço no estoque + campos de preço na edição do produto. Preço NÃO aparece no site público. Fotos do PDF não usadas. cruzamento-natal-2026.xlsx = 89 ofertas com SIM/NÃO. 48 ofertas não estão no site (IMCAL, Volttoni, Artes Estofados, Star Bella etc.): aguardam PDFs dos fornecedores. NÃO testado no site.
