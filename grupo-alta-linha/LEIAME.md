@@ -1,6 +1,7 @@
 # Grupo Alta Linha — plugin ga-decoracao
 
-- `ga-decoracao/` — código-fonte do plugin (v2.5.2). `ga-decoracao-v2.5.2.zip` — pronto para instalar (Plugins > Enviar plugin).
+- `ga-decoracao/` — código-fonte do plugin (v2.5.3). `ga-decoracao-v2.5.3.zip` — pronto para instalar (Plugins > Enviar plugin).
+- v2.5.3: botão "+ Importar capa" no catálogo (envia JPG/PNG/WEBP, fica salva na lista do vendedor, meta gad_capas_up, funciona também no link público); foto do card do vendedor (.vd img) sem recorte (contain). NÃO testado no site.
 - v2.5.2: catálogo PDF dentro do painel do vendedor: menu "Catálogos em PDF" + botão em cada categoria do Painel; escolhe categoria, marca produtos (entram na hora), layouts prontos/salvos (user meta gad_layouts), Baixar PDF. Estilo Divulgar (#FF4D00, Poppins/Roboto). Ainda não testado no site.
 - v2.5.2: barra de progresso e botão "Enviando…" ao confirmar a visita na loja (testado com Playwright).
 - v2.5.2: campos dos formulários do painel do vendedor modernizados (data, hora em lista de 30 em 30 min, listas, foco laranja).
@@ -29,7 +30,8 @@
 
 ## Pendências
 - (Conferido em 03/12 no banco do site) Todos os produtos publicados já têm foto e nenhum tem nome numerado: Cama/Conjunto/Modular/Cabeceira 01–xx genéricos estão na lixeira e já foram substituídos pelos nomes reais. Falta só conferir Poltrona Eva duplicada (ID 290).
-- REGRA DO DONO (03/12): subir dos catálogos só o que NÃO existe no site (mesmo nome + mesma categoria = pula; nunca duplicar). Pacotes por catálogo em pacotes-importacao/. Feito (importados): Mempra 2025 (50), Herval camas/cabeceiras (10), Criativa (24), Molufan (32), Buriti (30), Rivatti cadeiras/banquetas/poltronas (112); Rudnick (pacote-rudnick-v1) gerado; Rivatti v2 (121 importados: mesas, puffs, office, outdoor, infantil) gerado, novas categorias: Cadeiras de escritório, Área externa, Infantil. Faltam: Herval/Estofados, Criativa, Molufan, Buriti, Rivatti, Jowanel, Rudnick, Manuela, Pollo Decor, Legfatto, Zomer, Matos e Lopes, Artizo, Art Ferro, VIP, Ease, Marcobin e RPS (estes 2 são só imagem). Mempra 2024 = mesmo fornecedor do 2025.
+- REGRA DO DONO (03/12): subir dos catálogos só o que NÃO existe no site (mesmo nome + mesma categoria = pula; nunca duplicar). TODOS os catálogos já foram importados (pacotes em pacotes-importacao/, total ~1.300 produtos): Mempra 2025, Herval, Criativa, Molufan, Buriti, Rivatti, Rudnick, Manuela, Pollo Decor + Pollo 2026, Legfatto, Zomer, Matos e Lopes, Jowanel, Artizo, Art Ferro, VIP, Ease, Marcobin, RPS. Mempra 2024 = mesmo fornecedor do 2025 (pulado). Novas categorias criadas: Cadeiras de escritório, Área externa, Infantil, Estantes e escritório, Homes e painéis de TV, Espelhos. Sobras opcionais: biombos/painéis da Pollo, puffs/cadeiras da Criativa, sofás Herval, nomes comerciais dos códigos MH.
+- PRÓXIMOS: revisão final de TODAS as fotos com o dono (ambiente/recortes ruins/resquícios de texto: Zomer, Jowanel, VIP, Pollo Felicitá/Ágata/Prosperitá/Pavarotti, Aparador Veredas; o dono edita as ruins); depois recurso "Ver no meu ambiente" nas Poltronas (sobrepor poltrona recortada na foto do cliente).
 - Catálogos de fornecedores (25 PDFs) foram enviados ao Drive em 03/12; só o Herval (Estofados_Catalogo_2026) traz camas/cabeceiras. Categoria Camas tem apenas 6 produtos publicados.
 - QR code (mapa ou loja online?), ícones de categoria (Magnific, enviar SVGs).
 - Conferir se o Vasco aparece onde não deve no painel da diretoria da Alta Conexão.
