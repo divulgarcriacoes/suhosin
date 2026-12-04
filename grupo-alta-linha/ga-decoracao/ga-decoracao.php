@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.13
+ * Version: 2.5.14
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -597,7 +597,7 @@ function gad_diretor_corpo($embed=false){
 .gdm .k{background:rgba(20,20,20,.92);border:1px solid #2a2a2a;border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;color:#fff}.gdm .k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r)}
 .gdm .k b{display:block;font-size:48px;line-height:1;color:#fff}.gdm .k span{display:block;margin-top:6px;color:#d9d4cb;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}.gdm .k small{color:#d9d4cb}
 .gdm .k.d{background:linear-gradient(135deg,#B71C22,#7a1015);border-color:#B71C22}.gdm .k.d b{color:#fff}.gdm .k.d span,.gdm .k.d small{color:#d9d4cb}
-.gdm .acts{margin:16px 0}.gdm .acts a{margin-right:6px}
+.gdm .acts{margin:16px 0;display:flex;flex-wrap:wrap;gap:8px}.gdm .acts a{display:inline-block;margin:0;padding:9px 16px;border-radius:99px;background:#fff;color:#141414;border:1px solid #e7e1d8;font:600 13px Poppins,Roboto,sans-serif;text-decoration:none}.gdm .acts a:hover{background:#f6f4ef}.gdm .acts a.button-primary{background:#B71C22;border-color:#B71C22;color:#fff}
 .gdm .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start;margin-top:6px}@media(max-width:1100px){.gdm .g2{grid-template-columns:1fr}}
 .gdm .bx{background:#fff;border:1px solid var(--l);border-radius:14px;padding:18px;min-width:0;overflow-x:auto}
 .gdm .br{display:flex;align-items:center;gap:12px;margin:7px 0}.gdm .br span{flex:0 0 150px;font-family:var(--bb);font-size:21px;letter-spacing:.03em}.gdm .br .t{flex:1;height:14px;background:#f1ece4;border-radius:99px;overflow:hidden}.gdm .br .t i{display:block;height:100%;background:linear-gradient(90deg,#B71C22,#d4141b);border-radius:99px}.gdm .br em{flex:0 0 40px;text-align:right;font-style:normal;font-weight:700}

@@ -65,3 +65,6 @@ Painel do vendedor: 1º grupo 'Produtos em estoque' dentro de 'Produtos por cate
 
 ### v2.5.13
 Estoque geral (painel da diretoria) em sanfona (fechada por padrão).
+
+### v2.5.14
+Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / Vendedores' no topo do painel da diretoria viraram botões legíveis (antes texto preto sobre fundo escuro).
