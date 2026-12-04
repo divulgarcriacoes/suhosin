@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.9
+ * Version: 2.5.10
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -575,11 +575,11 @@ function gad_diretor_corpo($embed=false){
   $cats=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>true,'orderby'=>'count','order'=>'DESC')); $max=1; $cn=array();
   foreach($cats as $c){ $q=count(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_query'=>$semdono,'tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'term_id','terms'=>$c->term_id))))); if($q){ $cn[$c->name]=$q; $max=max($max,$q); } }
   arsort($cn);
-  $baixo=0; $pu=array(); $vs=gad_vendedores(array('orderby'=>'registered','order'=>'DESC')); $lojas=0; $un_n=array('prime'=>0,'moveis'=>0); $pe_tot=0; $ev=array(); $hoje=date_i18n('Y-m-d'); $lim=date('Y-m-d',strtotime('+7 days',strtotime($hoje))); $ev7=0; $rows=''; $cat_tot=0; $cl=array();
+  $baixo=0; $pu=array(); $vs=gad_vendedores(array('orderby'=>'registered','order'=>'DESC')); $lojas=0; $un_n=array('prime'=>0,'moveis'=>0); $pe_tot=0; $pe_ids=array(); $ev=array(); $hoje=date_i18n('Y-m-d'); $lim=date('Y-m-d',strtotime('+7 days',strtotime($hoje))); $ev7=0; $rows=''; $cat_tot=0; $cl=array();
   foreach($vs as $u){
     $n=$nl($u); if($n) $lojas++;
     $un=get_user_meta($u->ID,'gad_unidade',true); if(!isset(gad_unidades()[$un])) $un='prime'; $un_n[$un]++;
-    $pe=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','value'=>$u->ID)))); $uni=0; foreach($pe as $p) $uni+=(int)get_post_meta($p,'_gad_qtd',true); $pe_tot+=$uni;
+    $pe=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_query'=>array(array('key'=>'_gad_dono','value'=>$u->ID)))); $uni=0; foreach($pe as $p) $uni+=(int)get_post_meta($p,'_gad_qtd',true); $pe_tot+=$uni; $pe_ids=array_merge($pe_ids,$pe);
     $ag=0; $ag7=0; foreach(gad_agenda_get($u->ID) as $e){ if(in_array($e['st'],array('agendado','pendente'),true)&&$e['data']>=$hoje){ $ag++; if($e['data']<=$lim){ $ev7++; $ag7++; } $ev[]=array('u'=>$u->display_name)+$e; } }
     foreach($pe as $p){ if((int)get_post_meta($p,'_gad_qtd',true)<=1) $baixo++; }
     $au=(int)get_user_meta($u->ID,'ac_unidade_id',true); if(!isset($pu[$au])) $pu[$au]=array('v'=>0,'l'=>0,'lj'=>0,'pe'=>0,'ev'=>0); $pu[$au]['v']++; $pu[$au]['l']+=$n; $pu[$au]['lj']+=($n?1:0); $pu[$au]['pe']+=$uni; $pu[$au]['ev']+=$ag7;
@@ -612,7 +612,7 @@ function gad_diretor_corpo($embed=false){
 .gdm .mt{position:relative;height:20px;background:#eee8df;border-radius:99px;overflow:hidden;min-width:90px}.gdm .mt i{position:absolute;left:0;top:0;bottom:0;background:#e0a94a}.gdm .mt span{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:20px}
 .gdm .nv{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.gdm .nv figure{flex:0 0 130px;margin:0;font-size:12px;background:#fff;border:1px solid var(--l);border-radius:12px;padding:8px}.gdm .nv img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.gdm .nv figcaption{margin-top:6px;font-weight:600}
 </style><div class="gdm'.($embed?'':' wrap').'">'.($embed?'':'<h1>Painel do Diretor · Alta Linha</h1>').'<p class="sub" style="'.($embed?'font-size:15px;margin-top:0':'').'">Visão geral do catálogo de decoração, das lojas dos vendedores e da agenda.</p>';
-  echo '<div class="ks">'.$k('Produtos no catálogo',$np,'',true).$k('Categorias',count($cn)).$k('Novidades (14 dias)',$nov).$k('Vendedores',count($vs),'Prime '.$un_n['prime'].' · Móveis '.$un_n['moveis']).$k('Lojas ativas',$lojas,'com produtos selecionados').$k('Pronta entrega',$pe_tot,'unidades nos showrooms').$k('Compromissos',$ev7,'nos próximos 7 dias',true).'</div>';
+  echo '<div class="ks">'.$k('Produtos no catálogo',$np,'',true).$k('Categorias',count($cn)).$k('Novidades (14 dias)',$nov).$k('Vendedores',count($vs),'Prime '.$un_n['prime'].' · Móveis '.$un_n['moveis']).$k('Lojas ativas',$lojas,'com produtos selecionados').$k('Pronta entrega',count(array_unique(array_merge($pe_ids,get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_estoque','meta_value'=>'1'))))),'produtos nos showrooms + matriz').$k('Compromissos',$ev7,'nos próximos 7 dias',true).'</div>';
   if(current_user_can('manage_options')) echo '<p class="acts"><a class="button button-primary" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-importar')).'">Importar catálogo</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-pdf')).'">Importar PDF</a> <a class="button" href="'.esc_url(admin_url('post-new.php?post_type=ga_produto')).'">Novo produto</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto')).'">Gerenciar produtos</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-vendedores')).'">Vendedores</a></p>';
   $ic=function($p){ return '<span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.$p.'</svg></span>'; };
   $I_bar='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'; $I_ppl='<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 010 6M21 20c0-2.4-1.3-4.4-3.2-5.4"/>'; $I_st='<path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6"/>'; $I_cal='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'; $I_img='<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>';

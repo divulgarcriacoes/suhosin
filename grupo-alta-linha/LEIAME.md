@@ -53,3 +53,6 @@ Card do painel do vendedor: 'Produtos em pronta entrega' (conta produtos, não u
 
 ### v2.5.9
 Card 'Produtos em pronta entrega' = produtos em estoque geral + showroom cadastrado pelo vendedor (sem contar duplicado).
+
+### v2.5.10
+Card 'Pronta entrega' da diretoria: produtos (showrooms de todos os vendedores + estoque geral da matriz, sem duplicar).
