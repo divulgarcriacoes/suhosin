@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.4
+ * Version: 2.5.5
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -341,7 +341,7 @@ add_shortcode('gad_loja',function(){
   $cats=array(); $cards='';
   foreach($ids as $id){
     $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros'; $cats[$cn]=1; $ti=get_the_title($id); $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true);
-    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img loading="lazy" src="'.esc_url($img).'" alt="'.esc_attr($ti).'">':'').'<div class="cb">'.(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a>'.gad_visita_form($u,$id).'</div></article>';
+    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img loading="lazy" src="'.esc_url($img).'" alt="'.esc_attr($ti).'">':'').'<div class="cb">'.(get_post_meta($id,'_gad_estoque',true)==='1'?'<p class="cn" style="color:#0a7d3b;font-weight:700">EM ESTOQUE'.((int)get_post_meta($id,'_gad_estoque_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_estoque_qtd',true).' un.':'').'</p>':'').(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a>'.gad_visita_form($u,$id).'</div></article>';
   }
   $ic=function($c){ $c=mb_strtolower($c); $P=array(
     'sof'=>'<path d="M4 11V9a3 3 0 013-3h10a3 3 0 013 3v2M3 13a2 2 0 014 0v2h10v-2a2 2 0 014 0v5H3zM6 18v2M18 18v2"/>',
@@ -482,6 +482,10 @@ add_action('admin_init',function(){
   }
 });
 add_action('add_meta_boxes',function(){ add_meta_box('gad_cod','Código do catálogo',function($p){ wp_nonce_field('gad_cod','_gc'); echo '<input style="width:100%" name="gad_codigo" value="'.esc_attr(get_post_meta($p->ID,'_gad_codigo',true)).'">'; },'ga_produto','side'); });
+add_action('add_meta_boxes',function(){ add_meta_box('gad_est','Estoque',function($p){ wp_nonce_field('gad_est','_ge'); $on=get_post_meta($p->ID,'_gad_estoque',true)==='1'; $q=(int)get_post_meta($p->ID,'_gad_estoque_qtd',true);
+  echo '<label style="font-weight:600"><input type="checkbox" name="gad_estoque" value="1" id="gad_est_ck"'.($on?' checked':'').'> Em estoque</label><p id="gad_est_q" style="margin:8px 0 0;'.($on?'':'display:none').'"><label>Quantidade<br><input type="number" min="0" name="gad_estoque_qtd" value="'.($q?:'').'" style="width:100%" placeholder="Ex.: 3"></label></p>';
+  echo '<script>(function(){var c=document.getElementById("gad_est_ck"),q=document.getElementById("gad_est_q");if(c)c.onchange=function(){q.style.display=c.checked?"":"none";if(c.checked)q.querySelector("input").focus()}})()</script>'; },'ga_produto','side','high'); });
+add_action('save_post_ga_produto',function($id){ if(isset($_POST['_ge'])&&wp_verify_nonce($_POST['_ge'],'gad_est')&&current_user_can('edit_post',$id)){ $on=!empty($_POST['gad_estoque']); update_post_meta($id,'_gad_estoque',$on?'1':'0'); update_post_meta($id,'_gad_estoque_qtd',$on?max(0,(int)($_POST['gad_estoque_qtd']??0)):0); } });
 add_action('save_post_ga_produto',function($id){ if(isset($_POST['gad_codigo'])&&wp_verify_nonce($_POST['_gc']??'','gad_cod')&&current_user_can('edit_post',$id)) update_post_meta($id,'_gad_codigo',sanitize_text_field($_POST['gad_codigo'])); });
 
 /* ---------- Importar PDF no navegador (pdf.js) ---------- */
