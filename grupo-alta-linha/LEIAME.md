@@ -56,3 +56,6 @@ Card 'Produtos em pronta entrega' = produtos em estoque geral + showroom cadastr
 
 ### v2.5.10
 Card 'Pronta entrega' da diretoria: produtos (showrooms de todos os vendedores + estoque geral da matriz, sem duplicar).
+
+### v2.5.11
+Box 'Pronta entrega (showroom)' do painel do vendedor lista também 'Estoque da matriz' (produtos em estoque geral com a quantidade), além do showroom do vendedor.

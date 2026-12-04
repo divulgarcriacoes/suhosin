@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.10
+ * Version: 2.5.11
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1046,6 +1046,8 @@ function gad_dash_painel($u,$base){
   if($pe) $h.='<p style="margin:0 0 10px"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg(array('aba'=>'catalogo','cat'=>array('Pronta entrega')),$base)).'">📄 Catálogo da pronta entrega</a></p>';
   if($pe){ foreach($pe as $id){ $q=(int)get_post_meta($id,'_gad_qtd',true); $h.='<div class="gd-pe"><span>'.esc_html(get_the_title($id)).'</span><em style="color:'.($q<=1?'#b71c22':'#0a7d3b').'">'.$q.' un.'.($q<=1?' · acabando':'').'</em></div>'; } }
   else $h.='<p class="gd-vz">Nada cadastrado ainda. Cadastre em "Minha loja de decoração".</p>';
+  $mz=array_diff(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_key'=>'_gad_estoque','meta_value'=>'1')),$pe);
+  if($mz){ $h.='<p style="margin:12px 0 6px;font-weight:700;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#6b6258">Estoque da matriz</p>'; foreach($mz as $id){ $q=(int)get_post_meta($id,'_gad_estoque_qtd',true); $h.='<div class="gd-pe"><span>'.esc_html(get_the_title($id)).'</span><em style="color:#0a7d3b">'.($q?$q.' un.':'em estoque').'</em></div>'; } }
   $h.='</div></div></div>';
   $h.='<h2>Novidades no catálogo</h2><div class="gd-box"><div class="gd-g gd-nov">';
   foreach($novos as $id){ $im=get_the_post_thumbnail_url($id,'thumbnail'); $cod=get_post_meta($id,'_gad_codigo',true); $dn=(int)get_post_meta($id,'_gad_dono',true); $h.='<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').gad_selo_est($id).(get_post_time('U',false,$id)>=$corte?'<span class="gd-n">NOVO</span>':'').'<figcaption><b>'.esc_html(get_the_title($id)).'</b>'.($cod?'<br>Ref. '.esc_html($cod):'').'</figcaption>'.($dn?'<span class="gd-ps">Já está na loja</span>':'<button type="button" class="gd-add'.(isset($selk[$id])?' on':'').'" data-p="'.$id.'"><b>+ Colocar na loja</b><i>✓ Na minha loja</i></button>').'</figure>'; }
