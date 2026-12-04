@@ -72,6 +72,9 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
 
+### v2.5.19
+- Catálogo em PDF "Pronta entrega" = showroom do vendedor + estoque da matriz (antes só showroom). Botão do catálogo aparece também só com estoque da matriz.
+
 ### v2.5.18
 - Corrige o Sofá VP 06: já existia no site (ID 3329); o preço agora vai nele e a foto do ZIP não é usada.
 

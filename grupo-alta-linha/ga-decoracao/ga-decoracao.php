@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.18
+ * Version: 2.5.19
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1070,7 +1070,7 @@ function gad_dash_painel($u,$base){
   if($prox){ foreach(array_slice($prox,0,4) as $e) $h.=gad_agenda_item($u,$e,$base); } else $h.='<p class="gd-vz">Sem compromissos marcados.</p>';
   $h.='<p style="margin:10px 0 0"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg('aba','agenda',$base)).'">Abrir agenda</a></p></div>';
   $h.='<div class="gd-box" style="margin-top:16px"><h3>Pronta entrega (showroom)</h3>';
-  if($pe) $h.='<p style="margin:0 0 10px"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg(array('aba'=>'catalogo','cat'=>array('Pronta entrega')),$base)).'">📄 Catálogo da pronta entrega</a></p>';
+  if($pe||$est) $h.='<p style="margin:0 0 10px"><a class="ac-btn ac-peq" style="text-decoration:none" href="'.esc_url(add_query_arg(array('aba'=>'catalogo','cat'=>array('Pronta entrega')),$base)).'">📄 Catálogo da pronta entrega</a></p>';
   if($pe){ foreach($pe as $id){ $q=(int)get_post_meta($id,'_gad_qtd',true); $h.='<div class="gd-pe"><span>'.esc_html(get_the_title($id)).'</span><em style="color:'.($q<=1?'#b71c22':'#0a7d3b').'">'.$q.' un.'.($q<=1?' · acabando':'').'</em></div>'; } }
   else $h.='<p class="gd-vz">Nada cadastrado ainda. Cadastre em "Minha loja de decoração".</p>';
   $mz=array_diff(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_key'=>'_gad_estoque','meta_value'=>'1')),$pe);
@@ -1175,8 +1175,8 @@ add_action('template_redirect',function(){
   $args=array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC');
   $pe_on=in_array('Pronta entrega',$cats,true); $cats_t=array_values(array_diff($cats,array('Pronta entrega')));
   if($cats_t===array('Outros')) $args['tax_query']=array(array('taxonomy'=>'ga_categoria','operator'=>'NOT EXISTS')); elseif($cats_t) $args['tax_query']=array(array('taxonomy'=>'ga_categoria','field'=>'name','terms'=>$cats_t)); else $args['post__in']=array(0);
-  $ids=get_posts($args); if($pe_on){ $ids=array_values(array_unique(array_merge($ids,get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_dono','meta_value'=>$u->ID,'orderby'=>'title','order'=>'ASC'))))); } $meus=array_flip(array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true)))); $it=array(); $pe=array();
-  foreach($ids as $id){ $d=(int)get_post_meta($id,'_gad_dono',true); if($d&&$d!==(int)$u->ID) continue; $ct=''; if($d&&$pe_on) $ct='Pronta entrega'; else foreach((array)get_the_terms($id,'ga_categoria') as $tt){ if($tt&&!is_wp_error($tt)&&in_array($tt->name,$cats,true)){ $ct=$tt->name; break; } } if($ct==='') $ct=$cats_t[0]??'Pronta entrega'; $r=array('c'=>$ct,'id'=>$id,'t'=>get_the_title($id),'img'=>get_the_post_thumbnail_url($id,'large'),'cod'=>get_post_meta($id,'_gad_codigo',true),'pe'=>$d?(int)get_post_meta($id,'_gad_qtd',true):0,'loja'=>($d||isset($meus[$id]))); if($d) $pe[]=$r; else $it[]=$r; }
+  $ids=get_posts($args); if($pe_on){ $ids=array_values(array_unique(array_merge($ids,gad_pe_ids($u->ID)))); } $meus=array_flip(array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true)))); $it=array(); $pe=array();
+  foreach($ids as $id){ $d=(int)get_post_meta($id,'_gad_dono',true); if($d&&$d!==(int)$u->ID) continue; $ct=''; if($pe_on&&($d||get_post_meta($id,'_gad_estoque',true)==='1')) $ct='Pronta entrega'; else foreach((array)get_the_terms($id,'ga_categoria') as $tt){ if($tt&&!is_wp_error($tt)&&in_array($tt->name,$cats,true)){ $ct=$tt->name; break; } } if($ct==='') $ct=$cats_t[0]??'Pronta entrega'; $r=array('c'=>$ct,'id'=>$id,'t'=>get_the_title($id),'img'=>get_the_post_thumbnail_url($id,'large'),'cod'=>get_post_meta($id,'_gad_codigo',true),'pe'=>$d?(int)get_post_meta($id,'_gad_qtd',true):0,'loja'=>($d||isset($meus[$id]))); if($d) $pe[]=$r; else $it[]=$r; }
   $it=array_merge($pe,$it); usort($it,function($x,$y) use($cats){ return array_search($x['c'],$cats,true)<=>array_search($y['c'],$cats,true); });
   $un=get_user_meta($u->ID,'gad_unidade',true)?:'prime'; $logo=gad_logo_url($un);
   $nome=$u->display_name; $loja=get_user_meta($u->ID,'gad_loja',true); $cargo=get_user_meta($u->ID,'gad_cargo',true)?:'Vendedor Decoração';
@@ -1254,6 +1254,11 @@ poe(D.lay[cur]);botoes();monta()})();</script></body></html>';
 },1);
 
 /* Aba "Catálogos em PDF" dentro do painel do vendedor: escolhe a categoria e monta o catálogo ali mesmo. */
+function gad_pe_ids($uid){
+  $a=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_key'=>'_gad_dono','meta_value'=>$uid));
+  $b=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_query'=>array('relation'=>'AND',array('key'=>'_gad_estoque','value'=>'1'),array('key'=>'_gad_dono','compare'=>'NOT EXISTS'))));
+  return array_values(array_unique(array_merge($a,$b)));
+}
 function gad_catalogo_painel($u,$base){
   $terms=get_terms(array('taxonomy'=>'ga_categoria','hide_empty'=>true,'orderby'=>'name'));
   if(is_wp_error($terms)) $terms=array();
@@ -1261,7 +1266,7 @@ function gad_catalogo_painel($u,$base){
   $msg=''; if(!empty($_POST['gad_cat_del'])&&wp_verify_nonce($_POST['_gcd']??'','gad_cd')){ $al=get_user_meta($u->ID,'gad_cats',true); if(is_array($al)){ unset($al[sanitize_text_field(wp_unslash($_POST['gad_cat_del']))]); update_user_meta($u->ID,'gad_cats',$al); $msg='<div class="ac-msg ac-ok"><b>Catálogo excluído.</b></div>'; } }
   $h=gad_dash_css().'<div class="gd">'.$msg.'<div class="gd-how"><h3>Catálogo em PDF para o cliente</h3><p style="margin:0 0 6px;color:#6b6560;font-size:13px">Catálogos que você já gerou: <b>'.(int)get_user_meta($u->ID,'gad_cat_n',true).'</b></p><p style="margin:0">1) Marque <b>uma ou mais categorias</b> (ex.: Mesas de jantar + Poltronas). 2) Clique em <b>Montar catálogo</b>. 3) Marque os produtos, ajuste o layout e clique em <b>Baixar PDF</b> para enviar ao cliente.</p></div>';
   $h.='<form method="get" action="'.esc_url($base).'" style="margin:14px 0"><input type="hidden" name="aba" value="catalogo"><div style="display:flex;gap:8px;flex-wrap:wrap">';
-  $npe=count(get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_dono','meta_value'=>$u->ID)));
+  $npe=count(gad_pe_ids($u->ID));
   $lista=array(); if($npe){ $o=new stdClass; $o->name='Pronta entrega'; $o->count=$npe; $lista[]=$o; } foreach($terms as $t) $lista[]=$t;
   foreach($lista as $t){ $on=in_array($t->name,$sel,true); $h.='<label style="display:inline-flex;gap:6px;align-items:center;border:2px solid '.($on?'#FF4D00':'#e5e5e5').';background:'.($on?'#fff1ea':'#fff').';border-radius:99px;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:600"><input type="checkbox" name="cat[]" value="'.esc_attr($t->name).'" style="accent-color:#FF4D00"'.($on?' checked':'').'>'.esc_html($t->name).' <small style="font-weight:400">('.(int)$t->count.')</small></label>'; }
   $h.='</div><p style="margin:12px 0 0"><button type="submit" class="ac-btn">Montar catálogo</button></p></form>';
