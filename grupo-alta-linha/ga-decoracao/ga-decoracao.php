@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.22
+ * Version: 2.5.25
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -341,7 +341,7 @@ add_shortcode('gad_loja',function(){
   $cats=array(); $cards='';
   foreach($ids as $id){
     $t=wp_get_post_terms($id,'ga_categoria'); $cn=$t?$t[0]->name:'Outros'; $cats[$cn]=1; $ti=get_the_title($id); $img=get_the_post_thumbnail_url($id,'medium'); $cod=get_post_meta($id,'_gad_codigo',true);
-    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img class="zm" loading="lazy" src="'.esc_url($img).'" data-full="'.esc_url(get_the_post_thumbnail_url($id,'large')?:$img).'" alt="'.esc_attr($ti).'" title="Clique para ampliar">':'').'<div class="cb">'.(get_post_meta($id,'_gad_estoque',true)==='1'?'<p class="cn" style="color:#0a7d3b;font-weight:700">EM ESTOQUE'.((int)get_post_meta($id,'_gad_estoque_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_estoque_qtd',true).' un.':'').'</p>':'').(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a>'.gad_visita_form($u,$id).'</div></article>';
+    $cards.='<article class="card" data-c="'.esc_attr($cn).'">'.($img?'<img class="zm" loading="lazy" src="'.esc_url($img).'" data-full="'.esc_url(get_the_post_thumbnail_url($id,'large')?:$img).'" alt="'.esc_attr($ti).'" title="Clique para ampliar">':'').'<div class="cb">'.(get_post_meta($id,'_gad_estoque',true)==='1'?'<p class="cn" style="color:#0a7d3b;font-weight:700">EM ESTOQUE'.((int)get_post_meta($id,'_gad_estoque_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_estoque_qtd',true).' un.':'').'</p>':'').(get_post_meta($id,'_gad_dono',true)?'<p class="cn" style="color:#0a7d3b;font-weight:700">PRONTA ENTREGA'.((int)get_post_meta($id,'_gad_qtd',true)>0?' · '.(int)get_post_meta($id,'_gad_qtd',true).' un.':'').'</p>':'').'<h3>'.esc_html($ti).'</h3>'.gad_preco_html($id).($cod?'<p class="cn" style="color:var(--mut)">Ref. '.esc_html($cod).'</p>':'').'<a class="gb" target="_blank" rel="noopener" href="'.esc_url(gad_wa($u,'Olá '.$u->display_name.', quero um orçamento do produto: '.$ti.($cod?' (Ref. '.$cod.')':'')."\n".add_query_arg(array('v'=>$u->user_nicename,'p'=>$id),home_url('/loja-decoracao/')))).'">'.$wsvg.'Solicitar Orçamento</a>'.gad_visita_form($u,$id).'</div></article>';
   }
   $ic=function($c){ $c=mb_strtolower($c); $P=array(
     'sof'=>'<path d="M4 11V9a3 3 0 013-3h10a3 3 0 013 3v2M3 13a2 2 0 014 0v2h10v-2a2 2 0 014 0v5H3zM6 18v2M18 18v2"/>',
@@ -612,6 +612,7 @@ function gad_diretor_corpo($embed=false){
 .gdm th{background:#f1ede6;color:var(--k);font-size:13px;text-transform:none;letter-spacing:0;font-weight:700}
 .gdm .mt{position:relative;height:20px;background:#eee8df;border-radius:99px;overflow:hidden;min-width:90px}.gdm .mt i{position:absolute;left:0;top:0;bottom:0;background:#e0a94a}.gdm .mt span{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:20px}
 .gdm .nv{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.gdm .nv figure{flex:0 0 130px;margin:0;font-size:12px;background:#fff;border:1px solid var(--l);border-radius:12px;padding:8px}.gdm .nv img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.gdm .nv figcaption{margin-top:6px;font-weight:600}
+.gdm details.dcat>summary{list-style:none;cursor:pointer}.gdm details.dcat>summary::-webkit-details-marker{display:none}.gdm details.dcat>summary .br{padding:2px 0}.gdm details.dcat[open]>summary .br span{color:var(--r)}.gdm .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:6px 0 14px}.gdm .dg figure{position:relative;margin:0;font-size:12px;background:#fff;border:1px solid var(--l);border-radius:12px;padding:8px}.gdm .dg img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.gdm .dg figcaption{margin-top:6px;font-weight:600}.gdm .dg .gd-e{position:absolute;top:10px;right:10px;background:#0a7d3b;color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:2px 8px}
 </style><div class="gdm'.($embed?'':' wrap').'">'.($embed?'':'<h1>Painel do Diretor · Alta Linha</h1>').'<p class="sub" style="'.($embed?'font-size:15px;margin-top:0':'').'">Visão geral do catálogo de decoração, das lojas dos vendedores e da agenda.</p>';
   echo '<div class="ks">'.$k('Produtos no catálogo',$np,'',true).$k('Categorias',count($cn)).$k('Novidades (14 dias)',$nov).$k('Vendedores',count($vs),'Prime '.$un_n['prime'].' · Móveis '.$un_n['moveis']).$k('Lojas ativas',$lojas,'com produtos selecionados').$k('Pronta entrega',count(array_unique(array_merge($pe_ids,get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','meta_key'=>'_gad_estoque','meta_value'=>'1'))))),'produtos nos showrooms + matriz').$k('Compromissos',$ev7,'nos próximos 7 dias',true).'</div>';
   if(current_user_can('manage_options')) echo '<p class="acts"><a class="button button-primary" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-importar')).'">Importar catálogo</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-pdf')).'">Importar PDF</a> <a class="button" href="'.esc_url(admin_url('post-new.php?post_type=ga_produto')).'">Novo produto</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto')).'">Gerenciar produtos</a> <a class="button" href="'.esc_url(admin_url('edit.php?post_type=ga_produto&page=gad-vendedores')).'">Vendedores</a></p>';
@@ -620,7 +621,12 @@ function gad_diretor_corpo($embed=false){
   $sem=count($vs)-$lojas;
   gad_estoque_box();
   echo '<div class="g2"><div class="bx"><h2>'.$ic($I_bar).'Produtos por categoria <small>('.count($cn).' categorias)</small></h2>';
-  foreach($cn as $nm=>$q) echo '<div class="br"><span>'.esc_html($nm).'</span><div class="t"><i style="width:'.round($q/$max*100).'%"></i></div><em>'.$q.'</em></div>';
+  foreach($cn as $nm=>$q){
+    echo '<details class="dcat"><summary><div class="br"><span>'.esc_html($nm).'</span><div class="t"><i style="width:'.round($q/$max*100).'%"></i></div><em>'.$q.'</em></div></summary><div class="dg">';
+    $pp=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_query'=>$semdono,'tax_query'=>array(array('taxonomy'=>'ga_categoria','field'=>'name','terms'=>$nm))));
+    foreach($pp as $pid){ $im=get_the_post_thumbnail_url($pid,'thumbnail'); $ed=current_user_can('manage_options')?get_edit_post_link($pid,'raw'):'';
+      echo '<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').gad_selo_est($pid).'<figcaption>'.($ed?'<a href="'.esc_url($ed).'" target="_blank" style="color:inherit;text-decoration:none">':'').esc_html(get_the_title($pid)).($ed?'</a>':'').'</figcaption>'.gad_preco_html($pid).'</figure>'; }
+    echo '</div></details>'; }
   echo '</div><div class="bx"><h2>'.$ic($I_ppl).'Gestão de vendedores <small>(Decoração)</small></h2><p class="lead">Acompanhe as lojas online e o showroom de cada vendedor.</p>';
   echo '<div class="pl"><div class="gr"><b>'.$lojas.'</b><span>Lojas ativas</span></div><div class="am"><b>'.max(0,$sem).'</b><span>Sem produtos na loja</span></div><div class="vm"><b>'.$baixo.'</b><span>Pronta entrega acabando</span></div></div><div class="pl" style="grid-template-columns:1fr"><div style="background:#fff1ea"><b>'.$cat_tot.'</b><span>Catálogos em PDF gerados pelos vendedores</span></div></div>';
   echo '<table><tr><th>Vendedor</th><th>Unidade</th><th>Na loja</th><th>Pronta entrega</th><th>Agenda</th><th>Catálogos</th><th>Cadastro</th><th>Loja</th></tr>'.($rows?:'<tr><td colspan="8">Nenhum vendedor ainda.</td></tr>').'</table>'.gad_cat_log_html($cl).'</div></div>';
@@ -674,6 +680,8 @@ function gad_natal2_aplicar(){
   }
   fclose($h); if($mud) update_option('gad_natal2_ok',$ok);
 }
+function gad_preco_html($id){ $v=get_post_meta($id,'_gad_preco',true); if($v==='') return ''; $d=get_post_meta($id,'_gad_preco_de',true);
+  return '<p class="gl-pv" style="margin:2px 0 8px;font-size:13px;color:#6b6560">'.($d!==''?'<s>de '.esc_html(gad_brl($d)).'</s> ':'').'<b style="display:block;font-size:18px;color:#0a7d3b">por '.esc_html(gad_brl($v)).'</b></p>'; }
 function gad_brl($v){ return 'R$ '.number_format((float)$v,2,',','.'); }
 function gad_estoque_pode(){ return current_user_can('ac_ver_tudo')||current_user_can('manage_options'); }
 add_action('wp_ajax_gad_estoque_set',function(){
@@ -1382,10 +1390,10 @@ add_action('wp_ajax_gad_cat_salva',function(){
   gad_cat_registra($u,implode(' + ',$cats),count($ids),'link',$tk); wp_send_json_success(array('url'=>gad_cat_url($tk)));
 });
 function gad_cat_log_html($cl){
-  if(!$cl) return '<h2 style="margin-top:22px">Catálogos gerados</h2><p class="lead">Nenhum catálogo gerado ainda.</p>';
-  usort($cl,function($a,$b){ return $b['t']<=>$a['t']; }); $h='<h2 style="margin-top:22px">Catálogos gerados <small>(últimos 15)</small></h2><table><tr><th>Quando</th><th>Vendedor</th><th>Categorias</th><th>Produtos</th><th>Ação</th></tr>';
+  if(!$cl) return '<details style="margin-top:22px"><summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none"><h2 style="margin:0">Catálogos gerados</h2><span style="font-weight:700;color:#B71C22;white-space:nowrap">Abrir / fechar ▾</span></summary><p class="lead" style="margin-top:12px">Nenhum catálogo gerado ainda.</p></details>';
+  usort($cl,function($a,$b){ return $b['t']<=>$a['t']; }); $h='<details style="margin-top:22px"><summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none"><h2 style="margin:0">Catálogos gerados <small>(últimos 15)</small></h2><span style="font-weight:700;color:#B71C22;white-space:nowrap">Abrir / fechar ▾</span></summary><table style="margin-top:12px"><tr><th>Quando</th><th>Vendedor</th><th>Categorias</th><th>Produtos</th><th>Ação</th></tr>';
   foreach(array_slice($cl,0,15) as $g) $h.='<tr><td>'.esc_html(date_i18n('d/m/Y H:i',$g['t'])).'</td><td>'.esc_html($g['u']).'</td><td>'.esc_html($g['c']).'</td><td class="n">'.(int)$g['q'].'</td><td>'.((($g['tp']??'')==='link'&&!empty($g['k']))?'<a target="_blank" href="'.esc_url(gad_cat_url($g['k'])).'">Link · abrir</a>':'PDF').'</td></tr>';
-  return $h.'</table>';
+  return $h.'</table></details>';
 }
 
 function gad_cat_lista_vendedor($u){

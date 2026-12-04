@@ -72,6 +72,15 @@ Links 'Importar catálogo / Importar PDF / Novo produto / Gerenciar produtos / V
 ### v2.5.15
 Botões do topo da diretoria com letras brancas (fundo escuro translúcido); 'Importar catálogo' continua vermelho.
 
+### v2.5.25
+- Painel do diretor: clicar na barra vermelha de cada categoria abre os produtos (foto, nome, selo Em estoque e preço; admin clica no nome para editar).
+
+### v2.5.24
+- Painel geral: "Catálogos gerados" em sanfona (fechada por padrão).
+
+### v2.5.23
+- Loja do vendedor: preço (de/por) nos cards dos produtos que têm preço. A observação (com marca do fornecedor) não aparece.
+
 ### v2.5.22
 - Loja do vendedor: clicar na foto do produto abre ampliada (foto grande, fecha clicando fora, no X ou Esc).
 
