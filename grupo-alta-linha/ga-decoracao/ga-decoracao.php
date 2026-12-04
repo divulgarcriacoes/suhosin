@@ -484,8 +484,9 @@ add_action('admin_init',function(){
 add_action('add_meta_boxes',function(){ add_meta_box('gad_cod','Código do catálogo',function($p){ wp_nonce_field('gad_cod','_gc'); echo '<input style="width:100%" name="gad_codigo" value="'.esc_attr(get_post_meta($p->ID,'_gad_codigo',true)).'">'; },'ga_produto','side'); });
 add_action('add_meta_boxes',function(){ add_meta_box('gad_est','Estoque',function($p){ wp_nonce_field('gad_est','_ge'); $on=get_post_meta($p->ID,'_gad_estoque',true)==='1'; $q=(int)get_post_meta($p->ID,'_gad_estoque_qtd',true);
   echo '<label style="font-weight:600"><input type="checkbox" name="gad_estoque" value="1" id="gad_est_ck"'.($on?' checked':'').'> Em estoque</label><p id="gad_est_q" style="margin:8px 0 0;'.($on?'':'display:none').'"><label>Quantidade<br><input type="number" min="0" name="gad_estoque_qtd" value="'.($q?:'').'" style="width:100%" placeholder="Ex.: 3"></label></p>';
+  echo '<p style="margin:12px 0 0"><label>Marca (só uso interno)<br><input type="text" name="gad_marca" value="'.esc_attr(get_post_meta($p->ID,'_gad_marca',true)).'" style="width:100%"></label></p>';
   echo '<script>(function(){var c=document.getElementById("gad_est_ck"),q=document.getElementById("gad_est_q");if(c)c.onchange=function(){q.style.display=c.checked?"":"none";if(c.checked)q.querySelector("input").focus()}})()</script>'; },'ga_produto','side','high'); });
-add_action('save_post_ga_produto',function($id){ if(isset($_POST['_ge'])&&wp_verify_nonce($_POST['_ge'],'gad_est')&&current_user_can('edit_post',$id)){ $on=!empty($_POST['gad_estoque']); update_post_meta($id,'_gad_estoque',$on?'1':'0'); update_post_meta($id,'_gad_estoque_qtd',$on?max(0,(int)($_POST['gad_estoque_qtd']??0)):0); } });
+add_action('save_post_ga_produto',function($id){ if(isset($_POST['_ge'])&&wp_verify_nonce($_POST['_ge'],'gad_est')&&current_user_can('edit_post',$id)){ $on=!empty($_POST['gad_estoque']); update_post_meta($id,'_gad_estoque',$on?'1':'0'); update_post_meta($id,'_gad_estoque_qtd',$on?max(0,(int)($_POST['gad_estoque_qtd']??0)):0); if(isset($_POST['gad_marca'])) update_post_meta($id,'_gad_marca',sanitize_text_field(wp_unslash($_POST['gad_marca']))); } });
 add_action('save_post_ga_produto',function($id){ if(isset($_POST['gad_codigo'])&&wp_verify_nonce($_POST['_gc']??'','gad_cod')&&current_user_can('edit_post',$id)) update_post_meta($id,'_gad_codigo',sanitize_text_field($_POST['gad_codigo'])); });
 
 /* ---------- Importar PDF no navegador (pdf.js) ---------- */
@@ -634,6 +635,24 @@ function gad_diretor_corpo($embed=false){
   foreach(array_slice($ids,0,14) as $i){ $im=get_the_post_thumbnail_url($i,'thumbnail'); echo '<figure>'.($im?'<img loading="lazy" src="'.esc_url($im).'" alt="">':'').'<figcaption>'.esc_html(get_the_title($i)).'</figcaption></figure>'; }
   echo '</div></div>'; echo '</div>';
 }
+function gad_marcas_aplicar(){
+  if(get_option('gad_marcas_v')==='1') return; $f=__DIR__.'/marcas.csv'; if(!is_readable($f)) return;
+  $mc=array(); $mt=array(); $h=fopen($f,'r'); fgetcsv($h,0,';');
+  while(($l=fgetcsv($h,0,';'))!==false){ if(count($l)<3) continue; $c=mb_strtolower(trim($l[0])); $n=mb_strtolower(trim($l[1])); $mc[$c.'|'.$n]=$l[2]; $mt[$n][$l[2]]=1; }
+  fclose($h);
+  foreach(get_posts(array('post_type'=>'ga_produto','post_status'=>'any','numberposts'=>-1,'fields'=>'ids')) as $id){
+    if(get_post_meta($id,'_gad_marca',true)!=='') continue;
+    $n=mb_strtolower(trim(get_the_title($id))); $t=get_the_terms($id,'ga_categoria'); $c=($t&&!is_wp_error($t))?mb_strtolower($t[0]->name):'';
+    $m=isset($mc[$c.'|'.$n])?$mc[$c.'|'.$n]:((isset($mt[$n])&&count($mt[$n])===1)?key($mt[$n]):'');
+    if($m!=='') update_post_meta($id,'_gad_marca',$m);
+  }
+  update_option('gad_marcas_v','1');
+}
+add_action('wp_ajax_gad_marca_set',function(){
+  check_ajax_referer('gad_est_a','n'); if(!gad_estoque_pode()) wp_send_json_error('Sem permissão.');
+  $id=(int)($_POST['id']??0); if(!$id||get_post_type($id)!=='ga_produto') wp_send_json_error('Produto inválido.');
+  update_post_meta($id,'_gad_marca',sanitize_text_field(wp_unslash($_POST['m']??''))); wp_send_json_success();
+});
 function gad_estoque_pode(){ return current_user_can('ac_ver_tudo')||current_user_can('manage_options'); }
 add_action('wp_ajax_gad_estoque_set',function(){
   check_ajax_referer('gad_est_a','n'); if(!gad_estoque_pode()) wp_send_json_error('Sem permissão.');
@@ -643,19 +662,20 @@ add_action('wp_ajax_gad_estoque_set',function(){
 });
 function gad_estoque_box(){
   $ids=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC','meta_query'=>array(array('key'=>'_gad_dono','compare'=>'NOT EXISTS'))));
-  $cats=array(); $rows=''; $tot=0;
-  foreach($ids as $id){ $t=get_the_terms($id,'ga_categoria'); $cn=($t&&!is_wp_error($t))?$t[0]->name:'Outros'; $cats[$cn]=1; $on=get_post_meta($id,'_gad_estoque',true)==='1'; $q=(int)get_post_meta($id,'_gad_estoque_qtd',true); if($on) $tot++;
-    $rows.='<tr data-id="'.$id.'" data-t="'.esc_attr(mb_strtolower(get_the_title($id).' '.get_post_meta($id,'_gad_codigo',true))).'" data-c="'.esc_attr($cn).'" data-e="'.($on?1:0).'"><td>'.esc_html(get_the_title($id)).'</td><td>'.esc_html($cn).'</td><td style="text-align:center"><input type="checkbox" class="ek"'.($on?' checked':'').'></td><td><input type="number" min="0" class="eq" value="'.($q?:'').'" placeholder="Qtd." style="width:90px;'.($on?'':'display:none').'"></td><td class="es" style="font-size:12px;color:#0a7d3b"></td></tr>'; }
+  gad_marcas_aplicar(); $cats=array(); $rows=''; $tot=0; $marcas=array();
+  foreach($ids as $id){ $t=get_the_terms($id,'ga_categoria'); $cn=($t&&!is_wp_error($t))?$t[0]->name:'Outros'; $cats[$cn]=1; $mk=(string)get_post_meta($id,'_gad_marca',true); if($mk!=='') $marcas[$mk]=1; $on=get_post_meta($id,'_gad_estoque',true)==='1'; $q=(int)get_post_meta($id,'_gad_estoque_qtd',true); if($on) $tot++;
+    $rows.='<tr data-id="'.$id.'" data-t="'.esc_attr(mb_strtolower(get_the_title($id).' '.get_post_meta($id,'_gad_codigo',true))).'" data-c="'.esc_attr($cn).'" data-m="'.esc_attr($mk).'" data-e="'.($on?1:0).'"><td>'.esc_html(get_the_title($id)).'</td><td>'.esc_html($cn).'</td><td><input type="text" class="em" value="'.esc_attr($mk).'" placeholder="—" style="width:130px;border:1px solid #e7e1d8;border-radius:6px;padding:4px 6px"></td><td style="text-align:center"><input type="checkbox" class="ek"'.($on?' checked':'').'></td><td><input type="number" min="0" class="eq" value="'.($q?:'').'" placeholder="Qtd." style="width:90px;'.($on?'':'display:none').'"></td><td class="es" style="font-size:12px;color:#0a7d3b"></td></tr>'; }
+  ksort($marcas); $om='<option value="">Todas as marcas</option>'; foreach(array_keys($marcas) as $m) $om.='<option>'.esc_html($m).'</option>';
   ksort($cats); $o='<option value="">Todas as categorias</option>'; foreach(array_keys($cats) as $c) $o.='<option>'.esc_html($c).'</option>';
   echo '<div class="bx gd-box" id="gad-est" style="margin-top:18px"><h2>Estoque geral <small>(vale para todos os vendedores · <span id="est-n">'.$tot.'</span> em estoque)</small></h2><p class="lead">Marque “Em estoque” e informe a quantidade. A loja de cada vendedor passa a mostrar o selo na hora.</p>';
-  echo '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><input type="search" id="est-q" placeholder="Buscar produto ou código" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #ddd;border-radius:8px"><select id="est-c" style="padding:8px;border:1px solid #ddd;border-radius:8px">'.$o.'</select><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="est-s"> Só em estoque</label></div>';
-  echo '<div style="max-height:520px;overflow:auto;border:1px solid #eee;border-radius:10px"><table style="width:100%"><thead><tr><th style="text-align:left">Produto</th><th style="text-align:left">Categoria</th><th>Em estoque</th><th style="text-align:left">Quantidade</th><th></th></tr></thead><tbody id="est-b">'.$rows.'</tbody></table></div><p id="est-v" style="font-size:12px;color:#666"></p></div>';
+  echo '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><input type="search" id="est-q" placeholder="Buscar produto ou código" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #ddd;border-radius:8px"><select id="est-c" style="padding:8px;border:1px solid #ddd;border-radius:8px">'.$o.'</select><select id="est-m" style="padding:8px;border:1px solid #ddd;border-radius:8px">'.$om.'</select><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="est-s"> Só em estoque</label></div>';
+  echo '<div style="max-height:520px;overflow:auto;border:1px solid #eee;border-radius:10px"><table style="width:100%"><thead><tr><th style="text-align:left">Produto</th><th style="text-align:left">Categoria</th><th style="text-align:left">Marca</th><th>Em estoque</th><th style="text-align:left">Quantidade</th><th></th></tr></thead><tbody id="est-b">'.$rows.'</tbody></table></div><p id="est-v" style="font-size:12px;color:#666"></p></div>';
   $cfg=wp_json_encode(array('ajax'=>admin_url('admin-ajax.php'),'n'=>wp_create_nonce('gad_est_a')));
-  echo '<script>(function(){var C='.$cfg.',b=document.getElementById("est-b");if(!b)return;var q=document.getElementById("est-q"),c=document.getElementById("est-c"),so=document.getElementById("est-s"),v=document.getElementById("est-v"),nn=document.getElementById("est-n");
-function f(){var t=q.value.toLowerCase(),k=c.value,s=so.checked,n=0,tr=b.rows;for(var i=0;i<tr.length;i++){var r=tr[i],ok=(!t||r.dataset.t.indexOf(t)>-1)&&(!k||r.dataset.c===k)&&(!s||r.dataset.e==="1");r.style.display=ok?"":"none";if(ok)n++}v.textContent=n+" produto(s) na lista"}
-q.oninput=f;c.onchange=f;so.onchange=f;f();
+  echo '<script>(function(){var C='.$cfg.',b=document.getElementById("est-b");if(!b)return;var q=document.getElementById("est-q"),c=document.getElementById("est-c"),so=document.getElementById("est-s"),mm=document.getElementById("est-m"),v=document.getElementById("est-v"),nn=document.getElementById("est-n");
+function f(){var t=q.value.toLowerCase(),k=c.value,s=so.checked,n=0,tr=b.rows;for(var i=0;i<tr.length;i++){var r=tr[i],ok=(!t||r.dataset.t.indexOf(t)>-1)&&(!k||r.dataset.c===k)&&(!mm.value||r.dataset.m===mm.value)&&(!s||r.dataset.e==="1");r.style.display=ok?"":"none";if(ok)n++}v.textContent=n+" produto(s) na lista"}
+q.oninput=f;c.onchange=f;mm.onchange=f;so.onchange=f;f();
 function save(r){var on=r.querySelector(".ek").checked,qi=r.querySelector(".eq"),st=r.querySelector(".es");qi.style.display=on?"":"none";var fd=new FormData();fd.append("action","gad_estoque_set");fd.append("n",C.n);fd.append("id",r.dataset.id);if(on)fd.append("on","1");fd.append("q",qi.value||0);st.textContent="Salvando…";fetch(C.ajax,{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(j&&j.success){r.dataset.e=j.data.on?"1":"0";st.textContent="Salvo ✓";nn.textContent=b.querySelectorAll(\'tr[data-e="1"]\').length;setTimeout(function(){st.textContent=""},1500)}else{st.style.color="#b71c22";st.textContent=(j&&j.data)||"Erro"}}).catch(function(){st.style.color="#b71c22";st.textContent="Falha"})}
-b.addEventListener("change",function(e){var r=e.target.closest("tr");if(!r)return;if(e.target.classList.contains("ek")){var qi=r.querySelector(".eq");qi.style.display=e.target.checked?"":"none";if(e.target.checked&&!qi.value){qi.focus();return}save(r)}else if(e.target.classList.contains("eq")){if(r.querySelector(".ek").checked)save(r)}})})()</script>';
+b.addEventListener("change",function(e){var r=e.target.closest("tr");if(!r)return;if(e.target.classList.contains("em")){var fm=new FormData();fm.append("action","gad_marca_set");fm.append("n",C.n);fm.append("id",r.dataset.id);fm.append("m",e.target.value);r.dataset.m=e.target.value.trim();fetch(C.ajax,{method:"POST",body:fm,credentials:"same-origin"});return}if(e.target.classList.contains("ek")){var qi=r.querySelector(".eq");qi.style.display=e.target.checked?"":"none";if(e.target.checked&&!qi.value){qi.focus();return}save(r)}else if(e.target.classList.contains("eq")){if(r.querySelector(".ek").checked)save(r)}})})()</script>';
 }
 function gad_diretor_html(){ ob_start(); gad_diretor_corpo(true); return ob_get_clean(); }
 function gad_tela_diretor(){

@@ -40,3 +40,6 @@
 
 ### v2.5.6 (ajuste de lugar)
 Estoque geral: card "Estoque geral" na coluna da direita do painel do vendedor (acima de Pronta entrega) e item "Estoque geral" no menu da esquerda, que abre a tabela. Na diretoria continua no fim da página Decoração.
+
+### v2.5.6 (marca no estoque)
+Tabela do Estoque geral ganhou coluna **Marca** (editável, salva na hora) e filtro por marca. Meta `_gad_marca` (uso interno; NUNCA exibida no site público). Na 1ª abertura do painel, `gad_marcas_aplicar()` preenche as marcas a partir de `ga-decoracao/marcas.csv` (1.309 produtos, gerado dos ZIPs por fornecedor; produtos dos pacotes heitor/fotos-decoracao/correção ficam sem marca). Também há campo "Marca" na edição do produto. NÃO testado no site.
