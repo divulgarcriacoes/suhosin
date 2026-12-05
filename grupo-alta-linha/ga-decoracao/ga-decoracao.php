@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.5.26
+ * Version: 2.6.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -820,12 +820,12 @@ function gad_ac_encaixa($html){
     $link=function($k,$lb,$on) use($base){ return '<a href="'.esc_url(add_query_arg('aba',$k,$base)).'" class="'.($on?'on':'').'"><span class="acp-nav-l">'.esc_html($lb).'</span></a>'; };
     if($so){
       /* Vendedor só de decoração: nada de indicações, prêmios ou ganhos. */
-      $tabs=array('painel'=>'Painel','catalogo'=>'Catálogos em PDF','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','perfil'=>'Meu perfil');
+      $tabs=array('painel'=>'Painel','catalogo'=>'Catálogos em PDF','artes'=>'Artes para redes sociais','agenda'=>'Agenda de clientes','minha_loja'=>'Minha loja de decoração','perfil'=>'Meu perfil');
       $cur=isset($tabs[$aba])?$aba:'painel';
       $menu='<div class="acp-nav-t">Vendedor Decoração</div>'; foreach($tabs as $k=>$lb) $menu.=$link($k,$lb,$k===$cur);
       $menu.='<a href="'.esc_url(wp_logout_url(home_url('/entrar/'))).'"><span class="acp-nav-l">Sair</span></a>';
       $html=preg_replace_callback('/(<nav class="acp-nav"[^>]*>).*?(<\/nav>)/s',function($m) use($menu){ return $m[1].$menu.$m[2]; },$html,1);
-      if($cur==='catalogo') $c=gad_catalogo_painel($u,$base); elseif($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
+      if($cur==='catalogo') $c=gad_catalogo_painel($u,$base); elseif($cur==='artes') $c=gad_artes_painel($u); elseif($cur==='agenda') $c=gad_agenda_painel($u,$base); elseif($cur==='minha_loja') $c=gad_painel_vendedor($u); elseif($cur==='perfil') $c=gad_perfil_form($u); else $c=gad_dash_painel($u,$base);
       $t=$tabs[$cur];
     }else{
       $dir=current_user_can('ac_ver_tudo'); $ond=($dir&&$aba==='decoracao');
@@ -1416,3 +1416,36 @@ function gad_cat_lista_vendedor($u){
 }
 
 function gad_ag_slots30(){ $o=array(); for($m=7*60;$m<=20*60;$m+=30) $o[]=sprintf('%02d:%02d',intdiv($m,60),$m%60); return $o; }
+
+/* ===== Artes para redes sociais: o vendedor escolhe o produto e a arte sai com os dados dele (nome, WhatsApp, QR code) + legenda pronta ===== */
+function gad_artes_painel($u){
+  $sel=array_flip(array_filter(array_map('intval',(array)get_user_meta($u->ID,'gad_sel',true))));
+  $ids=get_posts(array('post_type'=>'ga_produto','post_status'=>'publish','numberposts'=>-1,'fields'=>'ids','orderby'=>'title','order'=>'ASC'));
+  $p=array();
+  foreach($ids as $id){
+    $dono=(int)get_post_meta($id,'_gad_dono',true); if($dono&&$dono!==(int)$u->ID) continue;
+    $img=get_the_post_thumbnail_url($id,'large'); if(!$img) continue;
+    $t=wp_get_post_terms($id,'ga_categoria'); $pv=get_post_meta($id,'_gad_preco',true); $pd=get_post_meta($id,'_gad_preco_de',true);
+    $p[]=array('i'=>$id,'n'=>html_entity_decode(get_the_title($id),ENT_QUOTES,'UTF-8'),'img'=>$img,'c'=>($t&&!is_wp_error($t))?$t[0]->name:'','m'=>(isset($sel[$id])||$dono)?1:0,'p'=>$pv!==''?gad_brl($pv):'','d'=>($pv!==''&&$pd!=='')?gad_brl($pd):'');
+  }
+  $un=get_user_meta($u->ID,'gad_unidade',true)?:'prime'; $un_n=gad_unidades()[$un]??'Alta Linha';
+  $whats=preg_replace('/\D+/','',(string)get_user_meta($u->ID,'gad_whats',true)); $wa_base=''; $tel=(string)get_user_meta($u->ID,'gad_whats',true);
+  if($whats){ if(strlen($whats)<=11) $whats='55'.$whats; $wa_base='https://wa.me/'.$whats.'?text='; }
+  $ig=(string)get_user_meta($u->ID,'gad_ig',true); $ig=trim(preg_replace('#^https?://(www\.)?instagram\.com/#i','',$ig),'/@ ');
+  $v=array('nome'=>$u->display_name,'cargo'=>(string)get_user_meta($u->ID,'gad_cargo',true)?:'Vendedor Decoração','tel'=>$tel,'wa'=>$wa_base,'ig'=>$ig,'cidade'=>(string)get_user_meta($u->ID,'gad_cidade',true),'loja'=>gad_loja_url($u),'logo'=>gad_logo_url($un),'foto'=>(get_user_meta($u->ID,'gad_foto',true)?gad_foto_url($u):''),'un'=>$un_n);
+  $j=wp_json_encode(array('prods'=>$p,'v'=>$v),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
+  $b=plugin_dir_url(__FILE__).'assets/';
+  $css='<style>.gar{font-family:inherit}.gar-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.gar-top input[type=search]{flex:1;min-width:200px;padding:10px 14px;border:1px solid #e5e5e5;border-radius:99px;font-size:14px}.gar-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.gar-c{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid #e7e1d8;border-radius:14px;padding:8px;cursor:pointer;font:inherit}.gar-c:hover{border-color:#B71C22}.gar-im{display:block;aspect-ratio:1;background:#f4f1ec;border-radius:10px;overflow:hidden}.gar-im img{width:100%;height:100%;object-fit:contain;display:block}.gar-c b{font-size:13px;line-height:1.25;color:#141414}.gar-c small{color:#6b6560;font-size:12px}.gar-c em{font-style:normal;font-weight:700;font-size:12px;color:#fff;background:#B71C22;border-radius:99px;padding:5px 10px;align-self:flex-start;margin-top:2px}#gar-m{position:fixed;inset:0;background:rgba(20,20,20,.72);z-index:99999;display:none;align-items:center;justify-content:center;padding:14px}.gar-box{background:#fff;border-radius:18px;max-width:1080px;width:100%;max-height:96vh;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.gar-prev{background:#eee8dd;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:10px;min-height:260px}#gar-cv{max-width:100%;max-height:74vh;width:auto;height:auto;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18)}.gar-ct label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}.gar-ct select,.gar-ct input[type=text],.gar-ct textarea{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #d9d2c6;border-radius:10px;font:inherit;font-size:14px}.gar-ct textarea{min-height:170px}.gar-ck{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.gar-ck label{display:inline-flex;gap:6px;align-items:center;font-weight:600;margin:0}.gar-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.gar-bt button{border:0;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:14px;background:#B71C22;color:#fff}.gar-bt button.s{background:#fff;color:#141414;border:1px solid #d9d2c6}#gar-x{position:absolute;right:22px;top:16px;background:#fff;border:1px solid #d9d2c6;border-radius:99px;width:38px;height:38px;font-size:20px;cursor:pointer;z-index:2}.gar-wrap{position:relative;max-width:1080px;width:100%}@media(max-width:820px){.gar-box{grid-template-columns:1fr}#gar-cv{max-height:55vh}}</style>';
+  $h=$css.'<div class="gar"><div class="gd-how" style="background:#fff8ec;border:1px solid #f0c987;border-radius:12px;padding:12px 16px;margin:0 0 14px"><b>Artes para redes sociais</b><br>Escolha um produto: a arte sai pronta com o seu nome, WhatsApp e QR code, em formato Story, Feed ou quadrado, mais a legenda para copiar e colar.</div>';
+  $h.='<div class="gar-top"><input type="search" id="gar-q" placeholder="Buscar produto ou categoria"><label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="gar-so" checked> Só os da minha loja</label><span id="gar-n" style="font-size:13px;color:#6b6560"></span></div><div class="gar-g" id="gar-g"></div></div>';
+  $h.='<div id="gar-m"><div class="gar-wrap"><button type="button" id="gar-x" aria-label="Fechar">×</button><div class="gar-box"><div class="gar-prev"><canvas id="gar-cv" width="1080" height="1920"></canvas></div><div class="gar-ct"><h3 id="gar-tit" style="margin:0 0 4px;font-size:17px"></h3>'
+   .'<label for="gar-f">Formato</label><select id="gar-f"><option value="story">Story / Reels (1080×1920)</option><option value="feed">Feed (1080×1350)</option><option value="quad">Quadrado (1080×1080)</option></select>'
+   .'<label for="gar-e">Estilo</label><select id="gar-e"><option value="claro">Claro</option><option value="escuro">Escuro</option><option value="vermelho">Vermelho Alta Linha</option></select>'
+   .'<div class="gar-ck"><label id="gar-prl"><input type="checkbox" id="gar-pr" checked> Mostrar preço</label><label><input type="checkbox" id="gar-qr" checked> QR code</label></div>'
+   .'<label for="gar-qd">O QR code leva para</label><select id="gar-qd"><option value="loja">A minha loja online</option><option value="whats">Meu WhatsApp (com o produto)</option></select>'
+   .'<label for="gar-t">Chamada extra na legenda (opcional)</label><input type="text" id="gar-t" placeholder="Ex.: Promoção só até domingo!">'
+   .'<label for="gar-leg">Legenda para copiar</label><textarea id="gar-leg"></textarea>'
+   .'<div class="gar-bt"><button type="button" id="gar-bx">⬇ Baixar arte</button><button type="button" id="gar-bs" class="s">Compartilhar</button><button type="button" id="gar-bc" class="s">Copiar legenda</button><button type="button" id="gar-bl" class="s">Refazer legenda</button></div><p id="gar-msg" style="min-height:20px;margin:8px 0 0;font-weight:700;color:#1a7f37"></p></div></div></div></div>';
+  $h.='<script>var GAR='.$j.';</script><script src="'.esc_url($b.'qrcode.js?v='.GAD_V).'"></script><script src="'.esc_url($b.'artes.js?v='.filemtime(__DIR__.'/assets/artes.js')).'"></script>';
+  return $h;
+}
