@@ -407,17 +407,22 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { aviso("Legenda copiada."); }, velho); else velho();
   }
 
+  function catsUi(keep) {
+    var cnt = {}, so = $("gar-so").checked; P.forEach(function (p) { if (so && !p.m) return; if (p.c) cnt[p.c] = (cnt[p.c] || 0) + 1; });
+    var h = '<option value="">Todas as categorias</option>'; Object.keys(cnt).sort(function (a, b) { return a.localeCompare(b, "pt"); }).forEach(function (c) { h += '<option value="' + esc(c) + '">' + esc(c) + " (" + cnt[c] + ")</option>"; });
+    var sl = $("gar-cat"), v = keep ? sl.value : ""; sl.innerHTML = h; sl.value = cnt[v] ? v : "";
+  }
   function lista() {
-    var q = ($("gar-q").value || "").toLowerCase().trim(), so = $("gar-so").checked, h = "", n = 0;
+    var q = ($("gar-q").value || "").toLowerCase().trim(), so = $("gar-so").checked, ct = $("gar-cat").value, h = "", n = 0;
     P.forEach(function (p) {
-      if (so && !p.m) return; if (q && (p.n + " " + p.c).toLowerCase().indexOf(q) < 0) return; n++;
+      if (so && !p.m) return; if (ct && p.c !== ct) return; if (q && (p.n + " " + p.c).toLowerCase().indexOf(q) < 0) return; n++;
       h += '<button type="button" class="gar-c" data-i="' + p.i + '"><span class="gar-im"><img loading="lazy" src="' + esc(p.img) + '" alt=""></span><b>' + esc(p.n) + '</b><small>' + esc(p.c) + (p.p ? " · " + esc(p.p) : "") + '</small><em>Criar arte</em></button>';
     });
     $("gar-g").innerHTML = h || '<p style="grid-column:1/-1;color:#6b6560">Nenhum produto encontrado.' + (so ? " Desmarque “Só os da minha loja” para ver todos." : "") + '</p>';
     $("gar-n").textContent = n + " produtos";
   }
   $("gar-g").addEventListener("click", function (ev) { var b = ev.target.closest(".gar-c"); if (b) abre(parseInt(b.dataset.i, 10)); });
-  $("gar-q").addEventListener("input", lista); $("gar-so").addEventListener("change", lista);
+  $("gar-q").addEventListener("input", lista); $("gar-so").addEventListener("change", function () { catsUi(true); lista(); }); $("gar-cat").addEventListener("change", lista);
   ["gar-p2", "gar-p3", "gar-f", "gar-e", "gar-fd", "gar-pr", "gar-qr", "gar-qd"].forEach(function (i) { $(i).addEventListener("change", agenda); });
   $("gar-t").addEventListener("input", function () { agenda(); });
   $("gar-leg").addEventListener("input", function () { legEditada = true; });
@@ -427,5 +432,5 @@
   $("gar-bx").addEventListener("click", baixa); $("gar-bs").addEventListener("click", compartilha); $("gar-bc").addEventListener("click", copia);
   $("gar-bl").addEventListener("click", function () { legEditada = false; $("gar-leg").value = legenda(); aviso("Legenda refeita."); });
   if (!P.some(function (p) { return p.m; })) $("gar-so").checked = false;
-  lista();
+  catsUi(false); lista();
 })();
