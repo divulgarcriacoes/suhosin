@@ -325,7 +325,7 @@
   /* fundo: cor, textura e imagem (as mesmas capas do catalogo + as minhas + inserir) */
   var bgLoc = [];
   function bgUi() {
-    var box = $("gar-bgs"), L = []; (GAR.minhas || []).forEach(function (u) { L.push(u); }); (GAR.capas || []).forEach(function (u) { L.push(u); }); bgLoc.forEach(function (u) { L.push(u); });
+    var box = $("gar-bgs"), L = []; (GAR.minhas || []).forEach(function (u) { L.push(u); }); (GAR.capas || []).forEach(function (u) { if (!ehTex(u)) L.push(u); }); bgLoc.forEach(function (u) { L.push(u); });
     var st = "width:64px;height:64px;border-radius:10px;border:2px solid #e5e5e5;background:#fff;cursor:pointer;padding:0;overflow:hidden;font-size:11px;font-weight:700";
     var h = '<button type="button" data-u="" style="' + st + (bgUrl === "" ? ";border-color:#B71C22" : "") + '">Nenhuma</button>';
     L.forEach(function (u) { h += '<button type="button" data-u="' + esc(u) + '" style="' + st + (bgUrl === u ? ";border-color:#B71C22" : "") + '"><img src="' + esc(u) + '" style="width:100%;height:100%;object-fit:cover"></button>'; });
@@ -333,14 +333,22 @@
     Array.prototype.forEach.call(box.querySelectorAll("button[data-u]"), function (b) { b.addEventListener("click", function () { escolheBg(b.getAttribute("data-u")); }); });
     $("gar-bgi").addEventListener("click", function () { $("gar-bgf").click(); });
   }
-  function escolheBg(u) { bgUrl = u; if (!u) { bgImg = null; bgUi(); render(); return; } load(u).then(function (im) { bgImg = im; bgUi(); render(); if (!im) aviso("Não consegui abrir essa imagem de fundo."); }); }
+  /* texturas em foto: aparecem pelo NOME no seletor "Textura do fundo" e so carregam a imagem quando escolhidas */
+  var TEXN = { "tecido-verde": "Tecido verde", "marmore-claro": "Mármore claro", "cimento": "Cimento", "marmore-preto": "Mármore preto e dourado", "ardosia": "Ardósia", "madeira-branca": "Madeira branca", "couro-preto": "Couro preto", "juta": "Juta", "madeira-marrom": "Madeira marrom", "couro-marrom": "Couro marrom", "terrazzo": "Terrazzo", "papel-pessego": "Papel pêssego", "pedra-preta": "Pedra preta" };
+  function ehTex(u) { return /\/tex-[^\/]+\.jpg$/.test(u); }
+  function texNome(u) { var k = u.replace(/^.*\/tex-/, "").replace(/\.jpg$/, ""); return TEXN[k] || k.replace(/-/g, " "); }
+  (function () {
+    var sel = $("gar-tx"); (GAR.capas || []).filter(ehTex).forEach(function (u) { var o = document.createElement("option"); o.value = "img:" + u; o.textContent = texNome(u); sel.appendChild(o); });
+  })();
+  function sincTx() { var sel = $("gar-tx"); if (ehTex(bgUrl)) sel.value = "img:" + bgUrl; else if (sel.value.indexOf("img:") === 0) sel.value = "lisa"; }
+  function escolheBg(u) { bgUrl = u; sincTx(); if (!u) { bgImg = null; bgUi(); render(); return; } load(u).then(function (im) { bgImg = im; bgUi(); render(); if (!im) aviso("Não consegui abrir essa imagem de fundo."); }); }
   $("gar-bgf").addEventListener("change", function () {
     var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader();
     rd.onload = function () { bgLoc.push(rd.result); escolheBg(rd.result); }; rd.readAsDataURL(f); this.value = "";
   });
   $("gar-bgc").addEventListener("input", function () { bgCustom = true; render(); });
   $("gar-e").addEventListener("change", function () { bgCustom = false; $("gar-bgc").value = EST[$("gar-e").value].bg; });
-  $("gar-tx").addEventListener("change", render);
+  $("gar-tx").addEventListener("change", function () { var v = this.value; if (v.indexOf("img:") === 0) escolheBg(v.slice(4)); else if (ehTex(bgUrl)) escolheBg(""); else render(); });
   bgUi();
   function mostraLg() { $("gar-lcw").style.display = $("gar-lg").value === "campanha" ? "" : "none"; }
   $("gar-lg").addEventListener("change", function () { mostraLg(); render(); });
