@@ -228,7 +228,8 @@
     /* 3) nome do produto e preço */
     if (!multi) {
     g.font = fs + "px " + FT; var lh = fs * 1.0, ty0 = ty + (trH - tl.length * lh) / 2 + fs * 0.86, tmax = 0; tl.forEach(function (l) { tmax = Math.max(tmax, w(l)); });
-    el("titulo", m, ty0 - fs * 0.86, tmax, tl.length * lh, function () { g.fillStyle = e.tx; g.font = fs + "px " + FT; for (var i = 0; i < tl.length; i++) g.fillText(tl[i], m, ty0 + i * lh); });
+    var cenT = !mostraPreco, tx1 = cenT ? Math.round((W - tmax) / 2) : m; /* sem preço: nome centralizado */
+    el("titulo", tx1, ty0 - fs * 0.86, tmax, tl.length * lh, function () { g.fillStyle = e.tx; g.font = fs + "px " + FT; for (var i = 0; i < tl.length; i++) g.fillText(tl[i], cenT ? Math.round((W - w(tl[i])) / 2) : m, ty0 + i * lh); });
     if (mostraPreco) {
       var df = Math.round(46 * k), dt = cur.d ? "de " + cur.d : ""; g.font = df + "px " + FT; var dw0 = dt ? w(dt) : 0; g.font = pfs + "px " + FT; var bw0 = Math.max(pwid, dw0);
       el("preco", W - m - bw0, ty, bw0, trH, function () {
