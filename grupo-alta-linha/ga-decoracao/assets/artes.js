@@ -5,8 +5,8 @@
   var P = G.prods, S = G.v;
   var FMT = { story: [1080, 1920], feed: [1080, 1350], quad: [1080, 1080] };
   var EST = {
+    escuro: { bg: "#39393B", tx: "#FFFFFF", ac: "#E8481F", pn: "#FFFFFF", sub: "#D9D9D9" },
     claro: { bg: "#F7F3EC", tx: "#141414", ac: "#B71C22", pn: "#FFFFFF", sub: "#6b6560" },
-    escuro: { bg: "#141414", tx: "#FFFFFF", ac: "#FF4D00", pn: "#222222", sub: "#bdbdbd" },
     vermelho: { bg: "#B71C22", tx: "#FFFFFF", ac: "#F5C542", pn: "#8f1318", sub: "#f3d0d1" }
   };
   var cur = null, imgs = {}, legEditada = false, tmr = 0, busy = 0;
@@ -56,77 +56,108 @@
     if ($("gar-qd").value === "whats" && S.wa) return S.wa + encodeURIComponent("Olá! Vi o produto " + nome + " e quero saber mais.");
     return S.loja;
   }
-  function desenhaQR(x, y, tam, cor) {
+  function desenhaQR(x, y, tam, cor, semFundo) {
     var url = destinoQR(); if (!url || typeof qrcode === "undefined") return false;
     var q = qrcode(0, "M"); q.addData(url); q.make();
     var n = q.getModuleCount();
-    g.fillStyle = "#FFFFFF"; rr(x, y, tam, tam, 18); g.fill();
+    if (!semFundo) { g.fillStyle = "#FFFFFF"; rr(x, y, tam, tam, 18); g.fill(); }
     var ic = Math.max(2, Math.floor(tam * 0.88 / n)), off = Math.round((tam - ic * n) / 2);
     g.fillStyle = cor;
     for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x + off + k * ic, y + off + r * ic, ic, ic);
     return true;
   }
 
+  /* logo na cor certa para o fundo: se o logo tem fundo transparente, vira branco no escuro e escuro no claro */
+  function logoPara(im, escuro) {
+    try {
+      var c = document.createElement("canvas"), w = Math.min(im.width, 600), h = Math.round(im.height * w / im.width); c.width = w; c.height = h;
+      var x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, n = 0, soma = 0, opaco = 0;
+      for (var i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { n++; soma += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11); } if (d[i + 3] > 240) opaco++; }
+      if (!n || opaco / (w * h) > 0.85) return im; /* tem fundo proprio: usa como esta */
+      var lum = soma / n; if (escuro ? lum > 150 : lum < 110) return im;
+      x.globalCompositeOperation = "source-in"; x.fillStyle = escuro ? "#FFFFFF" : "#141414"; x.fillRect(0, 0, w, h);
+      return c;
+    } catch (e) { return im; }
+  }
+  function w(t) { return g.measureText(t).width; }
+
   async function desenha() {
     if (!cur) return;
     var meu = ++busy;
-    var f = FMT[$("gar-f").value], W = f[0], H = f[1], e = EST[$("gar-e").value];
+    var fm = $("gar-f").value, f = FMT[fm], W = f[0], H = f[1], es = $("gar-e").value, e = EST[es], escuro = es !== "claro";
     cv.width = W; cv.height = H;
-    try { await document.fonts.load('80px "Bebas Neue"'); } catch (x) { }
+    try { await Promise.all([document.fonts.load('80px "Bebas Neue"'), document.fonts.load('40px "Quicksand"')]); } catch (x) { }
     var il = await load(cur.img), ilogo = await load(S.logo), ifoto = S.foto ? await load(S.foto) : null;
     if (meu !== busy) return;
-    var story = $("gar-f").value === "story", quad = $("gar-f").value === "quad";
-    var m = 64, FT = '"Bebas Neue",Impact,Arial,sans-serif', FB = 'Arial,Helvetica,sans-serif';
+    var k = fm === "story" ? 1 : (fm === "feed" ? 0.84 : 0.7), m = 64;
+    var FT = '"Bebas Neue",Impact,Arial,sans-serif', FB = 'Arial,Helvetica,sans-serif', FQ = 'Quicksand,"Segoe UI",Arial,sans-serif';
     g.clearRect(0, 0, W, H); g.fillStyle = e.bg; g.fillRect(0, 0, W, H);
-    if ($("gar-e").value === "claro") { g.fillStyle = "#EFE8DC"; g.fillRect(0, 0, W, 10); }
+    g.textBaseline = "alphabetic"; g.textAlign = "left"; if ("letterSpacing" in g) g.letterSpacing = "0px";
 
     /* topo: logo + categoria */
-    var ty = m, th = 70;
-    if (ilogo) { var lw = ilogo.width * (th / ilogo.height); if (lw > 420) { lw = 420; } var lh = lw * ilogo.height / ilogo.width; g.drawImage(ilogo, m, ty + (th - lh) / 2, lw, lh); }
-    else { g.fillStyle = e.tx; g.font = "56px " + FT; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText(S.un || "Alta Linha", m, ty + th / 2); }
-    if (cur.c) { g.fillStyle = e.ac; g.font = "bold 28px " + FB; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(cur.c.toUpperCase(), W - m, ty + th / 2); }
-    var topo = ty + th + 30;
+    var lbox = [Math.round(430 * (0.6 + k * 0.4)), Math.round(150 * (0.6 + k * 0.4))], ly = 56;
+    if (ilogo) {
+      var lg = logoPara(ilogo, escuro), iw = lg.width, ih0 = lg.height, s = Math.min(lbox[0] / iw, lbox[1] / ih0);
+      g.drawImage(lg, m, ly, iw * s, ih0 * s); lbox[1] = ih0 * s;
+    } else { g.fillStyle = e.tx; g.font = "78px " + FT; g.fillText((S.un || "Alta Linha").toUpperCase(), m, ly + 80); lbox[1] = 100; }
+    if (cur.c) { g.fillStyle = e.ac; g.font = "bold " + Math.round(30 * (0.8 + k * 0.2)) + "px " + FB; g.textAlign = "right"; g.fillText(cur.c.toUpperCase(), W - m, ly + 58); g.textAlign = "left"; }
+    var topo = ly + lbox[1] + 36;
 
-    /* base: dados do vendedor */
-    var ph = story ? 360 : (quad ? 214 : 280), py = H - m - ph, pw = W - m * 2;
-    /* título e preço */
-    var fs = story ? 92 : (quad ? 64 : 80), tl;
-    for (;;) { g.font = fs + "px " + FT; tl = linhas(cur.n.toUpperCase(), pw, 9); if (tl.length <= 2 || fs <= 44) break; fs -= 4; }
-    if (tl.length > 2) tl = linhas(cur.n.toUpperCase(), pw, 2);
-    var lh2 = fs * 1.05;
-    var mostraPreco = $("gar-pr").checked && cur.p;
-    var preH = mostraPreco ? (quad ? 70 : 96) : 0;
-    var tb = tl.length * lh2 + preH + 12;
-    var ih = py - 30 - tb - 24 - topo; if (ih < 200) ih = 200;
+    /* base: vendedor (esquerda) + QR (direita) */
+    var bh = Math.round(330 * k), by = H - 56 - bh, qsz = Math.round(300 * k);
+    var temQR = $("gar-qr").checked, qx = W - m - qsz, qy = by + bh - qsz - 4;
+    /* faixa título + preço */
+    var trH = Math.round(190 * k), ty = by - 36 - trH;
+    var mostraPreco = $("gar-pr").checked && cur.p, pwid = 0, pfs = Math.round(124 * k);
+    if (mostraPreco) { g.font = pfs + "px " + FT; pwid = w(cur.p); var maxp = (W - 2 * m) * 0.5; while (pwid > maxp && pfs > 40) { pfs -= 4; g.font = pfs + "px " + FT; pwid = w(cur.p); } }
+    var tw0 = W - 2 * m - (mostraPreco ? pwid + 36 : 0), fs = Math.round(124 * k), tl;
+    for (;;) { g.font = fs + "px " + FT; tl = linhas(cur.n.toUpperCase(), tw0, 9); if ((tl.length <= 2 && (tl.length === 1 || fs * 2.05 <= trH)) || fs <= 40) break; fs -= 4; }
+    if (tl.length > 2) tl = linhas(cur.n.toUpperCase(), tw0, 2);
 
-    /* foto do produto */
-    g.save(); rr(m, topo, pw, ih, 36); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(m, topo, pw, ih);
-    if (il) { var asp = il.width / il.height; if (asp > 0.75 && asp < 1.6 && Math.abs(asp - pw / ih) < 0.2) cover(il, m, topo, pw, ih); else contain(il, m + 18, topo + 18, pw - 36, ih - 36); }
+    /* foto do produto: cantos arredondados, com respiro nas laterais */
+    var ix = fm === "story" ? Math.round(W * 0.1) : m, iw2 = W - ix * 2, ihh = ty - 30 - topo; if (ihh < 240) ihh = 240;
+    g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
+    if (il) { var asp = il.width / il.height; if (Math.abs(asp - iw2 / ihh) < 0.45) cover(il, ix, topo, iw2, ihh); else contain(il, ix + 16, topo + 16, iw2 - 32, ihh - 32); }
     g.restore();
 
-    /* título */
-    var y = topo + ih + 24; g.fillStyle = e.tx; g.font = fs + "px " + FT; g.textAlign = "left"; g.textBaseline = "top";
-    for (var i = 0; i < tl.length; i++) g.fillText(tl[i], m, y + i * lh2);
-    y += tl.length * lh2 + 6;
+    /* título (esquerda) e preço (direita) */
+    g.fillStyle = e.tx; g.font = fs + "px " + FT; var lh = fs * 1.0, ty0 = ty + (trH - tl.length * lh) / 2 + fs * 0.86;
+    for (var i = 0; i < tl.length; i++) g.fillText(tl[i], m, ty0 + i * lh);
     if (mostraPreco) {
-      var px = m, pfs = quad ? 62 : 84;
-      if (cur.d) { g.font = "bold " + (quad ? 24 : 30) + "px " + FB; g.fillStyle = e.sub; var tx = "de " + cur.d; g.fillText(tx, px, y + 6); var wd = g.measureText(tx).width; g.fillRect(px, y + 6 + (quad ? 12 : 15), wd, 3); px += wd + 22; }
-      g.font = pfs + "px " + FT; g.fillStyle = e.ac; g.textBaseline = "top"; g.fillText(cur.p, px, y - (quad ? 6 : 8));
+      g.textAlign = "right";
+      if (cur.d) { var df = Math.round(46 * k), dt = "de " + cur.d; g.font = df + "px " + FT; g.fillStyle = e.sub; var dy = ty + trH * 0.28; g.fillText(dt, W - m, dy); var dw = w(dt); g.fillRect(W - m - dw, dy - df * 0.32, dw, 3); }
+      g.font = pfs + "px " + FT; g.fillStyle = e.ac; g.fillText(cur.p, W - m, ty + trH * (cur.d ? 0.95 : 0.78));
+      g.textAlign = "left";
     }
 
-    /* painel do vendedor */
-    g.fillStyle = e.pn; rr(m, py, pw, ph, 36); g.fill();
-    var pad = 30, qs = ph - pad * 2 - 30, qx = m + pw - pad - qs, temQR = false;
-    if ($("gar-qr").checked) temQR = desenhaQR(qx, py + pad, qs, "#141414");
-    var tx0 = m + pad, tw = (temQR ? qx - 24 : m + pw - pad) - tx0;
-    if (ifoto && !quad) { var d = Math.min(120, ph - pad * 2 - 60); g.save(); g.beginPath(); g.arc(tx0 + d / 2, py + pad + d / 2, d / 2, 0, 7); g.clip(); cover(ifoto, tx0, py + pad, d, d); g.restore(); g.strokeStyle = e.ac; g.lineWidth = 5; g.beginPath(); g.arc(tx0 + d / 2, py + pad + d / 2, d / 2, 0, 7); g.stroke(); tx0 += d + 24; tw -= d + 24; }
-    var yy = py + pad; g.textAlign = "left"; g.textBaseline = "top";
-    g.fillStyle = e.tx; g.font = "bold " + (quad ? 34 : 40) + "px " + FB; var nl = linhas(S.nome, tw, 1); g.fillText(nl[0] || "", tx0, yy); yy += quad ? 42 : 50;
-    if (S.cargo) { g.fillStyle = e.sub; g.font = (quad ? 22 : 26) + "px " + FB; g.fillText(linhas(S.cargo, tw, 1)[0], tx0, yy); yy += quad ? 32 : 38; }
-    if (S.tel) { g.fillStyle = e.ac; var pf = ajusta("WhatsApp " + S.tel, FT, tw, quad ? 54 : 74, 28, ""); g.fillText("WhatsApp " + S.tel, tx0, yy + 4); yy += pf + 10; }
-    if (S.ig) { g.fillStyle = e.tx; g.font = (quad ? 22 : 28) + "px " + FB; g.fillText(linhas("@" + S.ig, tw, 1)[0], tx0, yy); }
-    if (temQR) { g.fillStyle = e.sub; ajusta("APONTE A CÂMERA", FB, qs + pad, 20, 12, "bold "); g.textAlign = "center"; g.fillText("APONTE A CÂMERA", qx + qs / 2, py + pad + qs + 8); }
-    if (!il) { g.fillStyle = "#B71C22"; g.font = "bold 30px " + FB; g.textAlign = "center"; g.fillText("Não foi possível carregar a foto do produto", W / 2, topo + ih / 2); }
+    /* vendedor: foto redonda + nome + cargo */
+    var lw = (temQR ? qx - 30 : W - m) - m, ph = Math.round(190 * k), px = m + 14, yy = by;
+    var tx0 = px;
+    if (ifoto) { g.save(); g.beginPath(); g.arc(px + ph / 2, yy + ph / 2, ph / 2, 0, 7); g.clip(); cover(ifoto, px, yy, ph, ph); g.restore(); g.strokeStyle = e.ac; g.lineWidth = Math.max(4, 6 * k); g.beginPath(); g.arc(px + ph / 2, yy + ph / 2, ph / 2, 0, 7); g.stroke(); tx0 = px + ph + Math.round(46 * k); }
+    var nw = (temQR ? qx - 20 : W - m) - tx0;
+    g.fillStyle = e.tx; var nf = ajusta(S.nome, FQ, nw, Math.round(62 * k), 24, "500 "); g.fillText(S.nome, tx0, yy + ph / 2 - 2);
+    if (S.cargo) { g.fillStyle = e.sub; var cf = Math.round(30 * k); g.font = "500 " + cf + "px " + FQ; if ("letterSpacing" in g) g.letterSpacing = Math.round(7 * k) + "px"; var ct = S.cargo; while (w(ct) > nw && cf > 14) { cf -= 2; g.font = "500 " + cf + "px " + FQ; } g.fillText(ct, tx0, yy + ph / 2 + cf + 14); if ("letterSpacing" in g) g.letterSpacing = "0px"; }
+
+    /* telefone e endereço */
+    var y2 = yy + ph + Math.round(28 * k) + Math.round(78 * k);
+    if (S.tel) {
+      var lab = "LIGUE AGORA MESMO:", lf = Math.round(54 * k), tf = Math.round(88 * k), gap = Math.round(20 * k);
+      for (;;) { g.font = lf + "px " + FT; var a1 = w(lab); g.font = tf + "px " + FT; var a2 = w(S.tel); if (a1 + gap + a2 <= lw - 14 || tf <= 30) break; lf -= 3; tf -= 5; }
+      g.font = lf + "px " + FT; g.fillStyle = e.tx; g.fillText(lab, px, y2); var a1w = w(lab);
+      g.font = tf + "px " + FT; g.fillStyle = e.ac; g.fillText(S.tel, px + a1w + gap, y2);
+    }
+    if (S.end) {
+      var af = ajusta(S.end.toUpperCase(), FT, lw - 14, Math.round(46 * k), 22, ""); g.fillStyle = e.tx; g.fillText(S.end.toUpperCase(), px, y2 + Math.round(66 * k));
+    }
+
+    /* QR */
+    if (temQR) {
+      g.fillStyle = "#FFFFFF"; rr(qx, qy, qsz, qsz + 4, 26 * k + 6); g.fill();
+      var inner = qsz - Math.round(52 * k), qq = desenhaQR(qx + Math.round(26 * k), qy + Math.round(18 * k), inner, "#141414", true);
+      g.fillStyle = "#6b6560"; ajusta("APONTE A CÂMERA", FB, qsz - 20, Math.round(22 * k), 11, "bold "); g.textAlign = "center"; g.fillText("APONTE A CÂMERA", qx + qsz / 2, qy + qsz - Math.round(14 * k)); g.textAlign = "left";
+    }
+    if (!il) { g.fillStyle = "#FF6B4A"; g.font = "bold 30px " + FB; g.textAlign = "center"; g.fillText("Não foi possível carregar a foto do produto", W / 2, topo + ihh / 2); g.textAlign = "left"; }
     if (!legEditada) $("gar-leg").value = legenda();
   }
   function agenda() { clearTimeout(tmr); tmr = setTimeout(desenha, 80); }
