@@ -176,7 +176,7 @@
       el("foto", ix, topo, iw2, ihh, function () {
         var mg = Math.round(iw2 * 0.02), jx = ix + mg, jy = topo + mg, jw = iw2 - mg * 2, jh = ihh - mg * 2; /* 2% de margem em todos os cantos */
         g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
-        if (il) { var asp = il.width / il.height; g.save(); rr(jx, jy, jw, jh, 28); g.clip(); var zz = O("foto").z || 1, zcx = jx + jw / 2, zcy = jy + jh / 2; g.translate(zcx, zcy); g.scale(zz, zz); g.translate(-zcx, -zcy); if (Math.abs(asp - jw / jh) < 0.45) cover(il, jx, jy, jw, jh); else contain(il, jx, jy, jw, jh); g.restore(); }
+        if (il) { var asp = il.width / il.height; g.save(); rr(jx, jy, jw, jh, 28); g.clip(); var zz = O("foto").z || 1, zcx = jx + jw / 2, zcy = jy + jh / 2; g.translate(zcx, zcy); g.scale(zz, zz); g.translate(-zcx, -zcy); contain(il, jx, jy, jw, jh); /* foto sempre inteira */ g.restore(); }
         g.restore();
         if (!il) { g.fillStyle = "#B71C22"; g.font = "bold 30px " + FB; g.textAlign = "center"; g.fillText("Não foi possível carregar a foto do produto", W / 2, topo + ihh / 2); g.textAlign = "left"; }
       });
