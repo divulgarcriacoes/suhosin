@@ -209,7 +209,7 @@
       fotoFundo(il, W, H); var fo = foco(il, W, H);
       el("foto", 0, 0, W, H, function () { coverF(il, 0, 0, W, H, fo.x, fo.y); });
       var gt = g.createLinearGradient(0, 0, 0, topo + 120); gt.addColorStop(0, rgba(0.65 * dgI)); gt.addColorStop(1, rgba(0)); g.fillStyle = gt; g.fillRect(0, 0, W, topo + 120);
-      var gb = g.createLinearGradient(0, ty - 200, 0, H); gb.addColorStop(0, rgba(0)); gb.addColorStop(0.35, rgba(0.82 * dgI)); gb.addColorStop(1, rgba(dgI)); g.fillStyle = gb; g.fillRect(0, ty - 200, W, H - ty + 200);
+      var gy = ty - 330, gb = g.createLinearGradient(0, gy, 0, H); gb.addColorStop(0, rgba(0)); gb.addColorStop(0.3, rgba(0.72 * dgI)); gb.addColorStop(0.55, rgba(0.9 * dgI)); gb.addColorStop(1, rgba(dgI)); g.fillStyle = gb; g.fillRect(0, gy, W, H - gy); /* degradê começa acima do nome do produto */
     } else {
       el("foto", ix, topo, iw2, ihh, function () {
         var mg = Math.round(iw2 * 0.02), jx = ix + mg, jy = topo + mg, jw = iw2 - mg * 2, jh = ihh - mg * 2; /* 2% de margem em todos os cantos */
