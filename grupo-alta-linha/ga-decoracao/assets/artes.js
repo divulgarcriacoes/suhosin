@@ -111,7 +111,7 @@
   }
 
   /* ---- itens soltos: cada um pode ser arrastado e redimensionado ---- */
-  var lcImg = null, A = { il: null, ilogo: null, ifoto: null }, off = {}, boxes = [], sel = null, drag = null, fcache = {};
+  var bgImg = null, bgUrl = "", bgCustom = false, texC = {}, lcImg = null, A = { il: null, ilogo: null, ifoto: null }, off = {}, boxes = [], sel = null, drag = null, fcache = {};
   var NOMES = { p1: "Produto 1", p2: "Produto 2", p3: "Produto 3",  logo: "Logo", cat: "Categoria", foto: "Foto do produto", titulo: "Nome do produto", preco: "Preço", vend: "Foto, nome e cargo", fone: "Telefone", end: "Endereço", qr: "QR code" };
   function O(id) { var k = $("gar-f").value; off[k] = off[k] || {}; return off[k][id] = off[k][id] || { x: 0, y: 0, s: 1 }; }
   function el(id, bx, by, bw, bh, fn) {
@@ -156,6 +156,15 @@
       g.restore();
     });
   }
+  /* texturas iguais as do catalogo: grao e madeira */
+  function textura(tp, W, H, escuro) {
+    if (tp === "grao") {
+      var key = "g" + escuro; if (!texC[key]) { var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d"), d = x.createImageData(256, 256), cc = escuro ? 255 : 0; for (var i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = cc; d.data[i + 3] = Math.random() * (escuro ? 34 : 26); } x.putImageData(d, 0, 0); texC[key] = c; }
+      g.fillStyle = g.createPattern(texC[key], "repeat"); g.fillRect(0, 0, W, H);
+    } else if (tp === "madeira") {
+      for (var px = 0; px < W; px += 24) { g.fillStyle = escuro ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.035)"; g.fillRect(px, 0, 2, H); g.fillStyle = escuro ? "rgba(0,0,0,.10)" : "rgba(0,0,0,.06)"; g.fillRect(px + 9, 0, 1, H); }
+    }
+  }
   function render() {
     if (!cur) return;
     var il = A.il, ilogo = A.ilogo, ifoto = A.ifoto; boxes = [];
@@ -163,11 +172,19 @@
     var exs = A.ex || [], multi = exs.length > 0, full = $("gar-fd").value === "foto" && !!il && !multi; if (full) { es = "escuro"; e = EST.escuro; escuro = true; }
     var dgI = Math.max(0, Math.min(100, parseInt($("gar-dg").value, 10) || 0)) / 100, dgC = hex($("gar-dc").value);
     if (full && dgI > 0.4 && (dgC[0] * 0.3 + dgC[1] * 0.59 + dgC[2] * 0.11) > 170) { e = EST.claro; escuro = false; } /* degradê claro: letras escuras */
+    if (!full) {
+      if (bgImg) { es = "escuro"; e = EST.escuro; escuro = true; }
+      else if (bgCustom) { var bc = hex($("gar-bgc").value), bl = bc[0] * 0.3 + bc[1] * 0.59 + bc[2] * 0.11; escuro = bl <= 150; e = Object.assign({}, escuro ? (es === "claro" ? EST.escuro : EST[es]) : EST.claro, { bg: $("gar-bgc").value }); }
+    }
     var rgba = function (a) { return "rgba(" + dgC[0] + "," + dgC[1] + "," + dgC[2] + "," + a + ")"; };
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     var k = fm === "story" ? 1 : (fm === "feed" ? 0.84 : 0.7), m = 64;
     var FT = '"Bebas Neue",Impact,Arial,sans-serif', FB = 'Arial,Helvetica,sans-serif', FQ = 'Quicksand,"Segoe UI",Arial,sans-serif';
     g.clearRect(0, 0, W, H); g.fillStyle = e.bg; g.fillRect(0, 0, W, H);
+    if (!full) {
+      if (bgImg) { cover(bgImg, 0, 0, W, H); var ov = g.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, "rgba(20,24,26,.55)"); ov.addColorStop(1, "rgba(20,24,26,.78)"); g.fillStyle = ov; g.fillRect(0, 0, W, H); }
+      else textura($("gar-tx").value, W, H, escuro);
+    }
     g.textBaseline = "alphabetic"; g.textAlign = "left"; if ("letterSpacing" in g) g.letterSpacing = "0px";
 
     /* medidas do layout */
@@ -305,6 +322,26 @@
   Array.prototype.forEach.call(document.querySelectorAll(".gar-rm"), function (b) {
     b.addEventListener("click", function () { var n = b.getAttribute("data-n"); $("gar-p" + n).value = ""; $("gar-r" + n).style.display = "none"; $("gar-add").style.display = ""; agenda(); });
   });
+  /* fundo: cor, textura e imagem (as mesmas capas do catalogo + as minhas + inserir) */
+  var bgLoc = [];
+  function bgUi() {
+    var box = $("gar-bgs"), L = []; (GAR.minhas || []).forEach(function (u) { L.push(u); }); (GAR.capas || []).forEach(function (u) { L.push(u); }); bgLoc.forEach(function (u) { L.push(u); });
+    var st = "width:64px;height:64px;border-radius:10px;border:2px solid #e5e5e5;background:#fff;cursor:pointer;padding:0;overflow:hidden;font-size:11px;font-weight:700";
+    var h = '<button type="button" data-u="" style="' + st + (bgUrl === "" ? ";border-color:#B71C22" : "") + '">Nenhuma</button>';
+    L.forEach(function (u) { h += '<button type="button" data-u="' + esc(u) + '" style="' + st + (bgUrl === u ? ";border-color:#B71C22" : "") + '"><img src="' + esc(u) + '" style="width:100%;height:100%;object-fit:cover"></button>'; });
+    h += '<button type="button" id="gar-bgi" style="' + st + '">+ Inserir fundo</button>'; box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-u]"), function (b) { b.addEventListener("click", function () { escolheBg(b.getAttribute("data-u")); }); });
+    $("gar-bgi").addEventListener("click", function () { $("gar-bgf").click(); });
+  }
+  function escolheBg(u) { bgUrl = u; if (!u) { bgImg = null; bgUi(); render(); return; } load(u).then(function (im) { bgImg = im; bgUi(); render(); if (!im) aviso("Não consegui abrir essa imagem de fundo."); }); }
+  $("gar-bgf").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function () { bgLoc.push(rd.result); escolheBg(rd.result); }; rd.readAsDataURL(f); this.value = "";
+  });
+  $("gar-bgc").addEventListener("input", function () { bgCustom = true; render(); });
+  $("gar-e").addEventListener("change", function () { bgCustom = false; $("gar-bgc").value = EST[$("gar-e").value].bg; });
+  $("gar-tx").addEventListener("change", render);
+  bgUi();
   function mostraLg() { $("gar-lcw").style.display = $("gar-lg").value === "campanha" ? "" : "none"; }
   $("gar-lg").addEventListener("change", function () { mostraLg(); render(); });
   $("gar-lc").addEventListener("change", function () {
