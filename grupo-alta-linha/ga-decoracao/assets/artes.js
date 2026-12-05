@@ -372,12 +372,28 @@
     return L.join("\n");
   }
 
+  function ppUi() {
+    var gr = {}, ord = []; P.forEach(function (p) { var c = p.c || "Outros"; if (!gr[c]) { gr[c] = []; ord.push(c); } gr[c].push(p); });
+    ord.sort(function (a, b) { return a.localeCompare(b, "pt"); });
+    var h = ""; ord.forEach(function (c) { h += '<optgroup label="' + esc(c) + '">'; gr[c].forEach(function (p) { h += '<option value="' + p.i + '">' + esc(p.n) + "</option>"; }); h += "</optgroup>"; });
+    var sl = $("gar-pp"); sl.innerHTML = h; if (cur) sl.value = cur.i;
+  }
+  function extrasUi() {
+    [$("gar-p2"), $("gar-p3")].forEach(function (sl) { var v = sl.value, h = '<option value="">— escolha o produto —</option>'; for (var j = 0; j < P.length; j++) if (P[j].i !== cur.i) h += '<option value="' + P[j].i + '">' + esc(P[j].n) + "</option>"; sl.innerHTML = h; sl.value = v && parseInt(v, 10) !== cur.i ? v : ""; });
+  }
+  /* trocar o produto sem perder nada do que o vendedor ja montou (formato, fundo, logo, posicoes, textos) */
+  $("gar-pp").addEventListener("change", function () {
+    var id = parseInt(this.value, 10), np = null; for (var i = 0; i < P.length; i++) if (P[i].i === id) np = P[i]; if (!np) return;
+    cur = np; legEditada = false; $("gar-tit").textContent = cur.n; extrasUi();
+    var tem = !!cur.p, estava = $("gar-prl").style.display !== "none"; $("gar-prl").style.display = tem ? "" : "none"; if (!tem) $("gar-pr").checked = false; else if (!estava) $("gar-pr").checked = true;
+    desenha();
+  });
   function abre(id) {
     for (var i = 0; i < P.length; i++) if (P[i].i === id) cur = P[i];
     if (!cur) return;
     $("gar-r2").style.display = "none"; $("gar-r3").style.display = "none"; $("gar-add").style.display = "";
     [$("gar-p2"), $("gar-p3")].forEach(function (sl) { var h = '<option value="">— nenhum —</option>'; for (var j = 0; j < P.length; j++) if (P[j].i !== cur.i) h += '<option value="' + P[j].i + '">' + esc(P[j].n) + '</option>'; sl.innerHTML = h; });
-    legEditada = false; off = {}; sel = null; mostraDg(); $("gar-t").value = ""; $("gar-m").style.display = "flex"; document.body.style.overflow = "hidden";
+    ppUi(); legEditada = false; off = {}; sel = null; mostraDg(); $("gar-t").value = ""; $("gar-m").style.display = "flex"; document.body.style.overflow = "hidden";
     $("gar-tit").textContent = cur.n; $("gar-msg").textContent = "";
     $("gar-prl").style.display = cur.p ? "" : "none"; if (!cur.p) $("gar-pr").checked = false; else $("gar-pr").checked = true;
     desenha();

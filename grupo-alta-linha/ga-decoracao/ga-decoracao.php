@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.10.3
+ * Version: 2.10.4
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1439,6 +1439,7 @@ function gad_artes_painel($u){
   $h=$css.'<div class="gar"><div class="gd-how" style="background:#fff8ec;border:1px solid #f0c987;border-radius:12px;padding:12px 16px;margin:0 0 14px"><b>Artes para redes sociais</b><br>Escolha um produto: a arte sai pronta com o seu nome, WhatsApp e QR code, em formato Story, Feed ou quadrado, mais a legenda para copiar e colar.</div>';
   $h.='<div class="gar-top"><input type="search" id="gar-q" placeholder="Buscar produto ou categoria"><select id="gar-cat" style="padding:10px 14px;border:1px solid #e5e5e5;border-radius:99px;font-size:14px;max-width:100%"><option value="">Todas as categorias</option></select><label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="gar-so" checked> Só os da minha loja</label><span id="gar-n" style="font-size:13px;color:#6b6560"></span></div><div class="gar-g" id="gar-g"></div></div>';
   $h.='<div id="gar-m"><div class="gar-wrap"><button type="button" id="gar-x" aria-label="Fechar">×</button><div class="gar-box"><div class="gar-prev"><div class="gar-cw"><canvas id="gar-cv" width="1080" height="1920"></canvas><div id="gar-sel"></div></div></div><div class="gar-ct"><h3 id="gar-tit" style="margin:0 0 4px;font-size:17px"></h3>'
+   .'<label for="gar-pp">Produto da arte (pode trocar a qualquer momento)</label><select id="gar-pp"></select>'
    .'<label for="gar-f">Formato</label><select id="gar-f"><option value="story">Story / Reels (1080×1920)</option><option value="feed">Feed (1080×1350)</option><option value="quad">Quadrado (1080×1080)</option></select>'
    .'<label>Produtos na arte</label><div id="gar-r2" style="display:none;gap:6px;align-items:center;margin-bottom:6px"><select id="gar-p2" style="flex:1;min-width:0"></select><button type="button" class="s gar-rm" data-n="2" title="Excluir este produto">Excluir</button></div><div id="gar-r3" style="display:none;gap:6px;align-items:center;margin-bottom:6px"><select id="gar-p3" style="flex:1;min-width:0"></select><button type="button" class="s gar-rm" data-n="3" title="Excluir este produto">Excluir</button></div><button type="button" id="gar-add" class="s" style="margin:0 0 8px">+ Inserir produto</button>'
    .'<label for="gar-lg">Logo</label><select id="gar-lg"><option value="auto">Logo automático (pelo fundo)</option><option value="branco">Logo branco</option><option value="preto">Logo preto</option><option value="campanha">Logo da campanha (importar)</option></select><div id="gar-lcw" style="display:none;margin:4px 0"><input type="file" id="gar-lc" accept="image/*"> <small id="gar-lcn"></small></div>'
