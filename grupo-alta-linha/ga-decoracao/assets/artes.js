@@ -192,7 +192,7 @@
     var lmod = $("gar-lg").value, lsrc = (lmod === "campanha" && lcImg) ? lcImg : ilogo; if (lmod === "campanha" && !lcImg) lmod = "auto";
     if (lsrc) { lgd = logoPara(lsrc, escuro, lmod); var s0 = Math.min(lbox[0] / lgd.width, lbox[1] / lgd.height); lw0 = lgd.width * s0; lbox[1] = lgd.height * s0; } else lbox[1] = 100;
     var topo = ly + lbox[1] + 36;
-    var bh = Math.round(330 * k), by = H - 56 - bh, qsz = Math.round(300 * k), temQR = $("gar-qr").checked, qx = W - m - qsz, qy = by + bh - qsz - 4;
+    var bh = Math.round(330 * k), by = H - 28 - bh, qsz = Math.round(300 * k), temQR = $("gar-qr").checked, qx = W - m - qsz, qy = by + bh - qsz - 4;
     var trH = Math.round(190 * k), ty = by - 36 - trH;
     var mostraPreco = $("gar-pr").checked && cur.p, pwid = 0, pfs = Math.round(124 * k);
     if (mostraPreco) { g.font = pfs + "px " + FT; pwid = w(cur.p); var maxp = (W - 2 * m) * 0.5; while (pwid > maxp && pfs > 40) { pfs -= 4; g.font = pfs + "px " + FT; pwid = w(cur.p); } }
@@ -250,7 +250,7 @@
       g.fillStyle = e.tx; g.font = "500 " + nf + "px " + FQ; g.fillText(S.nome, tx0, yy + ph / 2 - 2);
       if (S.cargo) { g.fillStyle = e.sub; g.font = "500 " + cf2 + "px " + FQ; if ("letterSpacing" in g) g.letterSpacing = Math.round(7 * k) + "px"; g.fillText(S.cargo, tx0, yy + ph / 2 + cf2 + 14); if ("letterSpacing" in g) g.letterSpacing = "0px"; }
     });
-    var y2 = yy + ph + Math.round(28 * k) + Math.round(78 * k);
+    var y2 = by + bh - Math.round(66 * k); /* endereço termina na base do QR code */
     if (S.tel) {
       var lab = "LIGUE AGORA MESMO:", lf = Math.round(54 * k), tf = Math.round(88 * k), gap = Math.round(20 * k), a1, a2;
       for (;;) { g.font = lf + "px " + FT; a1 = w(lab); g.font = tf + "px " + FT; a2 = w(S.tel); if (a1 + gap + a2 <= lw - 14 || tf <= 30) break; lf -= 3; tf -= 5; }
@@ -261,7 +261,7 @@
     var endTxt = String(S.end || "").trim(), cid = String(S.cidade || "").trim();
     if (cid && endTxt.toLowerCase().indexOf(cid.toLowerCase()) < 0) endTxt = endTxt ? endTxt + " - " + cid : cid; /* endereço + bairro/cidade */
     if (endTxt) {
-      var eu = endTxt.toUpperCase(), af = ajusta(eu, FT, lw - 14, Math.round(46 * k), 22, ""), we = w(eu), ey = y2 + Math.round(66 * k);
+      var eu = endTxt.toUpperCase(), af = ajusta(eu, FT, lw - 14, Math.round(46 * k), 22, ""), we = w(eu), ey = by + bh;
       el("end", px, ey - af, we, af + 8, function () { g.fillStyle = e.tx; g.font = af + "px " + FT; g.fillText(eu, px, ey); });
     }
 
