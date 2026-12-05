@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.8.2
+ * Version: 2.8.3
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1445,7 +1445,7 @@ function gad_artes_painel($u){
    .'<label for="gar-e">Estilo (cor)</label><select id="gar-e"><option value="escuro">Escuro (padrão Alta Linha)</option><option value="claro">Claro</option><option value="vermelho">Vermelho</option></select>'
    .'<div class="gar-ck"><label id="gar-prl"><input type="checkbox" id="gar-pr" checked> Mostrar preço</label><label><input type="checkbox" id="gar-qr" checked> QR code</label></div>'
    .'<label for="gar-qd">O QR code leva para</label><select id="gar-qd"><option value="loja">A minha loja online</option><option value="whats">Meu WhatsApp (com o produto)</option></select>'
-   .'<p class="gar-hint"><b>Arraste</b> qualquer item da arte para mudar de lugar. Toque nele para ajustar o tamanho.</p><div id="gar-szw" style="display:none"><label for="gar-sz">Tamanho: <span id="gar-szn"></span></label><input type="range" id="gar-sz" min="30" max="250" value="100" style="width:100%"></div>'
+   .'<p class="gar-hint"><b>Arraste</b> qualquer item da arte para mudar de lugar. Toque nele para ajustar o tamanho.</p><div id="gar-szw" style="display:none"><label for="gar-sz">Tamanho: <span id="gar-szn"></span></label><input type="range" id="gar-sz" min="30" max="250" value="100" style="width:100%"></div><div id="gar-zw" style="display:none"><label for="gar-z">Zoom da foto dentro do quadro: <span id="gar-zv">100</span>%</label><input type="range" id="gar-z" min="100" max="300" value="100" style="width:100%"></div>'
    .'<label for="gar-t">Chamada extra na legenda (opcional)</label><input type="text" id="gar-t" placeholder="Ex.: Promoção só até domingo!">'
    .'<label for="gar-leg">Legenda para copiar</label><textarea id="gar-leg"></textarea>'
    .'<div class="gar-bt"><button type="button" id="gar-bx">⬇ Baixar arte</button><button type="button" id="gar-bs" class="s">Compartilhar</button><button type="button" id="gar-bc" class="s">Copiar legenda</button><button type="button" id="gar-bl" class="s">Refazer legenda</button><button type="button" id="gar-rs" class="s">Restaurar posições</button></div><p id="gar-msg" style="min-height:20px;margin:8px 0 0;font-weight:700;color:#1a7f37"></p></div></div></div></div>';

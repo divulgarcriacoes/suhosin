@@ -173,7 +173,7 @@
       el("foto", ix, topo, iw2, ihh, function () {
         var mg = Math.round(iw2 * 0.02), jx = ix + mg, jy = topo + mg, jw = iw2 - mg * 2, jh = ihh - mg * 2; /* 2% de margem em todos os cantos */
         g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
-        if (il) { var asp = il.width / il.height; g.save(); rr(jx, jy, jw, jh, 28); g.clip(); if (Math.abs(asp - jw / jh) < 0.45) cover(il, jx, jy, jw, jh); else contain(il, jx, jy, jw, jh); g.restore(); }
+        if (il) { var asp = il.width / il.height; g.save(); rr(jx, jy, jw, jh, 28); g.clip(); var zz = O("foto").z || 1, zcx = jx + jw / 2, zcy = jy + jh / 2; g.translate(zcx, zcy); g.scale(zz, zz); g.translate(-zcx, -zcy); if (Math.abs(asp - jw / jh) < 0.45) cover(il, jx, jy, jw, jh); else contain(il, jx, jy, jw, jh); g.restore(); }
         g.restore();
         if (!il) { g.fillStyle = "#B71C22"; g.font = "bold 30px " + FB; g.textAlign = "center"; g.fillText("Não foi possível carregar a foto do produto", W / 2, topo + ihh / 2); g.textAlign = "left"; }
       });
@@ -244,10 +244,11 @@
   function marca() {
     var d = $("gar-sel"), sw = $("gar-szw"), b = null;
     for (var i = boxes.length - 1; i >= 0; i--) if (boxes[i].id === sel) { b = boxes[i]; break; }
-    if (!b) { d.style.display = "none"; sw.style.display = "none"; return; }
+    if (!b) { d.style.display = "none"; sw.style.display = "none"; $("gar-zw").style.display = "none"; return; }
     var r = cv.getBoundingClientRect(), wr = cv.parentNode.getBoundingClientRect(), sx = r.width / cv.width;
     d.style.display = "block"; d.style.left = (r.left - wr.left + b.x * sx - 4) + "px"; d.style.top = (r.top - wr.top + b.y * sx - 4) + "px"; d.style.width = (b.w * sx + 8) + "px"; d.style.height = (b.h * sx + 8) + "px";
     sw.style.display = ""; $("gar-szn").textContent = NOMES[sel] || ""; $("gar-sz").value = Math.round(O(sel).s * 100);
+    var zw = $("gar-zw"), zon = sel === "foto" && $("gar-fd").value !== "foto"; zw.style.display = zon ? "" : "none"; if (zon) { var zp = Math.round((O("foto").z || 1) * 100); $("gar-z").value = zp; $("gar-zv").textContent = zp; }
   }
   function pt(ev) { var r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height }; }
   function acha(p) { for (var i = boxes.length - 1; i >= 0; i--) { var b = boxes[i]; if (p.x >= b.x - 8 && p.x <= b.x + b.w + 8 && p.y >= b.y - 8 && p.y <= b.y + b.h + 8) return b.id; } return null; }
@@ -262,6 +263,7 @@
   });
   ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
   $("gar-sz").addEventListener("input", function () { if (sel) { O(sel).s = Math.max(0.3, parseInt(this.value, 10) / 100); render(); } });
+  $("gar-z").addEventListener("input", function () { O("foto").z = parseInt(this.value, 10) / 100; $("gar-zv").textContent = this.value; render(); });
   function mostraDg() { $("gar-dgw").style.display = $("gar-fd").value === "foto" ? "" : "none"; }
   $("gar-fd").addEventListener("change", mostraDg);
   $("gar-dg").addEventListener("input", function () { $("gar-dgv").textContent = this.value; render(); });
