@@ -214,8 +214,10 @@
         g.font = lf + "px " + FT; g.fillStyle = e.tx; g.fillText(lab, px, y2); g.font = tf + "px " + FT; g.fillStyle = e.ac; g.fillText(S.tel, px + a1 + gap, y2);
       });
     }
-    if (S.end) {
-      var eu = S.end.toUpperCase(), af = ajusta(eu, FT, lw - 14, Math.round(46 * k), 22, ""), we = w(eu), ey = y2 + Math.round(66 * k);
+    var endTxt = String(S.end || "").trim(), cid = String(S.cidade || "").trim();
+    if (cid && endTxt.toLowerCase().indexOf(cid.toLowerCase()) < 0) endTxt = endTxt ? endTxt + " - " + cid : cid; /* endereço + bairro/cidade */
+    if (endTxt) {
+      var eu = endTxt.toUpperCase(), af = ajusta(eu, FT, lw - 14, Math.round(46 * k), 22, ""), we = w(eu), ey = y2 + Math.round(66 * k);
       el("end", px, ey - af, we, af + 8, function () { g.fillStyle = e.tx; g.font = af + "px " + FT; g.fillText(eu, px, ey); });
     }
 
