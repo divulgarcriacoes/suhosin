@@ -81,6 +81,31 @@
     } catch (e) { return im; }
   }
   function w(t) { return g.measureText(t).width; }
+  /* onde esta o produto na foto: janela do corte (cover) que pega a regiao mais "cheia de detalhe" */
+  var focos = {};
+  function foco(il, W, H) {
+    var key = il.src + W + "x" + H; if (focos[key]) return focos[key];
+    var res = { x: 0.5, y: 0.5 };
+    try {
+      var sc = Math.max(W / il.width, H / il.height), vw = W / (il.width * sc), vh = H / (il.height * sc), n = 64, hh = Math.max(8, Math.round(n * il.height / il.width));
+      var c = document.createElement("canvas"); c.width = n; c.height = hh; var x = c.getContext("2d"); x.drawImage(il, 0, 0, n, hh);
+      var d = x.getImageData(0, 0, n, hh).data, lum = function (i, j) { var o = (j * n + i) * 4; return d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11; };
+      var col = new Array(n).fill(0), row = new Array(hh).fill(0);
+      for (var j = 1; j < hh; j++) for (var i = 1; i < n; i++) { var gx = Math.abs(lum(i, j) - lum(i - 1, j)), gy = Math.abs(lum(i, j) - lum(i, j - 1)); col[i] += gx + gy; row[j] += gx + gy; }
+      var best = function (arr, frac) {
+        var len = arr.length, win = Math.max(1, Math.round(len * frac)); if (win >= len) return 0.5;
+        var tot = 0, i; for (i = 0; i < win; i++) tot += arr[i]; var bs = tot, bi = 0;
+        for (i = win; i < len; i++) { tot += arr[i] - arr[i - win]; if (tot > bs) { bs = tot; bi = i - win + 1; } }
+        return bi / (len - win);
+      };
+      if (vw < 0.999) res.x = best(col, vw); if (vh < 0.999) res.y = best(row, vh);
+    } catch (e) { }
+    return focos[key] = res;
+  }
+  function coverF(im, x, y, w0, h0, fx, fy) {
+    var sc = Math.max(w0 / im.width, h0 / im.height), dw = im.width * sc, dh = im.height * sc;
+    g.drawImage(im, x - (dw - w0) * fx, y - (dh - h0) * fy, dw, dh);
+  }
 
   /* ---- itens soltos: cada um pode ser arrastado e redimensionado ---- */
   var A = { il: null, ilogo: null, ifoto: null }, off = {}, boxes = [], sel = null, drag = null, fcache = {};
@@ -136,8 +161,8 @@
 
     /* 1) foto do produto */
     if (full) {
-      fotoFundo(il, W, H); var pl = fotoCheiaPlano(il, W, H, topo, ty);
-      el("foto", pl.x, pl.y, pl.w, pl.h, function () { if (pl.cover) cover(il, 0, 0, W, H); else g.drawImage(fotoSuave(il, pl.w, pl.h), pl.x, pl.y); });
+      fotoFundo(il, W, H); var fo = foco(il, W, H);
+      el("foto", 0, 0, W, H, function () { coverF(il, 0, 0, W, H, fo.x, fo.y); });
       var gt = g.createLinearGradient(0, 0, 0, topo + 120); gt.addColorStop(0, "rgba(0,0,0,.62)"); gt.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gt; g.fillRect(0, 0, W, topo + 120);
       var gb = g.createLinearGradient(0, ty - 200, 0, H); gb.addColorStop(0, "rgba(0,0,0,0)"); gb.addColorStop(0.35, "rgba(10,10,10,.78)"); gb.addColorStop(1, "rgba(10,10,10,.95)"); g.fillStyle = gb; g.fillRect(0, ty - 200, W, H - ty + 200);
     } else {
