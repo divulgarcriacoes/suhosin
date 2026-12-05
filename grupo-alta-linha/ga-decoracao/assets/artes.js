@@ -68,12 +68,14 @@
   }
 
   /* logo na cor certa para o fundo: se o logo tem fundo transparente, vira branco no escuro e escuro no claro */
-  function logoPara(im, escuro) {
+  function logoPara(im, escuro, modo) {
     try {
+      if (modo === "campanha") return im;
       var c = document.createElement("canvas"), w = Math.min(im.width, 600), h = Math.round(im.height * w / im.width); c.width = w; c.height = h;
       var x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h);
       var d = x.getImageData(0, 0, w, h).data, n = 0, soma = 0, opaco = 0;
       for (var i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { n++; soma += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11); } if (d[i + 3] > 240) opaco++; }
+      if (modo === "branco" || modo === "preto") { if (!n) return im; x.globalCompositeOperation = "source-in"; x.fillStyle = modo === "branco" ? "#FFFFFF" : "#141414"; x.fillRect(0, 0, w, h); return c; }
       if (!n || opaco / (w * h) > 0.85) return im; /* tem fundo proprio: usa como esta */
       var lum = soma / n; if (escuro ? lum > 150 : lum < 110) return im;
       x.globalCompositeOperation = "source-in"; x.fillStyle = escuro ? "#FFFFFF" : "#141414"; x.fillRect(0, 0, w, h);
@@ -110,7 +112,7 @@
 
   /* ---- itens soltos: cada um pode ser arrastado e redimensionado ---- */
   var lcImg = null, A = { il: null, ilogo: null, ifoto: null }, off = {}, boxes = [], sel = null, drag = null, fcache = {};
-  var NOMES = { lcamp: "Logo da campanha", logo: "Logo", cat: "Categoria", foto: "Foto do produto", titulo: "Nome do produto", preco: "Preço", vend: "Foto, nome e cargo", fone: "Telefone", end: "Endereço", qr: "QR code" };
+  var NOMES = { logo: "Logo", cat: "Categoria", foto: "Foto do produto", titulo: "Nome do produto", preco: "Preço", vend: "Foto, nome e cargo", fone: "Telefone", end: "Endereço", qr: "QR code" };
   function O(id) { var k = $("gar-f").value; off[k] = off[k] || {}; return off[k][id] = off[k][id] || { x: 0, y: 0, s: 1 }; }
   function el(id, bx, by, bw, bh, fn) {
     var o = O(id), cx = bx + bw / 2, cy = by + bh / 2;
@@ -152,9 +154,9 @@
 
     /* medidas do layout */
     var lbox = [Math.round(430 * (0.6 + k * 0.4)), Math.round(150 * (0.6 + k * 0.4))], ly = 56, lgd = null, lw0 = 0;
-    if (ilogo) { lgd = logoPara(ilogo, escuro); var s0 = Math.min(lbox[0] / lgd.width, lbox[1] / lgd.height); lw0 = lgd.width * s0; lbox[1] = lgd.height * s0; } else lbox[1] = 100;
-    var lcpre = 0; if (lcImg) { var lcs0 = Math.min(Math.round(330 * (0.6 + k * 0.4)) / lcImg.width, Math.round(130 * (0.6 + k * 0.4)) / lcImg.height); lcpre = lcImg.height * lcs0 + 20; }
-    var topo = Math.max(ly + lbox[1] + 36, ly + lcpre + (cur.c ? 70 : 0) + 20);
+    var lmod = $("gar-lg").value, lsrc = (lmod === "campanha" && lcImg) ? lcImg : ilogo; if (lmod === "campanha" && !lcImg) lmod = "auto";
+    if (lsrc) { lgd = logoPara(lsrc, escuro, lmod); var s0 = Math.min(lbox[0] / lgd.width, lbox[1] / lgd.height); lw0 = lgd.width * s0; lbox[1] = lgd.height * s0; } else lbox[1] = 100;
+    var topo = ly + lbox[1] + 36;
     var bh = Math.round(330 * k), by = H - 56 - bh, qsz = Math.round(300 * k), temQR = $("gar-qr").checked, qx = W - m - qsz, qy = by + bh - qsz - 4;
     var trH = Math.round(190 * k), ty = by - 36 - trH;
     var mostraPreco = $("gar-pr").checked && cur.p, pwid = 0, pfs = Math.round(124 * k);
@@ -183,10 +185,7 @@
     /* 2) logo e categoria */
     if (lgd) el("logo", m, ly, lw0, lbox[1], function () { g.drawImage(lgd, m, ly, lw0, lbox[1]); });
     else { g.font = "78px " + FT; var nlg = (S.un || "Alta Linha").toUpperCase(), wl = w(nlg); el("logo", m, ly + 14, wl, 80, function () { g.fillStyle = e.tx; g.font = "78px " + FT; g.fillText(nlg, m, ly + 80); }); }
-    var lcH = 0;
-    if (lcImg) { var lcw = Math.round(330 * (0.6 + k * 0.4)), lch = Math.round(130 * (0.6 + k * 0.4)), lcs = Math.min(lcw / lcImg.width, lch / lcImg.height), lcW = lcImg.width * lcs, lcHh = lcImg.height * lcs, lcx = W - m - lcW; lcH = lcHh + 20;
-      el("lcamp", lcx, ly, lcW, lcHh, function () { g.drawImage(lcImg, lcx, ly, lcW, lcHh); }); }
-    if (cur.c) { var cf = Math.round(30 * (0.8 + k * 0.2)); g.font = "bold " + cf + "px " + FB; var wc = w(cur.c.toUpperCase()); el("cat", W - m - wc, ly + lcH + 58 - cf, wc, cf + 8, function () { g.fillStyle = e.ac; g.font = "bold " + cf + "px " + FB; g.fillText(cur.c.toUpperCase(), W - m - wc, ly + 58); }); }
+    if (cur.c) { var cf = Math.round(30 * (0.8 + k * 0.2)); g.font = "bold " + cf + "px " + FB; var wc = w(cur.c.toUpperCase()); el("cat", W - m - wc, ly + 58 - cf, wc, cf + 8, function () { g.fillStyle = e.ac; g.font = "bold " + cf + "px " + FB; g.fillText(cur.c.toUpperCase(), W - m - wc, ly + 58); }); }
 
     /* 3) nome do produto e preço */
     g.font = fs + "px " + FT; var lh = fs * 1.0, ty0 = ty + (trH - tl.length * lh) / 2 + fs * 0.86, tmax = 0; tl.forEach(function (l) { tmax = Math.max(tmax, w(l)); });
@@ -268,11 +267,12 @@
   ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
   $("gar-sz").addEventListener("input", function () { if (sel) { O(sel).s = Math.max(0.3, parseInt(this.value, 10) / 100); render(); } });
   $("gar-z").addEventListener("input", function () { O("foto").z = parseInt(this.value, 10) / 100; $("gar-zv").textContent = this.value; render(); });
+  function mostraLg() { $("gar-lcw").style.display = $("gar-lg").value === "campanha" ? "" : "none"; }
+  $("gar-lg").addEventListener("change", function () { mostraLg(); render(); });
   $("gar-lc").addEventListener("change", function () {
     var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader();
-    rd.onload = function () { var im = new Image(); im.onload = function () { lcImg = im; $("gar-lcx").style.display = ""; render(); }; im.src = rd.result; }; rd.readAsDataURL(f);
+    rd.onload = function () { var im = new Image(); im.onload = function () { lcImg = im; $("gar-lcn").textContent = f.name; render(); }; im.src = rd.result; }; rd.readAsDataURL(f);
   });
-  $("gar-lcx").addEventListener("click", function () { lcImg = null; $("gar-lc").value = ""; this.style.display = "none"; if (sel === "lcamp") sel = null; render(); });
   function mostraDg() { $("gar-dgw").style.display = $("gar-fd").value === "foto" ? "" : "none"; }
   $("gar-fd").addEventListener("change", mostraDg);
   $("gar-dg").addEventListener("input", function () { $("gar-dgv").textContent = this.value; render(); });
