@@ -116,6 +116,7 @@
   function O(id) { var k = $("gar-f").value; off[k] = off[k] || {}; return off[k][id] = off[k][id] || { x: 0, y: 0, s: 1 }; }
   function el(id, bx, by, bw, bh, fn) {
     var o = O(id), cx = bx + bw / 2, cy = by + bh / 2;
+    if (o.h) return; /* item excluido */
     g.save(); g.translate(cx + o.x, cy + o.y); g.scale(o.s, o.s); g.translate(-cx, -cy); fn(); g.restore();
     boxes.push({ id: id, x: cx + o.x - bw * o.s / 2, y: cy + o.y - bh * o.s / 2, w: bw * o.s, h: bh * o.s });
   }
@@ -292,6 +293,11 @@
   ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
   $("gar-sz").addEventListener("input", function () { if (sel) { O(sel).s = Math.max(0.3, parseInt(this.value, 10) / 100); render(); } });
   $("gar-z").addEventListener("input", function () { O("foto").z = parseInt(this.value, 10) / 100; $("gar-zv").textContent = this.value; render(); });
+  $("gar-del").addEventListener("click", function () {
+    if (!sel) return; var id = sel, mm = /^p(\d)$/.exec(id);
+    if (mm && mm[1] !== "1") { var ch = [2, 3].filter(function (n) { return $("gar-p" + n).value; }), n2 = ch[parseInt(mm[1], 10) - 2]; if (n2) { sel = null; $("gar-p" + n2).value = ""; $("gar-r" + n2).style.display = "none"; $("gar-add").style.display = ""; aviso("Produto excluído da arte."); agenda(); return; } }
+    O(id).h = true; sel = null; render(); aviso("Item excluído. Para trazer de volta, use \"Restaurar posições\".");
+  });
   $("gar-add").addEventListener("click", function () {
     var r = $("gar-r2").style.display === "none" ? 2 : ($("gar-r3").style.display === "none" ? 3 : 0); if (!r) return;
     $("gar-r" + r).style.display = "flex"; if (r === 3 || $("gar-r3").style.display === "flex") this.style.display = "none"; $("gar-p" + r).focus();
