@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.7.1
+ * Version: 2.8.0
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1441,6 +1441,7 @@ function gad_artes_painel($u){
   $h.='<div id="gar-m"><div class="gar-wrap"><button type="button" id="gar-x" aria-label="Fechar">×</button><div class="gar-box"><div class="gar-prev"><div class="gar-cw"><canvas id="gar-cv" width="1080" height="1920"></canvas><div id="gar-sel"></div></div></div><div class="gar-ct"><h3 id="gar-tit" style="margin:0 0 4px;font-size:17px"></h3>'
    .'<label for="gar-f">Formato</label><select id="gar-f"><option value="story">Story / Reels (1080×1920)</option><option value="feed">Feed (1080×1350)</option><option value="quad">Quadrado (1080×1080)</option></select>'
    .'<label for="gar-fd">Fundo da arte</label><select id="gar-fd"><option value="cor">Cor lisa com a foto em quadro</option><option value="foto">Foto do produto em tela cheia</option></select>'
+   .'<div id="gar-dgw" style="display:none"><label for="gar-dg">Degradê (intensidade): <span id="gar-dgv">95</span>%</label><input type="range" id="gar-dg" min="0" max="100" value="95" style="width:100%"><label for="gar-dc">Cor do degradê</label><input type="color" id="gar-dc" value="#0a0a0a" style="width:100%;height:38px;padding:2px;border:1px solid #d9d2c6;border-radius:10px;background:#fff"></div>'
    .'<label for="gar-e">Estilo (cor)</label><select id="gar-e"><option value="escuro">Escuro (padrão Alta Linha)</option><option value="claro">Claro</option><option value="vermelho">Vermelho</option></select>'
    .'<div class="gar-ck"><label id="gar-prl"><input type="checkbox" id="gar-pr" checked> Mostrar preço</label><label><input type="checkbox" id="gar-qr" checked> QR code</label></div>'
    .'<label for="gar-qd">O QR code leva para</label><select id="gar-qd"><option value="loja">A minha loja online</option><option value="whats">Meu WhatsApp (com o produto)</option></select>'

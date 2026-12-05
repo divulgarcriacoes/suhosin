@@ -81,6 +81,7 @@
     } catch (e) { return im; }
   }
   function w(t) { return g.measureText(t).width; }
+  function hex(h) { h = String(h || "#0a0a0a").replace("#", ""); if (h.length === 3) h = h.replace(/(.)/g, "$1$1"); var n = parseInt(h, 16); if (isNaN(n)) n = 0x0a0a0a; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   /* onde esta o produto na foto: janela do corte (cover) que pega a regiao mais "cheia de detalhe" */
   var focos = {};
   function foco(il, W, H) {
@@ -140,6 +141,9 @@
     var il = A.il, ilogo = A.ilogo, ifoto = A.ifoto; boxes = [];
     var fm = $("gar-f").value, f = FMT[fm], W = f[0], H = f[1], es = $("gar-e").value, e = EST[es], escuro = es !== "claro";
     var full = $("gar-fd").value === "foto" && !!il; if (full) { es = "escuro"; e = EST.escuro; escuro = true; }
+    var dgI = Math.max(0, Math.min(100, parseInt($("gar-dg").value, 10) || 0)) / 100, dgC = hex($("gar-dc").value);
+    if (full && dgI > 0.4 && (dgC[0] * 0.3 + dgC[1] * 0.59 + dgC[2] * 0.11) > 170) { e = EST.claro; escuro = false; } /* degradê claro: letras escuras */
+    var rgba = function (a) { return "rgba(" + dgC[0] + "," + dgC[1] + "," + dgC[2] + "," + a + ")"; };
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     var k = fm === "story" ? 1 : (fm === "feed" ? 0.84 : 0.7), m = 64;
     var FT = '"Bebas Neue",Impact,Arial,sans-serif', FB = 'Arial,Helvetica,sans-serif', FQ = 'Quicksand,"Segoe UI",Arial,sans-serif';
@@ -163,8 +167,8 @@
     if (full) {
       fotoFundo(il, W, H); var fo = foco(il, W, H);
       el("foto", 0, 0, W, H, function () { coverF(il, 0, 0, W, H, fo.x, fo.y); });
-      var gt = g.createLinearGradient(0, 0, 0, topo + 120); gt.addColorStop(0, "rgba(0,0,0,.62)"); gt.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gt; g.fillRect(0, 0, W, topo + 120);
-      var gb = g.createLinearGradient(0, ty - 200, 0, H); gb.addColorStop(0, "rgba(0,0,0,0)"); gb.addColorStop(0.35, "rgba(10,10,10,.78)"); gb.addColorStop(1, "rgba(10,10,10,.95)"); g.fillStyle = gb; g.fillRect(0, ty - 200, W, H - ty + 200);
+      var gt = g.createLinearGradient(0, 0, 0, topo + 120); gt.addColorStop(0, rgba(0.65 * dgI)); gt.addColorStop(1, rgba(0)); g.fillStyle = gt; g.fillRect(0, 0, W, topo + 120);
+      var gb = g.createLinearGradient(0, ty - 200, 0, H); gb.addColorStop(0, rgba(0)); gb.addColorStop(0.35, rgba(0.82 * dgI)); gb.addColorStop(1, rgba(dgI)); g.fillStyle = gb; g.fillRect(0, ty - 200, W, H - ty + 200);
     } else {
       el("foto", ix, topo, iw2, ihh, function () {
         g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
@@ -255,6 +259,10 @@
   });
   ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
   $("gar-sz").addEventListener("input", function () { if (sel) { O(sel).s = Math.max(0.3, parseInt(this.value, 10) / 100); render(); } });
+  function mostraDg() { $("gar-dgw").style.display = $("gar-fd").value === "foto" ? "" : "none"; }
+  $("gar-fd").addEventListener("change", mostraDg);
+  $("gar-dg").addEventListener("input", function () { $("gar-dgv").textContent = this.value; render(); });
+  $("gar-dc").addEventListener("input", render);
   $("gar-rs").addEventListener("click", function () { off = {}; sel = null; render(); aviso("Itens de volta ao lugar."); });
   window.addEventListener("resize", marca);
   function agenda() { clearTimeout(tmr); tmr = setTimeout(desenha, 80); }
@@ -278,7 +286,7 @@
   function abre(id) {
     for (var i = 0; i < P.length; i++) if (P[i].i === id) cur = P[i];
     if (!cur) return;
-    legEditada = false; off = {}; sel = null; $("gar-t").value = ""; $("gar-m").style.display = "flex"; document.body.style.overflow = "hidden";
+    legEditada = false; off = {}; sel = null; mostraDg(); $("gar-t").value = ""; $("gar-m").style.display = "flex"; document.body.style.overflow = "hidden";
     $("gar-tit").textContent = cur.n; $("gar-msg").textContent = "";
     $("gar-prl").style.display = cur.p ? "" : "none"; if (!cur.p) $("gar-pr").checked = false; else $("gar-pr").checked = true;
     desenha();
