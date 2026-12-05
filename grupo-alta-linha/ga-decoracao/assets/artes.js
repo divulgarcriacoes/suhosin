@@ -171,8 +171,9 @@
       var gb = g.createLinearGradient(0, ty - 200, 0, H); gb.addColorStop(0, rgba(0)); gb.addColorStop(0.35, rgba(0.82 * dgI)); gb.addColorStop(1, rgba(dgI)); g.fillStyle = gb; g.fillRect(0, ty - 200, W, H - ty + 200);
     } else {
       el("foto", ix, topo, iw2, ihh, function () {
+        var mg = Math.round(iw2 * 0.02), jx = ix + mg, jy = topo + mg, jw = iw2 - mg * 2, jh = ihh - mg * 2; /* 2% de margem em todos os cantos */
         g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
-        if (il) { var asp = il.width / il.height; if (Math.abs(asp - iw2 / ihh) < 0.45) cover(il, ix, topo, iw2, ihh); else contain(il, ix + 16, topo + 16, iw2 - 32, ihh - 32); }
+        if (il) { var asp = il.width / il.height; g.save(); rr(jx, jy, jw, jh, 28); g.clip(); if (Math.abs(asp - jw / jh) < 0.45) cover(il, jx, jy, jw, jh); else contain(il, jx, jy, jw, jh); g.restore(); }
         g.restore();
         if (!il) { g.fillStyle = "#B71C22"; g.font = "bold 30px " + FB; g.textAlign = "center"; g.fillText("Não foi possível carregar a foto do produto", W / 2, topo + ihh / 2); g.textAlign = "left"; }
       });
