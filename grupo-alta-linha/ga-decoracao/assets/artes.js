@@ -80,12 +80,25 @@
       return c;
     } catch (e) { return im; }
   }
+  /* foto do produto como fundo da arte inteira: sem cortar o produto (fundo desfocado + foto inteira com bordas suaves) */
+  function fotoCheia(il, W, H, topo, ty) {
+    g.save(); if ("filter" in g) g.filter = "blur(30px) brightness(.85)"; cover(il, -80, -80, W + 160, H + 160); g.restore();
+    var asp = il.width / il.height; if (Math.abs(asp - W / H) < 0.12) { cover(il, 0, 0, W, H); return; }
+    var y0 = Math.max(0, topo - 70), avail = ty - 10 - y0, sc = Math.min(W / il.width, avail / il.height), dw = Math.round(il.width * sc), dh = Math.round(il.height * sc), dx = Math.round((W - dw) / 2), dy = Math.round(y0 + (avail - dh) / 2);
+    var oc = document.createElement("canvas"); oc.width = dw; oc.height = dh; var o = oc.getContext("2d"); o.drawImage(il, 0, 0, dw, dh); o.globalCompositeOperation = "destination-in";
+    var fx = Math.min(70, dw * 0.08) / dw, fy = Math.min(70, dh * 0.08) / dh, gh = o.createLinearGradient(0, 0, dw, 0), gv = o.createLinearGradient(0, 0, 0, dh);
+    gh.addColorStop(0, "rgba(0,0,0,0)"); gh.addColorStop(fx, "#000"); gh.addColorStop(1 - fx, "#000"); gh.addColorStop(1, "rgba(0,0,0,0)");
+    gv.addColorStop(0, "rgba(0,0,0,0)"); gv.addColorStop(fy, "#000"); gv.addColorStop(1 - fy, "#000"); gv.addColorStop(1, "rgba(0,0,0,0)");
+    o.fillStyle = gh; o.fillRect(0, 0, dw, dh); o.fillStyle = gv; o.fillRect(0, 0, dw, dh);
+    g.drawImage(oc, dx, dy);
+  }
   function w(t) { return g.measureText(t).width; }
 
   async function desenha() {
     if (!cur) return;
     var meu = ++busy;
     var fm = $("gar-f").value, f = FMT[fm], W = f[0], H = f[1], es = $("gar-e").value, e = EST[es], escuro = es !== "claro";
+    var full = $("gar-fd").value === "foto"; if (full) { es = "escuro"; e = EST.escuro; escuro = true; }
     cv.width = W; cv.height = H;
     try { await Promise.all([document.fonts.load('80px "Bebas Neue"'), document.fonts.load('40px "Quicksand"')]); } catch (x) { }
     var il = await load(cur.img), ilogo = await load(S.logo), ifoto = S.foto ? await load(S.foto) : null;
@@ -93,6 +106,7 @@
     var k = fm === "story" ? 1 : (fm === "feed" ? 0.84 : 0.7), m = 64;
     var FT = '"Bebas Neue",Impact,Arial,sans-serif', FB = 'Arial,Helvetica,sans-serif', FQ = 'Quicksand,"Segoe UI",Arial,sans-serif';
     g.clearRect(0, 0, W, H); g.fillStyle = e.bg; g.fillRect(0, 0, W, H);
+    full = full && !!il;
     g.textBaseline = "alphabetic"; g.textAlign = "left"; if ("letterSpacing" in g) g.letterSpacing = "0px";
 
     /* topo: logo + categoria */
@@ -115,11 +129,17 @@
     for (;;) { g.font = fs + "px " + FT; tl = linhas(cur.n.toUpperCase(), tw0, 9); if ((tl.length <= 2 && (tl.length === 1 || fs * 2.05 <= trH)) || fs <= 40) break; fs -= 4; }
     if (tl.length > 2) tl = linhas(cur.n.toUpperCase(), tw0, 2);
 
+    if (full) {
+      fotoCheia(il, W, H, topo, ty);
+      var gt = g.createLinearGradient(0, 0, 0, topo + 120); gt.addColorStop(0, "rgba(0,0,0,.62)"); gt.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gt; g.fillRect(0, 0, W, topo + 120);
+      var gb = g.createLinearGradient(0, ty - 200, 0, H); gb.addColorStop(0, "rgba(0,0,0,0)"); gb.addColorStop(0.35, "rgba(10,10,10,.78)"); gb.addColorStop(1, "rgba(10,10,10,.95)"); g.fillStyle = gb; g.fillRect(0, ty - 200, W, H - ty + 200);
+      if (ilogo) { var lg2 = logoPara(ilogo, true), s2 = Math.min(lbox[0] / lg2.width, lbox[1] / lg2.height); g.drawImage(lg2, m, ly, lg2.width * s2, lg2.height * s2); }
+    }
     /* foto do produto: cantos arredondados, com respiro nas laterais */
     var ix = fm === "story" ? Math.round(W * 0.1) : m, iw2 = W - ix * 2, ihh = ty - 30 - topo; if (ihh < 240) ihh = 240;
-    g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
+    if (!full) { g.save(); rr(ix, topo, iw2, ihh, 40); g.clip(); g.fillStyle = "#FFFFFF"; g.fillRect(ix, topo, iw2, ihh);
     if (il) { var asp = il.width / il.height; if (Math.abs(asp - iw2 / ihh) < 0.45) cover(il, ix, topo, iw2, ihh); else contain(il, ix + 16, topo + 16, iw2 - 32, ihh - 32); }
-    g.restore();
+    g.restore(); }
 
     /* título (esquerda) e preço (direita) */
     g.fillStyle = e.tx; g.font = fs + "px " + FT; var lh = fs * 1.0, ty0 = ty + (trH - tl.length * lh) / 2 + fs * 0.86;
@@ -222,7 +242,7 @@
   }
   $("gar-g").addEventListener("click", function (ev) { var b = ev.target.closest(".gar-c"); if (b) abre(parseInt(b.dataset.i, 10)); });
   $("gar-q").addEventListener("input", lista); $("gar-so").addEventListener("change", lista);
-  ["gar-f", "gar-e", "gar-pr", "gar-qr", "gar-qd"].forEach(function (i) { $(i).addEventListener("change", agenda); });
+  ["gar-f", "gar-e", "gar-fd", "gar-pr", "gar-qr", "gar-qd"].forEach(function (i) { $(i).addEventListener("change", agenda); });
   $("gar-t").addEventListener("input", function () { agenda(); });
   $("gar-leg").addEventListener("input", function () { legEditada = true; });
   $("gar-x").addEventListener("click", fecha);

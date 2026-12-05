@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.6.1
+ * Version: 2.6.2
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1440,7 +1440,8 @@ function gad_artes_painel($u){
   $h.='<div class="gar-top"><input type="search" id="gar-q" placeholder="Buscar produto ou categoria"><label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="gar-so" checked> Só os da minha loja</label><span id="gar-n" style="font-size:13px;color:#6b6560"></span></div><div class="gar-g" id="gar-g"></div></div>';
   $h.='<div id="gar-m"><div class="gar-wrap"><button type="button" id="gar-x" aria-label="Fechar">×</button><div class="gar-box"><div class="gar-prev"><canvas id="gar-cv" width="1080" height="1920"></canvas></div><div class="gar-ct"><h3 id="gar-tit" style="margin:0 0 4px;font-size:17px"></h3>'
    .'<label for="gar-f">Formato</label><select id="gar-f"><option value="story">Story / Reels (1080×1920)</option><option value="feed">Feed (1080×1350)</option><option value="quad">Quadrado (1080×1080)</option></select>'
-   .'<label for="gar-e">Estilo</label><select id="gar-e"><option value="escuro">Escuro (padrão Alta Linha)</option><option value="claro">Claro</option><option value="vermelho">Vermelho</option></select>'
+   .'<label for="gar-fd">Fundo da arte</label><select id="gar-fd"><option value="cor">Cor lisa com a foto em quadro</option><option value="foto">Foto do produto em tela cheia</option></select>'
+   .'<label for="gar-e">Estilo (cor)</label><select id="gar-e"><option value="escuro">Escuro (padrão Alta Linha)</option><option value="claro">Claro</option><option value="vermelho">Vermelho</option></select>'
    .'<div class="gar-ck"><label id="gar-prl"><input type="checkbox" id="gar-pr" checked> Mostrar preço</label><label><input type="checkbox" id="gar-qr" checked> QR code</label></div>'
    .'<label for="gar-qd">O QR code leva para</label><select id="gar-qd"><option value="loja">A minha loja online</option><option value="whats">Meu WhatsApp (com o produto)</option></select>'
    .'<label for="gar-t">Chamada extra na legenda (opcional)</label><input type="text" id="gar-t" placeholder="Ex.: Promoção só até domingo!">'
