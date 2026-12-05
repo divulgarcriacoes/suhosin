@@ -117,6 +117,7 @@ function dclay_card( $p, $subs, $badge = '' ) {
 	return '<article class="dcl-card" data-cats="' . esc_attr( implode( ' ', array_keys( $subs ) ) ) . '" data-name="' . esc_attr( dclay_norm( $p->get_name() . ' ' . $p->get_sku() . ' ' . implode( ' ', $subs ) ) ) . '">'
 		. '<a class="dcl-img" href="' . esc_url( $link ) . '">' . $p->get_image( 'woocommerce_thumbnail' ) . ( '' !== $badge ? '<span class="dcl-badge">' . esc_html( $badge ) . '</span>' : '' ) . '</a>'
 		. '<div class="dcl-body"><h3><a href="' . esc_url( $link ) . '">' . esc_html( $p->get_name() ) . '</a></h3>'
+		. ( '' !== (string) $p->get_sku() ? '<span class="dcl-sku">SKU ' . esc_html( $p->get_sku() ) . '</span>' : '' )
 		. dclay_swatches( $pid )
 		. ( $price > 0 ? '<span class="dcl-from">a partir de</span><span class="dcl-price">' . dclay_money( $price ) . '</span>' : '' )
 		. ( $min > 0 ? '<span class="dcl-min">Pedido mínimo: ' . (int) $min . ' unidades</span>' : '' )
@@ -234,7 +235,7 @@ function dclay_shortcode() {
 		. '.dcl-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex-grow:1}'
 		. '.dcl-body h3{margin:0 0 2px;font-size:15px;line-height:1.3;font-weight:700}.dcl-body h3 a{color:#14110D!important}'
 		. '.dcl-sws{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0}.dcl-sw{width:18px;height:18px;border-radius:5px;border:1px solid #CFC6B2;display:inline-block}.dcl-more{font-size:12px;color:#5E5A52;align-self:center}'
-		. '.dcl-from{font-size:12px;color:#5E5A52;margin-top:4px}.dcl-price{font-weight:800;font-size:22px;line-height:1.1}.dcl-min{font-size:13px;color:#5E5A52}'
+		. '.dcl-from{font-size:12px;color:#5E5A52;margin-top:4px}.dcl-price{font-weight:800;font-size:22px;line-height:1.1}.dcl-min{font-size:13px;color:#5E5A52}.dcl-sku{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:#8a857b;margin:2px 0 4px}'
 		. '.dcl-btn{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--dcl-cor);color:var(--dcl-txt)!important;font-weight:700;font-size:15px;border-radius:10px;margin-top:10px}'
 		. '.dcl-btn:hover{filter:brightness(.92)}'
 		. '.dcl-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}'
