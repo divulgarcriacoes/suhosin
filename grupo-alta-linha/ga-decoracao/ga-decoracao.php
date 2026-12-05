@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Grupo Alta Linha - Catálogo de Decoração
  * Description: Catálogo de móveis/decoração sem preço, categorias automáticas por PDF/fotos, cadastro de vendedores e "Minha loja". Marca do fornecedor nunca aparece no site.
- * Version: 2.8.3
+ * Version: 2.8.4
  * Author: Grupo Alta Linha
  */
 if (!defined('ABSPATH')) exit;
@@ -1440,6 +1440,7 @@ function gad_artes_painel($u){
   $h.='<div class="gar-top"><input type="search" id="gar-q" placeholder="Buscar produto ou categoria"><label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="gar-so" checked> Só os da minha loja</label><span id="gar-n" style="font-size:13px;color:#6b6560"></span></div><div class="gar-g" id="gar-g"></div></div>';
   $h.='<div id="gar-m"><div class="gar-wrap"><button type="button" id="gar-x" aria-label="Fechar">×</button><div class="gar-box"><div class="gar-prev"><div class="gar-cw"><canvas id="gar-cv" width="1080" height="1920"></canvas><div id="gar-sel"></div></div></div><div class="gar-ct"><h3 id="gar-tit" style="margin:0 0 4px;font-size:17px"></h3>'
    .'<label for="gar-f">Formato</label><select id="gar-f"><option value="story">Story / Reels (1080×1920)</option><option value="feed">Feed (1080×1350)</option><option value="quad">Quadrado (1080×1080)</option></select>'
+   .'<label for="gar-lc">Logo da campanha (opcional)</label><input type="file" id="gar-lc" accept="image/*"><button type="button" id="gar-lcx" style="display:none;margin:4px 0">Remover logo da campanha</button>'
    .'<label for="gar-fd">Fundo da arte</label><select id="gar-fd"><option value="cor">Cor lisa com a foto em quadro</option><option value="foto">Foto do produto em tela cheia</option></select>'
    .'<div id="gar-dgw" style="display:none"><label for="gar-dg">Degradê (intensidade): <span id="gar-dgv">95</span>%</label><input type="range" id="gar-dg" min="0" max="100" value="95" style="width:100%"><label for="gar-dc">Cor do degradê</label><input type="color" id="gar-dc" value="#0a0a0a" style="width:100%;height:38px;padding:2px;border:1px solid #d9d2c6;border-radius:10px;background:#fff"></div>'
    .'<label for="gar-e">Estilo (cor)</label><select id="gar-e"><option value="escuro">Escuro (padrão Alta Linha)</option><option value="claro">Claro</option><option value="vermelho">Vermelho</option></select>'
