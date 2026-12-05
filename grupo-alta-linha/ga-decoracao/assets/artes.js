@@ -292,6 +292,13 @@
   ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
   $("gar-sz").addEventListener("input", function () { if (sel) { O(sel).s = Math.max(0.3, parseInt(this.value, 10) / 100); render(); } });
   $("gar-z").addEventListener("input", function () { O("foto").z = parseInt(this.value, 10) / 100; $("gar-zv").textContent = this.value; render(); });
+  $("gar-add").addEventListener("click", function () {
+    var r = $("gar-r2").style.display === "none" ? 2 : ($("gar-r3").style.display === "none" ? 3 : 0); if (!r) return;
+    $("gar-r" + r).style.display = "flex"; if (r === 3 || $("gar-r3").style.display === "flex") this.style.display = "none"; $("gar-p" + r).focus();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".gar-rm"), function (b) {
+    b.addEventListener("click", function () { var n = b.getAttribute("data-n"); $("gar-p" + n).value = ""; $("gar-r" + n).style.display = "none"; $("gar-add").style.display = ""; agenda(); });
+  });
   function mostraLg() { $("gar-lcw").style.display = $("gar-lg").value === "campanha" ? "" : "none"; }
   $("gar-lg").addEventListener("change", function () { mostraLg(); render(); });
   $("gar-lc").addEventListener("change", function () {
@@ -325,6 +332,7 @@
   function abre(id) {
     for (var i = 0; i < P.length; i++) if (P[i].i === id) cur = P[i];
     if (!cur) return;
+    $("gar-r2").style.display = "none"; $("gar-r3").style.display = "none"; $("gar-add").style.display = "";
     [$("gar-p2"), $("gar-p3")].forEach(function (sl) { var h = '<option value="">— nenhum —</option>'; for (var j = 0; j < P.length; j++) if (P[j].i !== cur.i) h += '<option value="' + P[j].i + '">' + esc(P[j].n) + '</option>'; sl.innerHTML = h; });
     legEditada = false; off = {}; sel = null; mostraDg(); $("gar-t").value = ""; $("gar-m").style.display = "flex"; document.body.style.overflow = "hidden";
     $("gar-tit").textContent = cur.n; $("gar-msg").textContent = "";
