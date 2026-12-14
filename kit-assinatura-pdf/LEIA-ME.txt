@@ -1,0 +1,24 @@
+KIT PARA ASSINAR PDF COM CERTIFICADO DIGITAL (pyHanko)
+
+PASSO 1 - Instalar o Python (so uma vez)
+  Windows: python.org/downloads  -> marque "Add python.exe to PATH" -> Install Now
+  Mac:     brew install python
+  Linux:   sudo apt install python3 python3-pip
+
+PASSO 2 - Instalar o pyHanko (so uma vez)
+  Windows: de dois cliques em 1_instalar.bat
+  Mac/Linux: bash 1_instalar.sh
+
+PASSO 3 - Assinar
+  Certificado A1 (arquivo .pfx):
+    Windows: ARRASTE o PDF em cima de 2_assinar_A1.bat
+    Mac/Linux: bash 2_assinar_A1.sh arquivo.pdf
+    (ele pergunta o caminho do .pfx e depois a senha)
+
+  Certificado A3 (token/cartao):
+    Windows: ARRASTE o PDF em cima de 3_assinar_A3.bat
+    Mac/Linux: bash 3_assinar_A3.sh arquivo.pdf
+    (ele pergunta o caminho da biblioteca do token, ex.: C:\Windows\System32\eTPKCS11.dll)
+
+O arquivo assinado e salvo ao lado do original com final _assinado.pdf
+A senha NAO e gravada em nenhum arquivo.
