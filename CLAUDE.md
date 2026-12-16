@@ -15,11 +15,11 @@ O usuário fala português. Não pergunte de novo o que está aqui.
 
 ## Modelos
 - **Padrão Alta Linha** → modelo `altalinhamoveis.giftbrand.com.br`, feito por `dc-altalinha-lojas.php`. Uma loja nova é uma entrada no filtro `dcal_lojas` (nome, host, slug, `cat_n`, `fr` negativo, `fonte` = categoria de produtos). O sistema cria a categoria própria, copia a página inicial da Casafinna (página 109107), e cria o painel de logos e cores (menu PAINÉIS). Exemplo: `dc-lojas-agaxtur-schunk.php` (Schunk, `fr` -6).
-- **Padrão Turismo** → modelo `franquear.giftbrand.com.br/tripin-viagens/`: uma loja da rede Franquear (usuário com papel `escola`, `omx_rede` = franquear, `omx_segmento` = Padrão · Turismo). Exemplo: `dc-franquear-loja-tripin-uma-vez.php` e `dc-franquear-loja-agaxtur-uma-vez.php`. O bloco "Personalize do seu jeito" (sacola, estojo, nécessaire e porta-moedas) vem do segmento Turismo.
+- **Padrão Turismo** → produtos da categoria "Padrão · Turismo" (1479). Lojas **Giftbrand** em subdomínio usam o mesmo sistema acima (`fonte` = 1479) e mostram o bloco "Personalize do seu jeito" do Turismo (`dcpers_turismo_bloco`). A loja `franquear.giftbrand.com.br/tripin-viagens/` é o modelo visual e de produtos do Turismo, mas é da rede Franquear: **loja Giftbrand NÃO vira unidade da Franquear nem redireciona para `franquear.giftbrand.com.br`** (o usuário recusou, 16/12). O endereço da loja fica no subdomínio dela.
 
 ## Lojas feitas
-- Schunk: padrão Alta Linha (`schunk.giftbrand.com.br`).
-- Agaxtur: padrão Turismo, como a Tripin Viagens (`agaxtur.giftbrand.com.br`; conta de loja `agaxtur@giftbrand.com.br`).
+- Schunk: padrão Alta Linha (`schunk.giftbrand.com.br`), `fr` -6.
+- Agaxtur: padrão Turismo (`agaxtur.giftbrand.com.br`), `fr` -5. Mesmo arquivo: `dc-lojas-agaxtur-schunk.php`.
 
 ## Armadilha da Hostinger
 Ao criar o subdomínio no hPanel, a Hostinger cria a pasta `public_html/<sub>/` com uma página "Em breve" (`default.php`) e aponta o subdomínio para ela. Enquanto for assim, o subdomínio mostra "Em breve", e a pasta também esconde o endereço `/<sub>/` no site principal.
