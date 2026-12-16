@@ -21,6 +21,7 @@ O usuário fala português. Não pergunte de novo o que está aqui.
 - Schunk: padrão Alta Linha (`schunk.giftbrand.com.br`).
 - Agaxtur: padrão Turismo, como a Tripin Viagens (`agaxtur.giftbrand.com.br`; conta de loja `agaxtur@giftbrand.com.br`).
 
-## Armadilha da Hostinger (resolvida sem o hPanel)
-Ao criar o subdomínio no hPanel, a Hostinger cria a pasta `public_html/<sub>/` com uma página "Em breve" (`default.php`). Enquanto o subdomínio apontar para essa pasta, ele mostra "Em breve" e a pasta também esconde o endereço `/<sub>/` no site principal. Solução feita em 16/12 (Agaxtur e Schunk), pelo conector Divulgarcriacoes, sem hPanel: gravar `public_html/<sub>/index.php` que carrega o WordPress da raiz (`chdir` para a raiz, entrega arquivos de `wp-content`/`wp-includes`, chama `wp-admin/admin-ajax.php` e `wp-login.php` da raiz e por fim `require` do `index.php` da raiz). Copie o `index.php` de `public_html/schunk/`.
-- Para manter o endereço de uma loja da rede Franquear (padrão Turismo) basta um redirecionamento: `dc-agaxtur-endereco.php` manda `agaxtur.giftbrand.com.br` para `franquear.giftbrand.com.br/agaxtur/` (o endereço na barra muda).
+## Armadilha da Hostinger
+Ao criar o subdomínio no hPanel, a Hostinger cria a pasta `public_html/<sub>/` com uma página "Em breve" (`default.php`) e aponta o subdomínio para ela. Enquanto for assim, o subdomínio mostra "Em breve", e a pasta também esconde o endereço `/<sub>/` no site principal.
+- **Correto:** no hPanel, a pasta do subdomínio deve ser `public_html` (como Casafinna e Cast). Aí o `.htaccess` da raiz cuida de tudo.
+- **Contorno (16/12, Agaxtur e Schunk):** `public_html/<sub>/index.php` que carrega o WordPress da raiz (modelo: `public_html/schunk/index.php`) **e** um `.htaccess` na mesma pasta que manda tudo que não é arquivo para o `index.php` (modelo: `lojas/htaccess-subdominio.txt` nos arquivos do projeto). Só o `index.php` deixa abrir a página inicial; sem o `.htaccess`, produto, carrinho e arquivos dão 404. O conector Divulgarcriacoes não grava `.htaccess` (protegido), então esse arquivo precisa ser salvo pelo Gerenciador de Arquivos da Hostinger.
