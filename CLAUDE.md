@@ -21,5 +21,6 @@ O usuário fala português. Não pergunte de novo o que está aqui.
 - Schunk: padrão Alta Linha (`schunk.giftbrand.com.br`).
 - Agaxtur: padrão Turismo, como a Tripin Viagens (`agaxtur.giftbrand.com.br`; conta de loja `agaxtur@giftbrand.com.br`).
 
-## Armadilha da Hostinger
-Ao criar o subdomínio no hPanel, a Hostinger cria a pasta `public_html/<sub>/` com uma página "Em breve" (`default.php`). Enquanto o subdomínio apontar para essa pasta, ele mostra "Em breve" e a pasta também esconde o endereço `/<sub>/` no site principal. O subdomínio precisa apontar para a pasta do WordPress (`public_html`), como Casafinna e Cast. Isso só se muda no hPanel.
+## Armadilha da Hostinger (resolvida sem o hPanel)
+Ao criar o subdomínio no hPanel, a Hostinger cria a pasta `public_html/<sub>/` com uma página "Em breve" (`default.php`). Enquanto o subdomínio apontar para essa pasta, ele mostra "Em breve" e a pasta também esconde o endereço `/<sub>/` no site principal. Solução feita em 16/12 (Agaxtur e Schunk), pelo conector Divulgarcriacoes, sem hPanel: gravar `public_html/<sub>/index.php` que carrega o WordPress da raiz (`chdir` para a raiz, entrega arquivos de `wp-content`/`wp-includes`, chama `wp-admin/admin-ajax.php` e `wp-login.php` da raiz e por fim `require` do `index.php` da raiz). Copie o `index.php` de `public_html/schunk/`.
+- Para manter o endereço de uma loja da rede Franquear (padrão Turismo) basta um redirecionamento: `dc-agaxtur-endereco.php` manda `agaxtur.giftbrand.com.br` para `franquear.giftbrand.com.br/agaxtur/` (o endereço na barra muda).
