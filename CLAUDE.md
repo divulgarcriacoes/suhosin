@@ -1,0 +1,25 @@
+# Projeto "Bom dia" · lojas de clientes da Divulgar
+
+O usuário fala português. Não pergunte de novo o que está aqui.
+
+## Onde as lojas ficam
+- `giftbrand.com.br` é um domínio estacionado no WordPress do `divulgarcriacoes.com.br`. Toda loja de cliente é um **subdomínio** (`<cliente>.giftbrand.com.br`) montado **dentro desse mesmo WordPress**, pelo conector **Divulgarcriacoes**.
+- **Nunca** instale WordPress nem EMCP num subdomínio novo, e não peça isso ao usuário. O conector de cada cliente não existe: tudo é feito pelo conector Divulgarcriacoes (mu-plugins em `wp-content/mu-plugins/`, páginas e produtos do site principal).
+- Antes de gravar um mu-plugin, teste a sintaxe com `php -l` (um erro de sintaxe derruba o site e o conector).
+- Depois de cada mudança no ar, peça a limpeza do cache (WP Rocket + giftbrand) à thread "Limpar o cache da giftbrand".
+
+## Regra de ouro ao subir um subdomínio
+**A primeira pergunta é: QUAL PADRÃO DE LOJA É?** Existem dois padrões de produtos:
+1. **Padrão Alta Linha** (categoria "Padrão das franquias", ID 1456; no futuro haverá um padrão de móveis).
+2. **Padrão Turismo** (categoria "Padrão · Turismo", ID 1479, para agências de turismo).
+
+## Modelos
+- **Padrão Alta Linha** → modelo `altalinhamoveis.giftbrand.com.br`, feito por `dc-altalinha-lojas.php`. Uma loja nova é uma entrada no filtro `dcal_lojas` (nome, host, slug, `cat_n`, `fr` negativo, `fonte` = categoria de produtos). O sistema cria a categoria própria, copia a página inicial da Casafinna (página 109107), e cria o painel de logos e cores (menu PAINÉIS). Exemplo: `dc-lojas-agaxtur-schunk.php` (Schunk, `fr` -6).
+- **Padrão Turismo** → modelo `franquear.giftbrand.com.br/tripin-viagens/`: uma loja da rede Franquear (usuário com papel `escola`, `omx_rede` = franquear, `omx_segmento` = Padrão · Turismo). Exemplo: `dc-franquear-loja-tripin-uma-vez.php` e `dc-franquear-loja-agaxtur-uma-vez.php`. O bloco "Personalize do seu jeito" (sacola, estojo, nécessaire e porta-moedas) vem do segmento Turismo.
+
+## Lojas feitas
+- Schunk: padrão Alta Linha (`schunk.giftbrand.com.br`).
+- Agaxtur: padrão Turismo, como a Tripin Viagens (`agaxtur.giftbrand.com.br`; conta de loja `agaxtur@giftbrand.com.br`).
+
+## Armadilha da Hostinger
+Ao criar o subdomínio no hPanel, a Hostinger cria a pasta `public_html/<sub>/` com uma página "Em breve" (`default.php`). Enquanto o subdomínio apontar para essa pasta, ele mostra "Em breve" e a pasta também esconde o endereço `/<sub>/` no site principal. O subdomínio precisa apontar para a pasta do WordPress (`public_html`), como Casafinna e Cast. Isso só se muda no hPanel.
