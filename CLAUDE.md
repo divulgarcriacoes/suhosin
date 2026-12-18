@@ -50,3 +50,12 @@ Sem perguntar o padrão de produtos: escola = os 125 produtos do "Padrão das fr
 5. Cache: abrir `https://ouromoderno.giftbrand.com.br/?bpurge7=<código novo>` (cada código roda uma vez; confira a opção `dc_purge7_<md5 dos 10 primeiros>` = ok). Tem que ser NO DOMÍNIO DA LOJA: no `divulgarcriacoes.com.br` não limpa a loja. Conferir com `curl` sem parâmetro: `last-modified` novo e `logo-<escola>` no HTML. O conector não limpa cache nem roda WP-CLI.
 6. A loja fica em `ouromoderno.giftbrand.com.br/<slug>/`. O logo entra nas fotos dos produtos que têm molde (macro Corel, `dc-corel-molde.php`).
 - SAYS: usuário 420, cat 1492. GNIUS: usuário 421 (rafael@gniusensino.com.br), cat 1494, `/gnius`.
+
+## Erros que já custaram horas (18/12/2026, GNIUS): não repetir
+- Ler este arquivo ANTES de qualquer coisa. O usuário fala português e não quer perguntas sobre o que está aqui. Respostas curtas; só faça o que foi pedido; não escreva no site sem pedido claro; "pare" é parar.
+- Escola não é loja Alta Linha nem Turismo: é usuário `escola` + categoria via `dcom_loja_garantir_cat`. Eu criei categoria solta (`create-term`) e mexi nos produtos por engano; tive de desfazer (`rollback-change`).
+- O usuário diz "só os produtos" = os 125 do Padrão das franquias, que a categoria da escola já traz. Não atribuir produtos à mão.
+- Login que cai em "The requested page does not exist" = link com `redirect_to=...dc-painel-comercial`, não senha errada. Confirmar no Wordfence: `wp_wflogins` (`loginOK`) e `wp_wfhits` (referer).
+- Cache: limpar no domínio da loja (`ouromoderno.giftbrand.com.br/?bpurge7=<código novo>`), não em `divulgarcriacoes.com.br`. A página sem parâmetro pode estar velha mesmo com `?z=$RANDOM` mostrando certo: sempre conferir SEM parâmetro (`last-modified` e `logo-<escola>` no HTML). Dizer "limpei" só depois de conferir.
+- Não afirmar o que a tela do usuário mostra sem ver a imagem ou testar (eu disse que o "G" ainda aparecia quando era cache velho). Playwright já vem instalado e abre `ouromoderno.giftbrand.com.br` para conferir a loja.
+- Os logos faltando (vertical colorido para fundos claros, vertical branco) não impediram o logo de entrar nas fotos.
