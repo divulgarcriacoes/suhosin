@@ -40,3 +40,22 @@ Cópias dos arquivos do site estão em `wp-copias/` (mu-plugins e `matriz.php`);
 **Falta / conferir:** compra de teste pela loja de uma unidade (soma no painel); login e redefinição de senha das unidades; e-mail da CVC (NÃO enviar ainda, é do Walter); categoria 1484 sem uso; PNGs temporários `lojas/pizzarazzo/` já removidos do repo.
 
 **Regra de segurança:** edição sem parêntese já derrubou o site 2 vezes. Teste com `php -l` e, no site, com um `zz-lint-tmp.php` (`token_get_all(..., TOKEN_PARSE)`, buscado com `?z=$RANDOM` e apagado depois). Se cair: renomear o arquivo para `.off` no Gerenciador de Arquivos da Hostinger.
+
+## Escola nova do Ouro Moderno (padrão fixo; SAYS e GNIUS, 17-18/12/2026)
+Sem perguntar o padrão de produtos: escola = os 125 produtos do "Padrão das franquias" (1456), igual à SAYS. Não pergunte nada que está aqui; peça só nome, e-mail e telefone.
+1. Criar o arquivo `wp-content/mu-plugins/dc-ouro-<nome>-uma-vez.php`, cópia de `dc-ouro-says-uma-vez.php` (trocar nome, e-mail, slug, telefone). Ele cria o usuário (papel `escola`, metas `omx_*`) e chama `dcom_loja_garantir_cat($uid)`, que cria a subcategoria `franquia-<slug>` sob OURO MODERNO (1450) com os 125 produtos. NÃO criar categoria solta com `create-term`, NÃO mexer em produtos, NÃO usar `dcal_lojas`. Testar com `php -l` antes de gravar.
+2. Senha: o script gera uma senha aleatória que ninguém vê. O usuário define a senha em Usuários > editar > "Definir nova senha" > Atualizar usuário (o conector não troca senha).
+3. Login do cliente: `https://ouromoderno.giftbrand.com.br/my-account-2/entrar-escola/`. NUNCA `wp-login.php?redirect_to=...dc-painel-comercial` (essa tela é só do administrador e dá "The requested page does not exist").
+4. Logos: a escola sobe no painel dela (Minha conta > Enviar logos). Ou por script `*-logos-uma-vez.php` gravando os 6 campos `omx_logo*` (modelo: `dc-ouro-says-logos-uma-vez.php`).
+5. Cache: abrir `https://ouromoderno.giftbrand.com.br/?bpurge7=<código novo>` (cada código roda uma vez; confira a opção `dc_purge7_<md5 dos 10 primeiros>` = ok). Tem que ser NO DOMÍNIO DA LOJA: no `divulgarcriacoes.com.br` não limpa a loja. Conferir com `curl` sem parâmetro: `last-modified` novo e `logo-<escola>` no HTML. O conector não limpa cache nem roda WP-CLI.
+6. A loja fica em `ouromoderno.giftbrand.com.br/<slug>/`. O logo entra nas fotos dos produtos que têm molde (macro Corel, `dc-corel-molde.php`).
+- SAYS: usuário 420, cat 1492. GNIUS: usuário 421 (rafael@gniusensino.com.br), cat 1494, `/gnius`.
+
+## Erros que já custaram horas (18/12/2026, GNIUS): não repetir
+- Ler este arquivo ANTES de qualquer coisa. O usuário fala português e não quer perguntas sobre o que está aqui. Respostas curtas; só faça o que foi pedido; não escreva no site sem pedido claro; "pare" é parar.
+- Escola não é loja Alta Linha nem Turismo: é usuário `escola` + categoria via `dcom_loja_garantir_cat`. Eu criei categoria solta (`create-term`) e mexi nos produtos por engano; tive de desfazer (`rollback-change`).
+- O usuário diz "só os produtos" = os 125 do Padrão das franquias, que a categoria da escola já traz. Não atribuir produtos à mão.
+- Login que cai em "The requested page does not exist" = link com `redirect_to=...dc-painel-comercial`, não senha errada. Confirmar no Wordfence: `wp_wflogins` (`loginOK`) e `wp_wfhits` (referer).
+- Cache: limpar no domínio da loja (`ouromoderno.giftbrand.com.br/?bpurge7=<código novo>`), não em `divulgarcriacoes.com.br`. A página sem parâmetro pode estar velha mesmo com `?z=$RANDOM` mostrando certo: sempre conferir SEM parâmetro (`last-modified` e `logo-<escola>` no HTML). Dizer "limpei" só depois de conferir.
+- Não afirmar o que a tela do usuário mostra sem ver a imagem ou testar (eu disse que o "G" ainda aparecia quando era cache velho). Playwright já vem instalado e abre `ouromoderno.giftbrand.com.br` para conferir a loja.
+- Os logos faltando (vertical colorido para fundos claros, vertical branco) não impediram o logo de entrar nas fotos.
