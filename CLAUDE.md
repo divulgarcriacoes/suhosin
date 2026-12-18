@@ -2,6 +2,25 @@
 
 O usuário fala português. Não pergunte de novo o que está aqui.
 
+# PADRÃO PARA CRIAR UMA LOJA (leia primeiro; não pergunte o que está aqui)
+Primeiro identifique o tipo e siga SÓ o passo a passo dele. Pergunte apenas o que falta (nome, e-mail, telefone). Nunca invente método, nunca escreva no site fora do passo, e sempre termine com cache limpo e conferido.
+| Pediu | Tipo | Onde está o passo a passo |
+|---|---|---|
+| "escola", "Ouro Moderno", "igual à SAYS" | A) Escola | abaixo |
+| cliente com subdomínio `<cliente>.giftbrand.com.br` | B) Loja Giftbrand (Alta Linha ou Turismo) | seção "Regra de ouro ao subir um subdomínio" e "Modelos" |
+| rede Franquear (Pizzarazzo, Tripin) | C) Franquear | seção Pizzarazzo / `dc-franquear*.php` |
+Só no tipo B se pergunta o padrão de produtos (Alta Linha ou Turismo). No tipo A não se pergunta: são sempre os 125 do Padrão das franquias.
+
+## A) Escola do Ouro Moderno (padrão fixo; SAYS e GNIUS, 17-18/12/2026)
+Sem perguntar o padrão de produtos: escola = os 125 produtos do "Padrão das franquias" (1456), igual à SAYS. Não pergunte nada que está aqui; peça só nome, e-mail e telefone.
+1. Criar o arquivo `wp-content/mu-plugins/dc-ouro-<nome>-uma-vez.php`, cópia de `dc-ouro-says-uma-vez.php` (trocar nome, e-mail, slug, telefone). Ele cria o usuário (papel `escola`, metas `omx_*`) e chama `dcom_loja_garantir_cat($uid)`, que cria a subcategoria `franquia-<slug>` sob OURO MODERNO (1450) com os 125 produtos. NÃO criar categoria solta com `create-term`, NÃO mexer em produtos, NÃO usar `dcal_lojas`. Testar com `php -l` antes de gravar.
+2. Senha: o script gera uma senha aleatória que ninguém vê. O usuário define a senha em Usuários > editar > "Definir nova senha" > Atualizar usuário (o conector não troca senha).
+3. Login do cliente: `https://ouromoderno.giftbrand.com.br/my-account-2/entrar-escola/`. NUNCA `wp-login.php?redirect_to=...dc-painel-comercial` (essa tela é só do administrador e dá "The requested page does not exist").
+4. Logos: a escola sobe no painel dela (Minha conta > Enviar logos). Ou por script `*-logos-uma-vez.php` gravando os 6 campos `omx_logo*` (modelo: `dc-ouro-says-logos-uma-vez.php`).
+5. Cache: abrir `https://ouromoderno.giftbrand.com.br/?bpurge7=<código novo>` (cada código roda uma vez; confira a opção `dc_purge7_<md5 dos 10 primeiros>` = ok). Tem que ser NO DOMÍNIO DA LOJA: no `divulgarcriacoes.com.br` não limpa a loja. Conferir com `curl` sem parâmetro: `last-modified` novo e `logo-<escola>` no HTML. O conector não limpa cache nem roda WP-CLI.
+6. A loja fica em `ouromoderno.giftbrand.com.br/<slug>/`. O logo entra nas fotos dos produtos que têm molde (macro Corel, `dc-corel-molde.php`).
+- SAYS: usuário 420, cat 1492. GNIUS: usuário 421 (rafael@gniusensino.com.br), cat 1494, `/gnius`.
+
 ## Onde as lojas ficam
 - `giftbrand.com.br` é um domínio estacionado no WordPress do `divulgarcriacoes.com.br`. Toda loja de cliente é um **subdomínio** (`<cliente>.giftbrand.com.br`) montado **dentro desse mesmo WordPress**, pelo conector **Divulgarcriacoes**.
 - **Nunca** instale WordPress nem EMCP num subdomínio novo, e não peça isso ao usuário. O conector de cada cliente não existe: tudo é feito pelo conector Divulgarcriacoes (mu-plugins em `wp-content/mu-plugins/`, páginas e produtos do site principal).
@@ -40,16 +59,6 @@ Cópias dos arquivos do site estão em `wp-copias/` (mu-plugins e `matriz.php`);
 **Falta / conferir:** compra de teste pela loja de uma unidade (soma no painel); login e redefinição de senha das unidades; e-mail da CVC (NÃO enviar ainda, é do Walter); categoria 1484 sem uso; PNGs temporários `lojas/pizzarazzo/` já removidos do repo.
 
 **Regra de segurança:** edição sem parêntese já derrubou o site 2 vezes. Teste com `php -l` e, no site, com um `zz-lint-tmp.php` (`token_get_all(..., TOKEN_PARSE)`, buscado com `?z=$RANDOM` e apagado depois). Se cair: renomear o arquivo para `.off` no Gerenciador de Arquivos da Hostinger.
-
-## Escola nova do Ouro Moderno (padrão fixo; SAYS e GNIUS, 17-18/12/2026)
-Sem perguntar o padrão de produtos: escola = os 125 produtos do "Padrão das franquias" (1456), igual à SAYS. Não pergunte nada que está aqui; peça só nome, e-mail e telefone.
-1. Criar o arquivo `wp-content/mu-plugins/dc-ouro-<nome>-uma-vez.php`, cópia de `dc-ouro-says-uma-vez.php` (trocar nome, e-mail, slug, telefone). Ele cria o usuário (papel `escola`, metas `omx_*`) e chama `dcom_loja_garantir_cat($uid)`, que cria a subcategoria `franquia-<slug>` sob OURO MODERNO (1450) com os 125 produtos. NÃO criar categoria solta com `create-term`, NÃO mexer em produtos, NÃO usar `dcal_lojas`. Testar com `php -l` antes de gravar.
-2. Senha: o script gera uma senha aleatória que ninguém vê. O usuário define a senha em Usuários > editar > "Definir nova senha" > Atualizar usuário (o conector não troca senha).
-3. Login do cliente: `https://ouromoderno.giftbrand.com.br/my-account-2/entrar-escola/`. NUNCA `wp-login.php?redirect_to=...dc-painel-comercial` (essa tela é só do administrador e dá "The requested page does not exist").
-4. Logos: a escola sobe no painel dela (Minha conta > Enviar logos). Ou por script `*-logos-uma-vez.php` gravando os 6 campos `omx_logo*` (modelo: `dc-ouro-says-logos-uma-vez.php`).
-5. Cache: abrir `https://ouromoderno.giftbrand.com.br/?bpurge7=<código novo>` (cada código roda uma vez; confira a opção `dc_purge7_<md5 dos 10 primeiros>` = ok). Tem que ser NO DOMÍNIO DA LOJA: no `divulgarcriacoes.com.br` não limpa a loja. Conferir com `curl` sem parâmetro: `last-modified` novo e `logo-<escola>` no HTML. O conector não limpa cache nem roda WP-CLI.
-6. A loja fica em `ouromoderno.giftbrand.com.br/<slug>/`. O logo entra nas fotos dos produtos que têm molde (macro Corel, `dc-corel-molde.php`).
-- SAYS: usuário 420, cat 1492. GNIUS: usuário 421 (rafael@gniusensino.com.br), cat 1494, `/gnius`.
 
 ## Erros que já custaram horas (18/12/2026, GNIUS): não repetir
 - Ler este arquivo ANTES de qualquer coisa. O usuário fala português e não quer perguntas sobre o que está aqui. Respostas curtas; só faça o que foi pedido; não escreva no site sem pedido claro; "pare" é parar.
