@@ -1,0 +1,384 @@
+<?php
+/**
+ * Painel novo de personalizar (/personalize-novo/) com as cores, o logo e os produtos de cada loja do padrao Alta Linha (17/12/2026).
+ * O painel nasce com as cores do Turismo (rosa); aqui trocamos pelas da loja. Funcoes usadas: dcts_html (dc-turismo-sacola.php) e dctn_produtos (dc-turismo-novo.php).
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function dcalp_rgb( $hex ) {
+	$h = ltrim( (string) $hex, '#' );
+	if ( 6 !== strlen( $h ) ) {
+		return array( 255, 120, 0 );
+	}
+	return array( hexdec( substr( $h, 0, 2 ) ), hexdec( substr( $h, 2, 2 ) ), hexdec( substr( $h, 4, 2 ) ) );
+}
+
+/* Mistura a cor com branco: $t = 0 (a propria cor) a 1 (branco). */
+function dcalp_mix( $hex, $t ) {
+	$r = dcalp_rgb( $hex );
+	$o = '#';
+	foreach ( $r as $v ) {
+		$o .= str_pad( dechex( (int) round( $v + ( 255 - $v ) * $t ) ), 2, '0', STR_PAD_LEFT );
+	}
+	return strtoupper( $o );
+}
+
+function dcalp_logo_url( $k ) {
+	$sv = function_exists( 'dcal_logos_salvos' ) ? dcal_logos_salvos( $k ) : array();
+	foreach ( array( 'omx_logo_escuro', 'omx_logo_branco', 'omx_logo' ) as $s ) {
+		if ( ! empty( $sv[ $s ] ) ) {
+			$u = wp_get_attachment_url( (int) $sv[ $s ] );
+			if ( $u ) {
+				return $u;
+			}
+		}
+	}
+	return '';
+}
+
+/* Tema do painel da loja do endereco atual (TODAS as lojas): Alta Linha (dcal) pelo cadastro da loja; as demais pela lista abaixo. Franquear/Tripin/Pizzarazzo ficam com o tema do Turismo. */
+function dcalp_loja() {
+	static $r = null;
+	if ( null !== $r ) {
+		return $r;
+	}
+	$r = array();
+	$h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) wp_unslash( $_SERVER['HTTP_HOST'] ) ) ) : ''; // phpcs:ignore
+	if ( function_exists( 'dcal_atual' ) && dcal_atual() ) {
+		$k  = dcal_atual();
+		$c  = dcal_cfg( $k );
+		$lj = dcal_lojas();
+		$r  = array( 'k' => $k, 'nome' => isset( $lj[ $k ]['nome'] ) ? $lj[ $k ]['nome'] : 'Personalize', 'cor' => strtoupper( $c['cor'] ), 'cab' => ! empty( $c['cab'] ) ? strtoupper( $c['cab'] ) : '#14110D', 'logo' => dcalp_logo_url( $k ), 'extra' => 0 );
+		return $r;
+	}
+	$up  = 'https://divulgarcriacoes.com.br/wp-content/uploads/';
+	$ext = apply_filters(
+		'dcalp_lojas_extras',
+		array(
+			'ouromoderno.giftbrand.com.br' => array( 'k' => 'ouro', 'nome' => 'Ouro Moderno', 'cor' => '#F5B400', 'cab' => '#0B2A5B', 'logo' => $up . '2026/11/ouro-moderno-email-branco.png' ),
+			'casafinna.giftbrand.com.br'   => array( 'k' => 'casafinna', 'nome' => 'Casafinna Premium', 'cor' => '#1E5BD8', 'cab' => '#1A1512', 'logo' => $up . '2026/10/imgi_37_casa-logo4-2.png' ),
+			'cast.giftbrand.com.br'        => array( 'k' => 'cast', 'nome' => 'Cast', 'cor' => '#1E5BD8', 'cab' => '#111111', 'logo' => $up . '2026/09/logo-branco-horizontal.png' ),
+		)
+	);
+	if ( isset( $ext[ $h ] ) ) {
+		$r = array_merge( array( 'extra' => 1 ), $ext[ $h ] );
+		// Ouro Moderno: o painel e da ESCOLA (logo e nome dela), nunca do Ouro Moderno.
+		if ( 'ouro' === $r['k'] ) {
+			$e = dcalp_escola_ouro();
+			if ( $e ) {
+				$r['escola'] = $e;
+				$r['nome']   = '' !== $e['nome'] ? $e['nome'] : $r['nome'];
+				$r['logo']   = reset( $e['logos'] );
+				$r['home']   = '/?lf=' . $e['slug'];
+			}
+		}
+	}
+	return $r;
+}
+
+/* Escola da loja do Ouro Moderno: a conta logada (escola) ou ?lf=<slug> (guardado em cookie). Logos e nome vem do cadastro da escola. */
+function dcalp_escola_ouro() {
+	$uid = 0;
+	if ( is_user_logged_in() && function_exists( 'omx_is_escola' ) && omx_is_escola() ) {
+		$uid = function_exists( 'omx_parent' ) ? (int) omx_parent( get_current_user_id() ) : get_current_user_id();
+	}
+	if ( ! $uid ) {
+		$slug = isset( $_GET['lf'] ) ? sanitize_key( wp_unslash( $_GET['lf'] ) ) : ( isset( $_COOKIE['dcalp_lf'] ) ? sanitize_key( wp_unslash( $_COOKIE['dcalp_lf'] ) ) : '' ); // phpcs:ignore
+		if ( '' !== $slug ) {
+			$q = get_users( array( 'meta_key' => 'omx_slug', 'meta_value' => $slug, 'number' => 1, 'fields' => 'ID' ) ); // phpcs:ignore
+			if ( $q ) {
+				$uid = (int) $q[0];
+				if ( isset( $_GET['lf'] ) && ! headers_sent() ) { // phpcs:ignore
+					setcookie( 'dcalp_lf', $slug, 0, '/', '', true, true );
+				}
+			}
+		}
+	}
+	if ( ! $uid ) {
+		return array();
+	}
+	$logos = array();
+	foreach ( array( 'omx_logo_escuro', 'omx_logo_branco', 'omx_logo' ) as $s ) {
+		$id = (int) get_user_meta( $uid, $s, true );
+		if ( $id ) {
+			$u = wp_get_attachment_url( $id );
+			if ( $u ) {
+				$logos[ $s ] = $u;
+			}
+		}
+	}
+	if ( ! $logos ) {
+		return array();
+	}
+	return array( 'uid' => $uid, 'nome' => (string) get_user_meta( $uid, 'omx_escola', true ), 'slug' => (string) get_user_meta( $uid, 'omx_slug', true ), 'logos' => $logos );
+}
+
+/* Pagina da escola (ex.: /says/): guarda a escola em cookie, para o painel mostrar o logo dela mesmo sem ?lf= no endereco. */
+add_action(
+	'template_redirect',
+	function () {
+		$h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+		if ( 'ouromoderno.giftbrand.com.br' !== $h || headers_sent() ) {
+			return;
+		}
+		$p = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+		if ( '' === $p || false !== strpos( $p, '/' ) ) {
+			return;
+		}
+		$slug = sanitize_key( $p );
+		$q    = get_users( array( 'meta_key' => 'omx_slug', 'meta_value' => $slug, 'number' => 1, 'fields' => 'ID' ) ); // phpcs:ignore
+		if ( $q ) {
+			setcookie( 'dcalp_lf', $slug, 0, '/', '', true, true );
+		}
+	},
+	1
+);
+
+/* Pagina da escola em cache: o proprio navegador guarda a escola (cookie) e poe ?lf= nos links do painel. */
+add_action(
+	'wp_head',
+	function () {
+		$h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+		if ( 'ouromoderno.giftbrand.com.br' !== $h ) {
+			return;
+		}
+		// Faixa da escola em todas as paginas da loja Ouro (logo da escola + em parceria com Ouro Moderno), pelo cookie/?lf=.
+		$mapa = array();
+		foreach ( get_users( array( 'meta_key' => 'omx_slug', 'meta_compare' => 'EXISTS', 'number' => 300, 'fields' => 'ID' ) ) as $uid ) { // phpcs:ignore
+			$sl = (string) get_user_meta( $uid, 'omx_slug', true );
+			$lg = '';
+			foreach ( array( 'omx_logo_escuro', 'omx_logo_branco', 'omx_logo' ) as $s ) {
+				$id = (int) get_user_meta( $uid, $s, true );
+				if ( $id && ! $lg ) {
+					$lg = (string) wp_get_attachment_url( $id );
+				}
+			}
+			if ( '' !== $sl && $lg ) {
+				$mapa[ $sl ] = array( wp_make_link_relative( $lg ), (string) get_user_meta( $uid, 'omx_escola', true ) );
+			}
+		}
+		if ( $mapa ) {
+			echo '<script>document.addEventListener("DOMContentLoaded",function(){try{var M=' . wp_json_encode( $mapa ) . ',p=location.pathname.replace(/^\/|\/$/g,""),q=/[?&]lf=([a-z0-9_-]+)/i.exec(location.search),c=/(?:^|; )dcalp_lf=([^;]+)/.exec(document.cookie),lf=(q&&q[1])||(c&&c[1])||"";if(!lf||!M[lf]||p===lf||p.indexOf("personalize-novo")===0||document.querySelector(".nvh,.dcsch-top,.dclp-top,.dcle-top")){return;}var d=document.createElement("div");d.style.cssText="background:#0B2A5B;border-bottom:3px solid #F5B400;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:system-ui,Arial,sans-serif";d.innerHTML="<a href=\\"/?lf="+lf+"\\" style=\\"display:flex;align-items:center\\"><img src=\\""+M[lf][0]+"\\" alt=\\""+M[lf][1]+"\\" style=\\"height:46px;width:auto\\"></a><span style=\\"color:#fff;opacity:.85;font-size:13px\\">em parceria com <b style=\\"color:#F5B400\\">Ouro Moderno</b></span>";document.body.insertBefore(d,document.body.firstChild);}catch(e){}});</script>';
+		}
+		echo '<script>document.addEventListener("DOMContentLoaded",function(){try{var a=document.querySelector("a[href*=\'lf=\']"),m=a&&/[?&]lf=([a-z0-9_-]+)/i.exec(a.getAttribute("href"));if(!m){return;}var lf=m[1];document.cookie="dcalp_lf="+lf+";path=/;secure;samesite=lax";[].forEach.call(document.querySelectorAll("a[href^=\'/personalize-novo\']"),function(x){var u=x.getAttribute("href");if(u.indexOf("lf=")<0){x.setAttribute("href",u+(u.indexOf("?")<0?"?":"&")+"lf="+lf);}});}catch(e){}});</script>';
+	},
+	99
+);
+
+/* Fundos, logos e (abaixo) produtos da loja. */
+add_filter(
+	'dcts_config',
+	function ( $c ) {
+		$L = dcalp_loja();
+		if ( ! $L ) {
+			return $c;
+		}
+		$k = $L['k'];
+		$c['selos'] = ( 'bambi' === $k ) ? array(
+			array( 'n' => 'B laranja', 'u' => '/wp-content/uploads/2026/12/selo-bambi-b-laranja.svg' ),
+			array( 'n' => 'B roxo', 'u' => '/wp-content/uploads/2026/12/selo-bambi-b-roxo.svg' ),
+			array( 'n' => 'B branco', 'u' => '/wp-content/uploads/2026/12/selo-bambi-b-branco.svg' ),
+		) : array(); // os selos (Criando experiencias unicas...) sao so do Turismo; a Bambi tem os dela
+		if ( 'bambi' !== $k ) {
+			$c['fundos'] = array(); // os fundos do Turismo (mapa, Eiffel...) so valem para o Turismo
+		}
+		if ( ! empty( $L['extra'] ) && ! empty( $L['logo'] ) ) {
+			$c['logos'] = array( array( 'k' => 'cor', 'n' => 'Logo', 'u' => $L['logo'] ) );
+		}
+		if ( 'bambi' === $k ) {
+			$f = array();
+			foreach ( array( 123804, 123805, 123806, 123807, 123808, 123809, 123810 ) as $i => $id ) {
+				$u = wp_get_attachment_image_url( $id, 'large' );
+				$t = wp_get_attachment_image_url( $id, 'thumbnail' );
+				if ( $u ) {
+					$f[] = array( 'n' => 'Sorvete ' . ( $i + 1 ), 'u' => wp_make_link_relative( $u ), 't' => wp_make_link_relative( $t ? $t : $u ) );
+				}
+			}
+			if ( $f ) {
+				$c['fundos'] = $f;
+			}
+		}
+		if ( empty( $c['logos'] ) ) {
+			$sv  = function_exists( 'dcal_logos_salvos' ) ? dcal_logos_salvos( $k ) : array();
+			$map = array( 'omx_logo' => array( 'cor', 'Colorido' ), 'omx_logo_branco' => array( 'branco', 'Branco' ), 'omx_logo_escuro' => array( 'ce', 'Colorido para fundo escuro' ), 'omx_logo_vertical' => array( 'v', 'Vertical' ), 'omx_logo_vertical_branco' => array( 'vb', 'Vertical branco' ), 'omx_logo_vertical_escuro' => array( 've', 'Vertical para fundo escuro' ) );
+			$out = array();
+			foreach ( $map as $s => $m ) {
+				if ( ! empty( $sv[ $s ] ) ) {
+					$u = wp_get_attachment_url( (int) $sv[ $s ] );
+					if ( $u ) {
+						$out[] = array( 'k' => $m[0], 'n' => $m[1], 'u' => wp_make_link_relative( $u ) );
+					}
+				}
+			}
+			$c['logos'] = $out;
+		}
+		return $c;
+	}
+);
+
+add_filter(
+	'dctn_produtos',
+	function ( $p ) {
+		$L = dcalp_loja();
+		if ( ! $L ) {
+			return $p;
+		}
+		$out  = array();
+		$foto = 'bambi' === $L['k'] ? (int) get_option( 'dcmpa_bambi_foto' ) : 0;
+		if ( $foto ) {
+			$out[] = array( 'id' => 'mousepad', 'n' => 'Mouse pad', 'foto' => $foto, 'u' => get_permalink( 60350 ) );
+		}
+		$out[] = array( 'id' => 'camiseta', 'n' => 'Camiseta', 'foto' => 122211 );
+		$out[] = array( 'id' => 'caneca', 'n' => 'Caneca', 'foto' => 123819 );
+		foreach ( $p as $i ) {
+			if ( 'bolsinha' === $i['id'] ) {
+				$out[] = $i;
+			}
+		}
+		return apply_filters( 'dcalp_produtos', $out );
+	}
+);
+
+/* Pagina do mouse pad (Bambi): a coluna da esquerda continua com os outros produtos abaixo dele. */
+add_filter(
+	'dcmpa_outros_produtos',
+	function ( $l ) {
+		foreach ( array( array( 'Camiseta', 122211, 'camiseta' ), array( 'Caneca', 123819, 'caneca' ), array( 'Porta-moedas', 123709, 'bolsinha' ) ) as $o ) {
+			$u   = wp_get_attachment_image_url( $o[1], 'thumbnail' );
+			$l[] = array( $o[0], $u ? wp_make_link_relative( $u ) : '', '/personalize-novo/?prod=' . $o[2], false );
+		}
+		return $l;
+	}
+);
+
+/* Troca as cores rosa do painel pelas da loja, poe o logo no topo e tira o aviao. */
+function dcalt_tema_painel( $h ) {
+	// Estampa escura (todas as lojas): devolve as dobras e o brilho do tecido da foto, para nao ficar chapado (efeito de subtracao).
+	$fn = 'function detalhe(B,M,gn,ex){M=M||mb;gn=gn||95;ex=ex||1;var x=B.x,y=B.y,w=M.width,h=M.height;if(!window._pf||window._pf.k!==x+","+y+","+w+","+h){var k=document.createElement("canvas");k.width=k.height=W;var kx=k.getContext("2d");kx.drawImage(photo,0,0,W,W);window._pf={k:x+","+y+","+w+","+h,d:kx.getImageData(x,y,w,h).data};}var b=ctx.getImageData(x,y,w,h),p=oc.getImageData(x,y,w,h),d=b.data,s=p.data,g=window._pf.d;for(var i=0;i<d.length;i+=4){var a=s[i+3]/255;if(a<=0){continue;}var pl=(0.299*s[i]+0.587*s[i+1]+0.114*s[i+2])/255,dk=Math.max(0,1-pl*1.7);if(dk<=0){continue;}var L=(0.299*g[i]+0.587*g[i+1]+0.114*g[i+2])/255,Lc=Math.max(0,Math.min(1,(L-0.62)*2.8)),ad=dk*a*(Math.pow(Lc,ex)*gn+(ex>1?0:10*L));d[i]=Math.min(255,d[i]+ad);d[i+1]=Math.min(255,d[i+1]+ad*0.97);d[i+2]=Math.min(255,d[i+2]+ad*0.95);}ctx.putImageData(b,x,y);}';
+	$ant = "layer(mb,B.x,B.y,pb);\n ctx.globalCompositeOperation='multiply';ctx.drawImage(off,0,0);";
+	if ( false !== strpos( $h, $ant ) && false !== strpos( $h, 'function draw(){' ) ) {
+		$h = str_replace( 'function draw(){', $fn . "\nfunction draw(){", $h );
+		// cores um pouco mais vivas (saturacao e contraste leves), sem perder o tecido: o filtro so vale para a estampa
+		$viv = str_replace( 'ctx.drawImage(off,0,0);', "try{ctx.filter='saturate(1.3) contrast(1.08) brightness(1.03)';}catch(x){}ctx.drawImage(off,0,0);ctx.filter='none';", $ant );
+		$h = str_replace( $ant, $viv . "\n ctx.globalCompositeOperation='source-over';try{detalhe(B,null,C.prod==='camiseta'?110:(C.prod==='caneca'?30:95),C.prod==='camiseta'?1.7:(C.prod==='caneca'?2.2:1));}catch(e){}ctx.globalCompositeOperation='multiply';", $h );
+		// camiseta escura: preto de verdade (sem clarear a cor), com as dobras e o brilho do tecido por cima
+		$h = str_replace( 'c.fillStyle=suave(S.cc);c.fillRect(0,0,W,W);if(S.fundo)', "c.fillStyle=(C.prod==='camiseta'?(window.dsat?window.dsat(S.cc):S.cc):suave(S.cc));c.fillRect(0,0,W,W);if(S.fundo)", $h );
+		// cordao preto mais forte (sem clarear a cor); o brilho e as dobras voltam pelo efeito de subtracao abaixo
+		$h = str_replace( '(C.viva?suave(cd(S.ca)):S.ca)', '(C.viva?(lum(S.ca)<0.2?S.ca:suave(cd(S.ca))):S.ca)', $h );
+		// cordao/alca escuro: mesmo efeito, para nao ficar um cinza chapado
+		$h = str_replace( "ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}\n if(S.tec==='oxford'){", "ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';try{detalhe(A,ma,80,3);}catch(e){}}\n if(S.tec==='oxford'){", $h );
+	}
+	$L = dcalp_loja();
+	if ( ! $L ) {
+		return $h;
+	}
+	$k   = $L['k'];
+	if ( 'bambi' !== $k ) {
+		$h = str_replace( '<div class="bl"><h2>Selo</h2>', '<div class="bl" style="display:none"><h2>Selo</h2>', $h ); // sem selos nas outras lojas (so o Turismo e a Bambi tem)
+	}
+	$c   = array( 'cor' => $L['cor'], 'cab' => $L['cab'] );
+	$cor = strtoupper( $c['cor'] );
+	$gp  = ! empty( $GLOBALS['dcts_prod'] ) ? $GLOBALS['dcts_prod'] : '';
+	if ( 'mochila' === $gp && ( ! empty( $GLOBALS['dcts_cam'] ) || ( isset( $_GET['combo'] ) && '1' === $_GET['combo'] ) ) ) { // phpcs:ignore
+		$gp = 'kitmochila'; // kit mochila saco + camiseta: cartoes proprios
+	}
+	$car = array(
+		'camiseta' => array( array( 'Malha', '100% algodão, 170 g/m²' ), array( 'Modelo', 'Unissex, corte regular' ), array( 'Gola', 'Ribana com fita de reforço' ), array( 'Tamanhos', 'P ao XGG' ) ),
+		'caneca'   => array( array( 'Material', 'Cerâmica branca' ), array( 'Capacidade', '325 ml' ), array( 'Estampa', 'Em volta da caneca' ), array( 'Pedido mínimo', '5 unidades' ) ),
+		'kit'      => array( array( 'Pasta', 'Nylon, 46 x 31 cm' ), array( 'Squeeze', 'Plástico, 500 ml' ), array( 'Bloco', 'Anotações com post-it' ), array( 'Gravação', 'Pasta sublimada, colorida' ) ),
+		'bolsa'    => array( array( 'Tamanho', '45 x 30 x 12 cm' ), array( 'Material', 'Nylon 600 (estrutura) e 300 (estampa)' ), array( 'Gravação', 'Sublimação, colorido' ), array( 'Estampa', '100% personalizada' ) ),
+		'kitmochila' => array( array( 'Mochila saco 210D', '35 x 41 ou 40 x 35 cm' ), array( 'Camiseta', 'Algodão fio 30/1, lisa' ), array( 'Gola', 'Redonda' ), array( 'Tamanhos', 'Infantil e adulto, P ao GG' ) ),
+		'mochila'  => array( array( 'Tamanho', '46 x 30 cm' ), array( 'Material', 'Nylon 300' ), array( 'Gravação', '100% personalizada' ), array( 'Destaque', 'Super resistente' ) ),
+		'bolsinha' => array( array( 'Tamanho', '8 x 12 cm' ), array( 'Personalização', '100% personalizado' ), array( 'Pedido mínimo', '100 unidades' ) ),
+	);
+	if ( isset( $car[ $gp ] ) ) {
+		$cd = '';
+		foreach ( $car[ $gp ] as $t ) {
+			$cd .= '<div><b>' . esc_html( $t[0] ) . '</b><span>' . esc_html( $t[1] ) . '</span></div>';
+		}
+		$h = preg_replace( '#(<canvas id="cv"[^>]*></canvas>)#', '<div class="dcalp-w">$1<div class="dcalp-ch">' . $cd . '</div></div>', $h, 1 );
+		if ( 'camiseta' === $gp ) {
+			$h = str_replace( 'onde quiser.</p></div>', 'onde quiser.</p><div class="dcalp-car"><h3>Medidas (cm)</h3><table class="dcalp-med"><tr><th>Tamanho</th><th>P</th><th>M</th><th>G</th><th>GG</th><th>XGG</th></tr><tr><th>A</th><td>69</td><td>72</td><td>74</td><td>76</td><td>78</td></tr><tr><th>B</th><td>50</td><td>53</td><td>56</td><td>59</td><td>63</td></tr></table><small>A = altura (comprimento) · B = largura. Podem existir desvios de 5% em relação às medidas indicadas.</small></div></div>', $h );
+		}
+	}
+	if ( 'camiseta' === $gp ) { // quantidade por tamanho (P, M, G, GG, XGG), como na Ouro Moderno
+		$gr = '<div class="dcalp-tm"><b>Quantidade por tamanho</b><div>';
+		foreach ( array( 'P', 'M', 'G', 'GG', 'XGG' ) as $t ) {
+			$gr .= '<label>' . $t . '<input type="number" min="0" max="100000" value="' . ( 'M' === $t ? 5 : 0 ) . '" data-t="' . $t . '"></label>';
+		}
+		$gr .= '</div></div>';
+		$js = '<script>(function(){var q=document.getElementById("qt");if(!q){return;}var is=[].slice.call(document.querySelectorAll(".dcalp-tm input"));function s(){var n=0;is.forEach(function(i){n+=Math.max(0,parseInt(i.value,10)||0);});if(n>0){q.value=n;q.readOnly=true;if(q.oninput){q.oninput();}}else{q.readOnly=false;}}is.forEach(function(i){i.addEventListener("input",s);});window.dcTams=function(){var o={};is.forEach(function(i){o[i.getAttribute("data-t")]=Math.max(0,parseInt(i.value,10)||0);});return o;};setTimeout(s,50);setTimeout(function(){if(window.dcLg2){window.dcLg2();}},60);})();</script>';
+		// logo tambem nas costas (frente e costas): o logo escolhido e repetido no centro das costas e pode ser arrastado; da para desligar.
+		$bk = 'window.dcBk=function(){return !!S.logo2;};';
+		// a arte nao pode passar do tronco da camiseta (frente e costas): tamanho e posicao ficam dentro da area de estampa
+		$bk .= 'window.dcFit=function(){[[S.logo,215,405,300,750],[S.logo2,620,810,300,750]].forEach(function(a){var o=a[0];if(!o||!o.img){return;}var bw=a[2]-a[1],bh=a[4]-a[3],r=o.img.height/o.img.width;if(o.w>bw){o.w=bw;}if(o.w*r>bh){o.w=bh/r;}var h=o.w*r;o.x=Math.max(a[1]+o.w/2,Math.min(a[2]-o.w/2,o.x));o.y=Math.max(a[3]+h/2,Math.min(a[4]-h/2,o.y));});};';
+		// logo das costas escolhido a parte (mesmos logos da frente)
+		$bk .= 'window.dcLg2=function(){var l1=document.getElementById("lg"),l2=document.getElementById("lg2"),s2=document.getElementById("lgs2");if(l1&&l2&&C.logos){[].forEach.call(l1.children,function(b,i){var c=b.cloneNode(true);c.classList.remove("on");c.onclick=function(){var lg=C.logos[i];if(!lg){return;}if(c.classList.contains("on")){S.logo2=null;c.classList.remove("on");draw();return;}var im=new Image();im.onload=function(){S.logo2={img:im,x:S.logo2?S.logo2.x:731,y:S.logo2?S.logo2.y:330,w:+s2.value,auto:0};[].forEach.call(l2.children,function(x){x.classList.toggle("on",x===c);});draw();};im.src=lg.u;};l2.appendChild(c);});if(!l2.children.length){l2.style.display="none";}}if(s2){s2.oninput=function(){if(S.logo2){S.logo2.w=+s2.value;S.logo2.auto=0;}draw();};}};';
+		// Cor da camiseta com 15% menos intensidade (saturacao x0.85)
+		$bk .= 'window.dsat=function(h){var m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m){return h;}var n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,s=0,hh=0;if(d>0){s=d/(1-Math.abs(2*l-1));if(mx===r){hh=((g-b)/d+6)%6;}else if(mx===g){hh=(b-r)/d+2;}else{hh=(r-g)/d+4;}}s*=0.85;var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(hh%2-1)),mm=l-c/2,q=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(hh)%6];return "rgb("+Math.round((q[0]+mm)*255)+","+Math.round((q[1]+mm)*255)+","+Math.round((q[2]+mm)*255)+")";};';
+		// Instagram e telefone/WhatsApp: ficam logo abaixo do logo das costas (cor automatica pelo contraste com a camiseta)
+		$bk .= 'window.dcCt=function(c){var a=document.getElementById("dcig"),b=document.getElementById("dctl"),ls=[];if(a&&a.value.trim()){ls.push(a.value.trim());}if(b&&b.value.trim()){ls.push(b.value.trim());}if(!ls.length){return;}var o=(window.dcBk&&window.dcBk()&&S.logo2)?S.logo2:null,y=o?o.y+(o.img.height*o.w/o.img.width)/2+26:330;var x=o?o.x:731;c.save();c.font="700 26px Poppins,Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle=(lum(S.cc)>0.55)?"#111111":"#FFFFFF";ls.forEach(function(t,i){c.fillText(t,x,y+i*32);});c.restore();};';
+		$h  = str_replace( 'function draw(){', $bk . "\nfunction draw(){", $h );
+		$h  = str_replace( 'item(c,S.logo);linha(c);', 'if(window.dcFit){window.dcFit();}item(c,S.logo);if(window.dcBk&&window.dcBk()){item(c,S.logo2);}if(window.dcCt){window.dcCt(c);}linha(c);', $h );
+		$h  = str_replace( 'hit(S.logo,p)?S.logo:', 'hit(S.logo,p)?S.logo:(window.dcBk&&window.dcBk()&&hit(S.logo2,p))?S.logo2:', $h );
+		$h = str_replace( '<div class="bl"><h2>Fundo</h2>', '<div class="bl" style="display:none"><h2>Fundo</h2>', $h ); // camiseta nao tem fundo: so a cor do corpo
+		// checkbox das costas dentro do bloco Logo; bloco proprio "Telefone e Instagram" (campos padrao, como no mouse pad)
+		$h = str_replace( '<input type="range" id="lgs" min="40" max="520" value="260"></div>', '<input type="range" id="lgs" min="40" max="520" value="260"></div><p class="dcalp-sub">Costas</p><div class="op" id="lg2" style="margin:10px 0"></div><div class="lin"><span>Tamanho</span><input type="range" id="lgs2" min="40" max="520" value="260"></div>', $h );
+		$h = str_replace( '<h2>Logo</h2><div class="op" id="lg"', '<h2>Logo</h2><p class="dcalp-sub">Frente</p><div class="op" id="lg"', $h );
+		$h = str_replace( '<div class="bl" id="blun">', '<div class="bl" id="bltel"><h2>Telefone e Instagram</h2><div class="dcalp-ct"><input class="tx" id="dctl" type="text" maxlength="40" placeholder="WhatsApp (ex.: (15) 99999-9999)" oninput="if(window.draw){draw();}"><input class="tx" id="dcig" type="text" maxlength="40" placeholder="@suaempresa" oninput="if(window.draw){draw();}"></div><p class="dica" style="margin:8px 0 0">Saem impressos abaixo do logo das costas. Deixe em branco o que não quiser.</p></div>' . "\n" . '<div class="bl" id="blun">', $h );
+		$h  = str_replace( '<div class="q">', $gr . '<div class="q">', $h );
+		$h  = str_replace( "f.append('unidade'", "f.append('tams',window.dcTams?JSON.stringify(window.dcTams()):'');f.append('unidade'", $h );
+		$h  = str_replace( '</body>', $js . '</body>', $h );
+	}
+	if ( in_array( $gp, array( 'kit', 'bolsa', 'mochila', 'kitmochila' ), true ) ) { // kit, bolsa e mochila: Telefone e Instagram abaixo do logo (mesma sanfona da camiseta)
+		$ct = 'window.dcCt=function(c){var a=document.getElementById("dcig"),b=document.getElementById("dctl"),ls=[];if(a&&a.value.trim()){ls.push(a.value.trim());}if(b&&b.value.trim()){ls.push(b.value.trim());}if(!ls.length||!S.logo||!S.logo.img){return;}var o=S.logo,y=o.y+(o.img.height*o.w/o.img.width)/2+26;c.save();c.translate(o.x,o.y);c.rotate((C.rot||0)*Math.PI/180);c.translate(-o.x,-o.y);c.font="700 24px Poppins,Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle=(lum(S.cc)>0.55)?"#111111":"#FFFFFF";ls.forEach(function(t,i){c.fillText(t,o.x,y+i*30);});c.restore();};';
+		$h  = str_replace( 'function draw(){', $ct . "\nfunction draw(){", $h );
+		$h  = str_replace( 'item(c,S.logo);linha(c);', 'item(c,S.logo);if(window.dcCt){window.dcCt(c);}linha(c);', $h );
+		$h  = str_replace( '<div class="bl" id="blun">', '<div class="bl" id="bltel"><h2>Telefone e Instagram</h2><div class="dcalp-ct"><input class="tx" id="dctl" type="text" maxlength="40" placeholder="WhatsApp (ex.: (15) 99999-9999)" oninput="if(window.draw){draw();}"><input class="tx" id="dcig" type="text" maxlength="40" placeholder="@suaescola" oninput="if(window.draw){draw();}"></div><p class="dica" style="margin:8px 0 0">Saem impressos abaixo do logo. Deixe em branco o que não quiser.</p></div>' . "\n" . '<div class="bl" id="blun">', $h );
+	}
+	$cab = ! empty( $c['cab'] ) ? strtoupper( $c['cab'] ) : '#14110D';
+	$esc = function_exists( 'dcalt_escurece' ) ? dcalt_escurece( $cor, 0.82 ) : $cor;
+	$rgb = implode( ',', dcalp_rgb( $cor ) );
+	$par = array(
+		'#E6007E'        => $cor,
+		'%23E6007E'      => '%23' . ltrim( $cor, '#' ),
+		'#F0148C'        => dcalp_mix( $cor, 0.0 ),
+		'#FFF2FB'        => dcalp_mix( $cor, 0.92 ),
+		'#FFF3FA'        => dcalp_mix( $cor, 0.92 ),
+		'#F0D5E6'        => dcalp_mix( $cor, 0.7 ),
+		'#F6DDEC'        => dcalp_mix( $cor, 0.8 ),
+		'rgba(230,0,126' => 'rgba(' . $rgb,
+	);
+	$partes = preg_split( '#(<script\b.*?</script>)#is', $h, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $partes as $i => $p ) {
+		$js = ( 0 === stripos( $p, '<script' ) );
+		$m  = $par;
+		if ( ! $js ) {
+			$m['#FF00A8']   = $cor; // no JS o #FF00A8 e uma cor de tecido, nao do tema
+			$m['%23FF00A8'] = '%23' . ltrim( $cor, '#' );
+		}
+		$partes[ $i ] = strtr( $p, $m );
+	}
+	$h    = implode( '', $partes );
+	$logo = $L['logo'];
+	$nome = $L['nome'];
+	if ( 'ouro' === $k && empty( $L['escola'] ) ) { // sem escola: ali e o logo da escola, nunca o do Ouro Moderno
+		$logo = '';
+		$nome = 'Personalize seu produto';
+	}
+	$topo = '<div class="nvh-l">' . ( $logo ? '<a href="/"><img src="' . esc_url( wp_make_link_relative( $logo ) ) . '" alt="' . esc_attr( $nome ) . '"></a>' : '<b style="color:#fff">' . esc_html( $nome ) . '</b>' ) . '</div>';
+	$h    = preg_replace( '#<div class="nvh-l">.*?</div>#s', $topo, $h, 1 );
+	$h    = preg_replace( '#<svg class="nvh-d".*?</svg>#s', '', $h, 1 );
+	$css  = '<style id="dcalp">.nv h2[data-k=telefoneeinstagram]{--ic:url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23FF7800\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z\'/></svg>")}.dcalp-bk{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:#1B2433}.dcalp-ct{display:flex;gap:8px}.dcalp-ct input{flex:1;min-width:0}.dcalp-tm{margin:10px 0 4px}.dcalp-tm>b{font-size:13px;color:#475467}.dcalp-tm>div{display:flex;gap:8px;margin-top:6px}.dcalp-tm label{flex:1;font-size:12px;font-weight:700;text-align:center;color:#475467}.dcalp-tm input{display:block;width:100%;margin-top:3px;padding:8px 4px;text-align:center;border:2px solid ' . dcalp_mix( $cor, 0.7 ) . ';border-radius:10px;font:inherit;font-size:14px}.dcalp-w{position:relative}.dcalp-w canvas{display:block}.dcalp-ch{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:8px;pointer-events:none}.dcalp-ch div{flex:1;background:rgba(255,255,255,.88);border:1px solid #E3E6EE;border-radius:10px;padding:8px 12px;line-height:1.3}.dcalp-ch b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#6B7385;font-weight:700}.dcalp-ch span{display:block;font-size:14px;color:#1B2433;margin-top:2px}@media(max-width:700px){.dcalp-ch{flex-wrap:wrap}.dcalp-ch div{flex:1 1 45%}}.dcalp-car{margin:14px 0 0;padding:16px 20px;border:2px solid ' . $cor . ';border-radius:16px;background:#fff;text-align:left}.dcalp-car h3{margin:0 0 8px;font-size:15px;color:' . $cor . '}.dcalp-car ul{margin:0;padding:0;list-style:none}.dcalp-car li{padding:5px 0 5px 22px;position:relative;font-size:14px;border-top:1px solid ' . dcalp_mix( $cor, 0.85 ) . '}.dcalp-car li:first-child{border-top:0}.dcalp-med{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 6px}.dcalp-med th,.dcalp-med td{border:1px solid ' . dcalp_mix( $cor, 0.8 ) . ';padding:6px;text-align:center}.dcalp-med tr:first-child th{background:' . dcalp_mix( $cor, 0.92 ) . '}.dcalp-car small{color:#7A8296;font-size:12px}.dcalp-car li:before{content:"✓";position:absolute;left:0;color:' . $cor . ';font-weight:700}.nvh{background:linear-gradient(100deg,' . dcalt_escurece( $cab, 0.62 ) . ',' . $cab . ' 70%)!important;border-bottom:3px solid ' . $cor . '!important}.nvh:before,.nvh-g{display:none!important}.nv{background:linear-gradient(180deg,' . dcalp_mix( $cor, 0.92 ) . ' 0,#fff 420px)!important}.nv .bt.p{background:linear-gradient(90deg,' . $cor . ',' . $esc . ')!important}.nvh-l{margin-left:max(0px,calc(50% - 750px))!important}</style>';
+	if ( ! empty( $L['escola'] ) ) {
+		$vl = '/?lf=' . rawurlencode( $L['escola']['slug'] );
+		$h  = preg_replace( '#<a class="nvh-v" href="[^"]*">.*?</a>#s', '<a class="nvh-v" href="' . esc_url( $vl ) . '">&lsaquo; Voltar à loja</a>', $h, 1 );
+		$h  = str_replace( '<a href="/"><img src="' . esc_url( wp_make_link_relative( $logo ) ), '<a href="' . esc_url( $vl ) . '"><img src="' . esc_url( wp_make_link_relative( $logo ) ), $h );
+		$par = '<span class="dcalp-par">em parceria com <b>Ouro Moderno</b></span>';
+		$h  = preg_replace( '#(<a class="nvh-v"[^>]*>.*?</a>)#s', '$1' . $par, $h, 1 );
+		$css .= '<style>.dcalp-par{margin-left:auto;margin-right:20px;color:#fff;opacity:.85;font-size:13px;white-space:nowrap}.dcalp-par b{color:' . $cor . '}@media(max-width:700px){.dcalp-par{display:none}}</style>';
+	}
+	return str_replace( '</head>', $css . '</head>', $h );
+}
