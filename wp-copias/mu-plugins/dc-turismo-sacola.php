@@ -254,7 +254,7 @@ function dcts_config() {
 			$c['lx'] = 409; $c['ly'] = 555; $c['ls'] = 300; $c['sx'] = 409; $c['sy'] = 675; $c['ux'] = 409; $c['uy'] = 722; $c['uw'] = 420;
 			$c['kitx'] = array(
 				array( 'k' => 'sq', 'm' => $u26 . 'MASCARA-SQUEEZE2.png', 'x' => 771.25, 'y' => 556.75, 'w' => 119.17, 'h' => 132.17, 'modo' => 'cor', 'fit' => 0.92 ),
-				array( 'k' => 'bl', 'm' => $u26 . 'mascara-bloco11.png', 'x' => 613.58, 'y' => 800, 'w' => 150.58, 'h' => 87.92, 'modo' => 'esc', 'fit' => 0.85 ),
+				array( 'k' => 'bl', 'm' => $u26 . 'mascara-bloco11.png', 'x' => 613.58, 'y' => 800, 'w' => 150.58, 'h' => 87.92, 'modo' => 'esc', 'fit' => 0.85, 'rot' => 2 ),
 			);
 		}
 		if ( 'mochila' === $gk ) { // mochila saco; com ?combo=1 vira o KIT MOCHILA SACO NYLON + CAMISETA EM ALGODAO (camiseta tingida, logo no peito, tamanhos)
@@ -890,7 +890,7 @@ if(C.prod==='caneca'){/* Subtrair 7 do Corel (opacidade 93%): foto menos o inver
  if(C.kitx&&((S.logo&&S.logo.img)||S.kxl)){(function(){var KX=window._kx=window._kx||[];C.kitx.forEach(function(E,i){if(!KX[i]){if(!E._l){E._l=1;var im=new Image();im.onload=function(){KX[i]=im;draw();};im.src=E.m;}return;}
   var L=S.kxl?S.kxl[E.k]:(S.logo&&S.logo.img);if(!L){return;}
   if(E.lk!==L){E.lk=L;E.lum=.5;try{var c1=document.createElement('canvas');c1.width=c1.height=48;var g1=c1.getContext('2d');g1.drawImage(L,0,0,48,48);var d1=g1.getImageData(0,0,48,48).data,s1=0,n1=0;for(var j=0;j<d1.length;j+=4){if(d1[j+3]>100){s1+=.299*d1[j]+.587*d1[j+1]+.114*d1[j+2];n1++;}}if(n1){E.lum=s1/n1/255;}}catch(e){}}
-  var w=Math.round(E.w),h=Math.round(E.h),o2=document.createElement('canvas');o2.width=w;o2.height=h;var g=o2.getContext('2d');g.imageSmoothingQuality='high';var lw=L.naturalWidth||L.width,lh=L.naturalHeight||L.height,r=Math.min(w*E.fit/lw,h*E.fit/lh);g.drawImage(L,(w-lw*r)/2,(h-lh*r)/2,lw*r,lh*r);
+  var w=Math.round(E.w),h=Math.round(E.h),o2=document.createElement('canvas');o2.width=w;o2.height=h;var g=o2.getContext('2d');g.imageSmoothingQuality='high';var lw=L.naturalWidth||L.width,lh=L.naturalHeight||L.height,r=Math.min(w*E.fit/lw,h*E.fit/lh);g.save();g.translate(w/2,h/2);g.rotate((E.rot||0)*Math.PI/180);g.drawImage(L,-lw*r/2,-lh*r/2,lw*r,lh*r);g.restore();
   var tom=(E.modo!=='esc'&&E.lum>.72)?'#0B2A5B':((E.modo==='esc'&&E.lum<.22)?'#F2F4F8':'');if(tom){g.globalCompositeOperation='source-in';g.fillStyle=tom;g.fillRect(0,0,w,h);}
   g.globalCompositeOperation='destination-in';g.drawImage(KX[i],0,0,w,h);ctx.save();if(E.modo==='esc'){ctx.globalAlpha=.95;}else{ctx.globalCompositeOperation='multiply';}ctx.drawImage(o2,E.x,E.y);ctx.restore();});})();}
  if(window.dcSelTxt){window.dcSelTxt();}
