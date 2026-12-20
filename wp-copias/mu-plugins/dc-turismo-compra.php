@@ -80,8 +80,8 @@ function dctc_ajax() {
 	$tecido = isset( $_POST['tecido'] ) && 'nylon' === $_POST['tecido'] ? 'nylon' : 'oxford'; // phpcs:ignore
 	$qtd    = isset( $_POST['qtd'] ) ? absint( $_POST['qtd'] ) : 0; // phpcs:ignore
 	$uni    = isset( $_POST['unidade'] ) ? sanitize_text_field( wp_unslash( $_POST['unidade'] ) ) : ''; // phpcs:ignore
-	$sku    = 'mochila' === $prod && isset( $_POST['sku'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['sku'] ) ) : ''; // phpcs:ignore
-	$cor    = 'mochila' === $prod && isset( $_POST['cor'] ) ? sanitize_text_field( wp_unslash( $_POST['cor'] ) ) : ''; // phpcs:ignore
+	$sku    = in_array( $prod, array( 'mochila', 'camiseta' ), true ) && isset( $_POST['sku'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['sku'] ) ) : ''; // phpcs:ignore
+	$cor    = in_array( $prod, array( 'mochila', 'camiseta' ), true ) && isset( $_POST['cor'] ) ? sanitize_text_field( wp_unslash( $_POST['cor'] ) ) : ''; // phpcs:ignore
 	$corc   = 'mochila' === $prod && isset( $_POST['corc'] ) && preg_match( '/^#[0-9A-Fa-f]{6}$/', (string) wp_unslash( $_POST['corc'] ) ) ? strtoupper( (string) wp_unslash( $_POST['corc'] ) ) : ''; // phpcs:ignore
 	$cam    = 'mochila' === $prod && ! empty( $_POST['cam'] ) && '1' === (string) $_POST['cam'] ? 1 : 0; // phpcs:ignore
 	$pnome  = '';
@@ -95,6 +95,16 @@ function dctc_ajax() {
 						$forn = $cq['f'];
 					}
 				}
+			}
+		}
+		if ( '' === $pnome ) {
+			$sku = '';
+		}
+	}
+	if ( 'camiseta' === $prod && '' !== $sku && function_exists( 'dcts_camiseta_prods' ) ) {
+		foreach ( dcts_camiseta_prods() as $q ) {
+			if ( $q['sku'] === $sku ) {
+				$pnome = $q['nome'];
 			}
 		}
 		if ( '' === $pnome ) {
@@ -230,7 +240,7 @@ add_filter(
 				$data[] = array( 'key' => 'Camiseta', 'value' => esc_html( 'incluída' . ( ! empty( $it['dcts']['corc'] ) ? ' - cor ' . $it['dcts']['corc'] : '' ) ) );
 			}
 			if ( ! empty( $it['dcts']['cor'] ) ) {
-				$data[] = array( 'key' => 'Cor da mochila', 'value' => esc_html( $it['dcts']['cor'] ) );
+				$data[] = array( 'key' => 'camiseta' === $it['dcts']['prod'] ? 'Cor da camiseta' : 'Cor da mochila', 'value' => esc_html( $it['dcts']['cor'] ) );
 			}
 			if ( ! in_array( $it['dcts']['prod'], array( 'camiseta', 'caneca', 'kit', 'pasta', 'bolsa', 'mochila' ), true ) ) {
 				$data[] = array( 'key' => 'Tecido', 'value' => 'nylon' === $it['dcts']['tecido'] ? 'Nylon 300' : 'Oxford' );
@@ -279,7 +289,7 @@ add_action(
 				$item->add_meta_data( 'Camiseta', 'incluída' . ( ! empty( $values['dcts']['corc'] ) ? ' - cor ' . $values['dcts']['corc'] : '' ) );
 			}
 			if ( ! empty( $values['dcts']['cor'] ) ) {
-				$item->add_meta_data( 'Cor da mochila', $values['dcts']['cor'] );
+				$item->add_meta_data( 'camiseta' === $values['dcts']['prod'] ? 'Cor da camiseta' : 'Cor da mochila', $values['dcts']['cor'] );
 			}
 			if ( ! in_array( $values['dcts']['prod'], array( 'camiseta', 'caneca', 'kit', 'pasta', 'bolsa', 'mochila' ), true ) ) {
 				$item->add_meta_data( 'Tecido', 'nylon' === $values['dcts']['tecido'] ? 'Nylon 300' : 'Oxford' );
