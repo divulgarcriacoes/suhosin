@@ -539,7 +539,7 @@ function dcts_mochila_prods( $combo = false ) {
 }
 
 /* Camiseta: modelos Spot (30500-30515). Cada modelo junta o colorido e o branco (WH). Cores = as que tem estoque (tabela do sync Spot); preco e minimo = produto ARTE-CAMISETA. */
-function dcts_camiseta_prods() {
+function dcts_camiseta_prods_old() {
 	static $rr = null;
 	if ( null !== $rr ) {
 		return $rr;
@@ -614,6 +614,105 @@ function dcts_camiseta_prods() {
 			continue;
 		}
 		$rr[] = array( 'sku' => $m[0], 'nome' => $m[2] . ' · ' . $m[3] . ' · ' . $m[4] . ' · ' . $m[5], 'img' => $img, 'est' => array_sum( array_column( $cores, 'st' ) ), 'min' => $min, 'p1' => $p1, 'bag1' => $p1, 'cam1' => 0, 'precos' => $esc, 'precosC' => $esc, 'cores' => $cores, 'ficha' => array( explode( ',', $m[5] )[0] . ', ' . $m[4], 'Unissex' === $m[3] ? 'Unissex, corte regular' : 'Feminina, corte cinturado', 'Ribana com fita de reforço', 'Unissex' === $m[3] ? 'P ao XGG' : 'P ao GG' ) );
+	}
+	return $rr;
+}
+
+/* Camiseta: 16 produtos Spot (30500-30515), cada um com o proprio preco (motor de precos do site, no pedido minimo) e as cores com estoque (tabela do sync Spot). */
+function dcts_camiseta_prods() {
+	static $rr = null;
+	if ( null !== $rr ) {
+		return $rr;
+	}
+	$rr = array();
+	if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+		return $rr;
+	}
+	$pad = array( 1 => 0.0, 2 => 0.1, 5 => 0.145, 7 => 0.1707, 10 => 0.1955, 20 => 0.2197 );
+	$hx  = array( '102' => '#E5007D', '103' => '#111111', '104' => '#1F3A78', '105' => '#FF0000', '106' => '#FFFFFF', '108' => '#FFE033', '109' => '#4CA83C', '112' => '#EE82AE', '113' => '#9A9A9A', '114' => '#3A52A4', '115' => '#7A1B14', '119' => '#BBDD00', '128' => '#F29A1F', '132' => '#7B1C8F', '148' => '#F0E868', '149' => '#4E7A2E', '154' => '#1A8FA8', '164' => '#8FAAC4', '168' => '#F6AE92', '183' => '#B5B5B5', '196' => '#F0F0F0' );
+	$mods = array(
+		array( '30500', 'Pitanga', 'Unissex', '170 g/m²', '100% algodão, fio 30/1 penteado' ),
+		array( '30501', 'Pitanga WH (branca)', 'Unissex', '170 g/m²', '100% algodão, fio 30/1 penteado' ),
+		array( '30502', 'Pitanga Women', 'Feminina', '170 g/m²', '100% algodão, fio 30/1 penteado' ),
+		array( '30503', 'Pitanga Women WH (branca)', 'Feminina', '170 g/m²', '100% algodão, fio 30/1 penteado' ),
+		array( '30504', 'Papaya', 'Unissex', '165 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30505', 'Papaya WH (branca)', 'Unissex', '165 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30506', 'Papaya Women', 'Feminina', '165 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30507', 'Papaya Women WH (branca)', 'Feminina', '165 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30508', 'Goiaba', 'Unissex', '135 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30509', 'Goiaba WH (branca)', 'Unissex', '135 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30510', 'Goiaba Women', 'Feminina', '135 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30511', 'Goiaba Women WH (branca)', 'Feminina', '135 g/m²', '100% algodão, fio 30/1 misto' ),
+		array( '30512', 'Amora', 'Unissex', '135 g/m²', '100% poliéster fiado, fio 30/1' ),
+		array( '30513', 'Amora WH (branca)', 'Unissex', '135 g/m²', '100% poliéster fiado, fio 30/1' ),
+		array( '30514', 'Amora Women', 'Feminina', '135 g/m²', '100% poliéster fiado, fio 30/1' ),
+		array( '30515', 'Amora Women WH (branca)', 'Feminina', '135 g/m²', '100% poliéster fiado, fio 30/1' ),
+	);
+	foreach ( $mods as $m ) {
+		$id = (int) wc_get_product_id_by_sku( $m[0] );
+		$p  = $id ? wc_get_product( $id ) : null;
+		if ( ! $p ) {
+			continue;
+		}
+		$min = class_exists( 'DC_Min_Order_Qty' ) ? (int) DC_Min_Order_Qty::min_qty_for_product( $id ) : 0;
+		$min = $min > 0 ? $min : 1;
+		$p1  = function_exists( 'dcom_vitrine_preco_1a_linha' ) ? (float) dcom_vitrine_preco_1a_linha( $id ) : 0.0;
+		if ( $p1 <= 0 && function_exists( 'dcprice_calculate_for_product' ) ) { // preco proprio de cada camiseta (custo Spot + gravacao), no pedido minimo
+			$cc = dcprice_calculate_for_product( $id, $min );
+			if ( is_array( $cc ) && ! empty( $cc['unit_price'] ) ) {
+				$p1 = (float) $cc['unit_price'];
+			}
+		}
+		if ( $p1 <= 0 ) {
+			$p1 = (float) $p->get_price();
+		}
+		if ( $p1 <= 0 ) {
+			continue;
+		}
+		$cv = function_exists( 'dcprice_discount_curve' ) ? (array) dcprice_discount_curve( $id ) : $pad;
+		if ( ! isset( $cv[1] ) ) {
+			$cv = $pad;
+		}
+		$d1  = (float) $cv[1];
+		$esc = array();
+		foreach ( $cv as $q => $d ) {
+			$esc[ (int) $q * $min ] = round( $p1 * ( 1 - (float) $d ) / ( 1 - $d1 ), 2 );
+		}
+		$raw   = get_post_meta( $id, '_dc_color_stock_table', true );
+		$rows  = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		$cores = array();
+		if ( is_array( $rows ) ) {
+			foreach ( $rows as $x ) {
+				$lb = isset( $x['label'] ) ? (string) $x['label'] : '';
+				$lb = preg_replace_callback( '/u00([0-9a-f]{2})/i', function ( $mm ) { // acento gravado sem a barra (u00e3 = ã)
+					return html_entity_decode( '&#' . hexdec( $mm[1] ) . ';', ENT_QUOTES, 'UTF-8' );
+				}, $lb );
+				$st = (int) ( $x['stock'] ?? 0 );
+				if ( '' === $lb || $st < $min ) { // so o que da para comprar: estoque da cor >= pedido minimo
+					continue;
+				}
+				$cod     = isset( $x['sku'] ) && false !== strrchr( (string) $x['sku'], '-' ) ? substr( strrchr( (string) $x['sku'], '-' ), 1 ) : '';
+				$cores[] = array( 'n' => $lb . ( $cod ? ' · ' . $cod : '' ), 'h' => isset( $hx[ $cod ] ) ? $hx[ $cod ] : dcts_cor_hex( $lb ), 'st' => $st );
+			}
+		}
+		if ( ! $cores ) {
+			continue;
+		}
+		$img = $p->get_image_id() ? (string) wp_get_attachment_image_url( $p->get_image_id(), 'thumbnail' ) : '';
+		$rr[] = array(
+			'sku'    => $m[0],
+			'nome'   => $m[1] . ' · ' . $m[2] . ' · ' . $m[3] . ' · ' . $m[4],
+			'img'    => $img,
+			'est'    => array_sum( array_column( $cores, 'st' ) ),
+			'min'    => $min,
+			'p1'     => round( $p1, 2 ),
+			'bag1'   => round( $p1, 2 ),
+			'cam1'   => 0,
+			'precos' => $esc,
+			'precosC' => $esc,
+			'cores'  => $cores,
+			'ficha'  => array( explode( ',', $m[4] )[0] . ', ' . $m[3], 'Unissex' === $m[2] ? 'Unissex, corte regular' : 'Feminina, corte cinturado', 'Ribana com fita de reforço', 'Unissex' === $m[2] ? 'P ao XGG' : 'P ao GG' ),
+		);
 	}
 	return $rr;
 }
@@ -794,6 +893,7 @@ if(C.prod==='caneca'){/* Subtrair 7 do Corel (opacidade 93%): foto menos o inver
   var w=Math.round(E.w),h=Math.round(E.h),o2=document.createElement('canvas');o2.width=w;o2.height=h;var g=o2.getContext('2d');g.imageSmoothingQuality='high';var lw=L.naturalWidth||L.width,lh=L.naturalHeight||L.height,r=Math.min(w*E.fit/lw,h*E.fit/lh);g.drawImage(L,(w-lw*r)/2,(h-lh*r)/2,lw*r,lh*r);
   var tom=(E.modo!=='esc'&&E.lum>.72)?'#0B2A5B':((E.modo==='esc'&&E.lum<.22)?'#F2F4F8':'');if(tom){g.globalCompositeOperation='source-in';g.fillStyle=tom;g.fillRect(0,0,w,h);}
   g.globalCompositeOperation='destination-in';g.drawImage(KX[i],0,0,w,h);ctx.save();if(E.modo==='esc'){ctx.globalAlpha=.95;}else{ctx.globalCompositeOperation='multiply';}ctx.drawImage(o2,E.x,E.y);ctx.restore();});})();}
+ if(window.dcSelTxt){window.dcSelTxt();}
 }
 /* ---- controles ---- */
 var CORES=['#FFFFFF','#F1E6D2','#111111','#1F3A6E','#C62828','#FF00A8','#2E7D32','#F5B400','#00A3E0'];
@@ -852,7 +952,7 @@ C.prods.forEach(function(P,i){var b=document.createElement('button');b.type='but
 if(C.cam&&camOp){[['S\u00f3 a mochila',false],['Mochila + camiseta',true]].forEach(function(o){var b=document.createElement('button');b.type='button';b.setAttribute('data-on',o[1]?'1':'0');b.style.cssText='text-align:left;border:2px solid #E3E6EE;background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:#1B2433;font-size:13px;line-height:1.3';b.innerHTML='<b>'+o[0]+'</b>'+(o[1]?'<br><small style="color:#5B6478">'+C.cam.nome+' \u00b7 a partir de '+brl(C.cam.p)+'/un (acima de '+C.cam.q+' un)</small>':'');b.onclick=function(){on=o[1];[].forEach.call(camOp.children,function(x){var s=x===b;x.style.borderColor=s?'#0B2A5B':'#E3E6EE';x.style.background=s?'#EAF0FA':'#fff';});refresh();};camOp.appendChild(b);});camOp.children[0].style.borderColor='#0B2A5B';camOp.children[0].style.background='#EAF0FA';}
 if(C.prods.length<2&&!C.combo){var bp=blk('pdl');if(bp){bp.style.display='none';}}
 if(C.combo&&C.tams){var q0=document.querySelector('.q');if(q0&&q0.parentNode){var gd=document.createElement('div');gd.id='tmk';gd.style.cssText='margin:0 0 12px';var mk=function(tt,arr){return '<b style="display:block;margin:8px 0 4px;font-size:13px">'+tt+'</b><div style="display:flex;flex-wrap:wrap;gap:8px">'+arr.map(function(tp){var t=tp[0],lb=tp[1];return '<label style="display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;gap:4px">'+lb+'<input type="number" min="0" max="100000" value="0" data-t="'+t+'" style="width:64px;padding:6px;border:2px solid #E3E6EE;border-radius:8px;font:inherit;text-align:center"></label>';}).join('')+'</div>';};gd.innerHTML='<b>Quantidade por tamanho</b><div id=tmst style=margin:6px 0;padding:8px 12px;border-radius:10px;background:#FEF3F2;color:#B42318;font-size:13px>Faltam <b>'+(C.min||10)+'</b> camisetas para o mínimo de '+(C.min||10)+'. Escolhidas: <b>0</b>.</div>'+mk('Infantil',[['IP','P'],['IM','M'],['IG','G'],['IGG','GG']])+mk('Adulto',[['P','P'],['M','M'],['G','G'],['GG','GG']])+'<table border=1 cellpadding=4 style=font-size:12px;border-collapse:collapse;margin-top:10px;width:100%><caption style=text-align:left;font-weight:700;padding-bottom:4px>Medidas da camiseta (cm)</caption><tr><th>Tamanho<th>Largura<th>Altura<th>Idade</tr><tr><td>Infantil P<td>31<td>47<td>2 a 4 anos</tr><tr><td>Infantil M<td>33<td>49<td>4 a 6 anos</tr><tr><td>Infantil G<td>35<td>52<td>6 a 8 anos</tr><tr><td>Infantil GG<td>36<td>54<td>8 a 12 anos</tr><tr><td>Adulto P<td>50<td>69<td>-</tr><tr><td>Adulto M<td>53<td>72<td>-</tr><tr><td>Adulto G<td>56<td>74<td>-</tr><tr><td>Adulto GG<td>59<td>76<td>-</tr></table><small style=color:#5B6478>Podem existir desvios de 5% em relação às medidas indicadas.</small>';q0.parentNode.insertBefore(gd,q0);var is=[].slice.call(gd.querySelectorAll('input'));var sm=function(){var n=0;is.forEach(function(i){n+=Math.max(0,parseInt(i.value,10)||0);});window.dcTamSt();preco();ped();};qt.addEventListener('input',function(){window.dcTamSt();});qt.addEventListener('change',function(){window.dcTamSt();});window.dcTamSt=function(){var n=0;is.forEach(function(i){n+=Math.max(0,parseInt(i.value,10)||0);});var st=document.getElementById('tmst'),m0=C.min||10,tb=C.precos[S.tec]||{},al=window.dcAlvo||0,f=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});};qt.readOnly=true;qt.value=n>0?Math.max(n,m0):m0;if(al&&n>=al){window.dcAlvo=0;al=0;}if(st){if(al&&n<al){st.innerHTML='Faltam <b>'+(al-n)+'</b> camiseta'+((al-n)>1?'s':'')+' para as '+al+' un'+(tb[al]?' (kit a '+f(tb[al])+' cada)':'')+'. Escolhidas: <b>'+n+'</b>.';st.style.background='#FEF3F2';st.style.color='#B42318';}else if(n<m0){st.innerHTML='Faltam <b>'+(m0-n)+'</b> camiseta'+((m0-n)>1?'s':'')+' para o mínimo de '+m0+'. Escolhidas: <b>'+n+'</b>.';st.style.background='#FEF3F2';st.style.color='#B42318';}else{st.innerHTML='<b>'+n+'</b> camisetas escolhidas. O valor do kit se ajusta sozinho pela quantidade.';st.style.background='#ECFDF3';st.style.color='#1B7F3A';}}return n;};is.forEach(function(i){i.addEventListener('input',sm);});window.dcTamsK=function(){var o={};is.forEach(function(i){o[i.getAttribute('data-t')]=Math.max(0,parseInt(i.value,10)||0);});return o;};}}
-window.dcCorNome=function(){var P=C.prods[C.pSel||0],r='';P.cores.forEach(function(c){if(!r&&c.h===S.cc){r=c.n;}});if(P.livre){r=String(S.cc||'').toUpperCase()+(C.combo?'':' / cordão '+String(S.ca||'').toUpperCase());}return r;};pick(C.pSel||0);})();}
+window.dcCorNome=function(){var P=C.prods[C.pSel||0],r='';P.cores.forEach(function(c){if(!r&&c.h===S.cc){r=c.n;}});if(P.livre){r=String(S.cc||'').toUpperCase()+(C.combo?'':' / cordão '+String(S.ca||'').toUpperCase());}return r;};window.dcSelTxt=function(){var P=C.prods&&C.prods[C.pSel||0];if(!P||C.prod!=='camiseta'){return;}var e=document.getElementById('dcsel');if(!e){var d=document.querySelector('.dica');if(!d){return;}e=document.createElement('div');e.id='dcsel';e.style.cssText='margin:12px 4px 0;padding:10px 14px;border-radius:12px;background:#EAF0FA;border:2px solid #0B2A5B;color:#0B2A5B;font-size:14px;line-height:1.45';d.parentNode.insertBefore(e,d);}var nm=window.dcCorNome?window.dcCorNome():'';e.innerHTML='<b>Modelo escolhido:</b> '+P.nome+' <small>(SKU '+P.sku+')</small><br><b>Cor:</b> '+(nm||'\u2014')+' <span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid #999;background:'+(S.cc||'#fff')+'"></span>';};pick(C.pSel||0);})();}
 document.getElementById('pd').addEventListener('click',function(e){e.preventDefault();if(C.combo&&window.dcTamSt){var ns=window.dcTamSt(),qq=+document.getElementById('qt').value||0;if(ns<(C.min||10)){alert('Escolha pelo menos '+(C.min||10)+' camisetas nos tamanhos. Escolhidas: '+ns+'.');return;}}var bt=this,q=Math.max(C.min||1,+document.getElementById('qt').value||1);if(bt.getAttribute('data-ocup')){return;}bt.setAttribute('data-ocup','1');var tx0=bt.textContent;bt.textContent='Enviando a arte...';draw();var f=new FormData();f.append('action','dcts_comprar');f.append('prod',C.pasta?'pasta':C.prod);f.append('tecido',S.tec);f.append('qtd',q);f.append('unidade',S.uni?S.uni.nome:'');f.append('sku',C.sku||'');f.append('cor',window.dcCorNome?window.dcCorNome():'');f.append('tams',C.combo&&window.dcTamsK?JSON.stringify(window.dcTamsK()):'');f.append('cam',C.camOn?'1':'0');f.append('corc',C.camOn?String(S.c2||'').toUpperCase():'');f.append('arte',cv.toDataURL('image/jpeg',0.9));
  var pg=document.getElementById('pgb');if(!pg){pg=document.createElement('div');pg.id='pgb';pg.style.cssText='height:10px;border-radius:99px;background:#F6DDEC;margin:12px 0 0;overflow:hidden';pg.innerHTML='<div style="height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#F0148C,#E6007E);transition:width .35s ease"></div><small style="display:block;margin-top:8px;color:#5B6478;text-align:center"></small>';pg.style.height='auto';pg.firstChild.style.height='10px';bt.parentNode.appendChild(pg);}
  var bar=pg.firstChild,tg=pg.lastChild,cr=null;function sp(p,t){bar.style.width=p+'%';tg.textContent=t;}
