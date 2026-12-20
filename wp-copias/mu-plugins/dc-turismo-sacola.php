@@ -236,8 +236,8 @@ function dcts_config() {
 			$c['tampa']  = array( 'm' => '/wp-content/uploads/2026/12/mascara-tampa.png', 'x' => 785, 'y' => 357, 'w' => 94, 'h' => 87 );
 			$c['lx'] = 409; $c['ly'] = 555; $c['ls'] = 300; $c['sx'] = 409; $c['sy'] = 675; $c['ux'] = 409; $c['uy'] = 722; $c['uw'] = 420;
 			$c['kitx'] = array(
-				array( 'm' => $u26 . 'MASCARA-SQUEEZE2.png', 'x' => 771.25, 'y' => 556.75, 'w' => 119.17, 'h' => 132.17, 'modo' => 'cor', 'fit' => 0.92 ),
-				array( 'm' => $u26 . 'mascara-bloco11.png', 'x' => 613.58, 'y' => 800, 'w' => 150.58, 'h' => 87.92, 'modo' => 'esc', 'fit' => 0.85 ),
+				array( 'k' => 'sq', 'm' => $u26 . 'MASCARA-SQUEEZE2.png', 'x' => 771.25, 'y' => 556.75, 'w' => 119.17, 'h' => 132.17, 'modo' => 'cor', 'fit' => 0.92 ),
+				array( 'k' => 'bl', 'm' => $u26 . 'mascara-bloco11.png', 'x' => 613.58, 'y' => 800, 'w' => 150.58, 'h' => 87.92, 'modo' => 'esc', 'fit' => 0.85 ),
 			);
 		}
 		if ( 'mochila' === $gk ) { // mochila saco; com ?combo=1 vira o KIT MOCHILA SACO NYLON + CAMISETA EM ALGODAO (camiseta tingida, logo no peito, tamanhos)
@@ -691,7 +691,8 @@ if(C.prod==='caneca'){/* Subtrair 7 do Corel (opacidade 93%): foto menos o inver
   for(i=0;i<d.length;i+=4){if(md[i+3]>128){hs.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);}}hs.sort(function(a,b){return a-b;});var p95=Math.max(40,hs[Math.floor(hs.length*.95)]||40),m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(S.ca);if(!m){return;}var tr=parseInt(m[1],16),tg=parseInt(m[2],16),tb=parseInt(m[3],16);if(String(S.ca).toUpperCase()==='#111111'){tr=tg=tb=Math.round(17+(255-17)*0.15);}/* preto da tampa 15% mais suave */
   for(i=0;i<d.length;i+=4){var a=md[i+3]/255;if(a<=0){d[i+3]=0;continue;}var L=.299*d[i]+.587*d[i+1]+.114*d[i+2],f=.5+.5*Math.min(1,L/p95);d[i]=Math.max(10*f,tr*f);d[i+1]=Math.max(10*f,tg*f);d[i+2]=Math.max(10*f,tb*f);d[i+3]=Math.round(255*a);}
   pg.putImageData(pd,0,0);ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(pc,T.x,T.y);ctx.restore();})();}
- if(C.kitx&&S.logo&&S.logo.img){(function(){var KX=window._kx=window._kx||[],L=S.logo.img;C.kitx.forEach(function(E,i){if(!KX[i]){if(!E._l){E._l=1;var im=new Image();im.onload=function(){KX[i]=im;draw();};im.src=E.m;}return;}
+ if(C.kitx&&((S.logo&&S.logo.img)||S.kxl)){(function(){var KX=window._kx=window._kx||[];C.kitx.forEach(function(E,i){if(!KX[i]){if(!E._l){E._l=1;var im=new Image();im.onload=function(){KX[i]=im;draw();};im.src=E.m;}return;}
+  var L=(S.kxl&&S.kxl[E.k])||(S.logo&&S.logo.img);if(!L){return;}
   if(E.lk!==L){E.lk=L;E.lum=.5;try{var c1=document.createElement('canvas');c1.width=c1.height=48;var g1=c1.getContext('2d');g1.drawImage(L,0,0,48,48);var d1=g1.getImageData(0,0,48,48).data,s1=0,n1=0;for(var j=0;j<d1.length;j+=4){if(d1[j+3]>100){s1+=.299*d1[j]+.587*d1[j+1]+.114*d1[j+2];n1++;}}if(n1){E.lum=s1/n1/255;}}catch(e){}}
   var w=Math.round(E.w),h=Math.round(E.h),o2=document.createElement('canvas');o2.width=w;o2.height=h;var g=o2.getContext('2d');g.imageSmoothingQuality='high';var lw=L.naturalWidth||L.width,lh=L.naturalHeight||L.height,r=Math.min(w*E.fit/lw,h*E.fit/lh);g.drawImage(L,(w-lw*r)/2,(h-lh*r)/2,lw*r,lh*r);
   var tom=(E.modo!=='esc'&&E.lum>.72)?'#0B2A5B':((E.modo==='esc'&&E.lum<.22)?'#F2F4F8':'');if(tom){g.globalCompositeOperation='source-in';g.fillStyle=tom;g.fillRect(0,0,w,h);}
@@ -722,6 +723,10 @@ var lg=document.getElementById('lg');
  b.onclick=function(){L(l.u,function(im){if(!im){return;}S.logo={img:im,x:S.logo?S.logo.x:C.lx,y:S.logo?S.logo.y:C.ly,w:+document.getElementById('lgs').value};[].forEach.call(lg.querySelectorAll('.th'),function(x){x.classList.toggle('on',x===b);});draw();});};lg.appendChild(b);});
 if(!(C.logos||[]).length){lg.style.display='none';}
 if(C.ls){document.getElementById('lgs').value=C.ls;}
+if(C.kitx&&(C.logos||[]).length){(function(){var PC='pasta',SEL={pasta:-1,sq:-1,bl:-1},nm={pasta:'Pasta',sq:'Garrafa',bl:'Bloco'},bar=document.createElement('div'),st=document.createElement('style');st.textContent='.kxt{display:flex;gap:8px;margin:0 0 10px}.kxt button{border:2px solid #E1E4EA;background:#fff;color:#344054;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer}.kxt button.on{background:#0B2A5B;color:#fff;border-color:#0B2A5B}';document.head.appendChild(st);bar.className='kxt';S.kxl={};
+ ['pasta','sq','bl'].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=nm[k];if(k==='pasta'){b.className='on';}b.onclick=function(){PC=k;[].forEach.call(bar.children,function(x){x.classList.toggle('on',x===b);});mark();};bar.appendChild(b);});
+ lg.parentNode.insertBefore(bar,lg);function mark(){[].forEach.call(lg.children,function(x,i){x.classList.toggle('on',i===SEL[PC]);});}
+ lg.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.th'):null;if(!b||b.parentNode!==lg){return;}var i=[].indexOf.call(lg.children,b),k=PC;if(k==='pasta'){SEL.pasta=i;return;}e.stopImmediatePropagation();e.preventDefault();var l=C.logos[i];if(!l){return;}if(SEL[k]===i){SEL[k]=-1;S.kxl[k]=null;mark();draw();return;}SEL[k]=i;L(l.u,function(im){if(im&&PC===k){S.kxl[k]=im;mark();draw();}else if(im){S.kxl[k]=im;draw();}});mark();},true);})();}
 document.getElementById('lgs').oninput=function(){if(S.logo){S.logo.w=+this.value;draw();}};
 if(C.cor2){var pls2=document.getElementById('pls2'),pl2=document.getElementById('pl2');pls2.value=100;var ar1=C.ar[1],c2c=function(im){S.lg2={img:im,x:S.lg2?S.lg2.x:ar1.cx,y:S.lg2?S.lg2.y:ar1.cy,w:+pls2.value};draw();};document.getElementById('pl2f').onchange=function(e){file(e,c2c);};pls2.oninput=function(){if(S.lg2){S.lg2.w=+this.value;draw();}};(C.logos||[]).forEach(function(l){var b=document.createElement('button');b.type='button';b.className='th ths';b.title=l.n;b.style.backgroundImage='url('+l.u+')';if(l.k==='branco'||l.k==='vb'){b.style.backgroundColor='#8A90A0';}if(l.k==='ce'||l.k==='ve'){b.style.backgroundColor='#2B3345';}b.onclick=function(){L(l.u,function(im){if(im){c2c(im);[].forEach.call(pl2.querySelectorAll('.th'),function(x){x.classList.toggle('on',x===b);});}});};pl2.appendChild(b);});if(!(C.logos||[]).length){pl2.style.display='none';}}
 document.getElementById('ses').oninput=function(){if(S.selo){S.selo.w=+this.value;draw();}};
