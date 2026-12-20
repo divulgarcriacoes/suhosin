@@ -36,7 +36,7 @@ function dcpers_itens() {
 	return array(
 		array( 'Kit escolar', 'Pasta em nylon, squeeze 500 ml e bloco com post-it', '/wp-content/uploads/2026/11/Kit-promocional-TECH-em-estudio-clean.jpg', '/personalize-novo/?prod=kit', 'Montar o meu kit' ),
 		array( 'Bolsa escolar', 'Bolsa com o logo e as cores da escola', '/wp-content/uploads/2026/11/pastabolsa.jpg', '/personalize-novo/?prod=bolsa', 'Montar a minha bolsa' ),
-		array( 'Mochila saco', 'Mochila saco em nylon 300 com a arte da escola', '/wp-content/uploads/2026/11/mochila-saco-1.jpg', '/personalize-novo/?prod=mochila', 'Montar a minha mochila' ),
+		array( 'Mochila saco', 'Mochila saco em nylon 300 com a arte da escola', '/wp-content/uploads/2026/12/mochila-saco-nova.jpg', '/personalize-novo/?prod=mochila', 'Montar a minha mochila' ),
 		array( 'Kit mochila saco + camiseta', 'Mochila saco em nylon e camiseta em algodão, com a arte da escola. A partir de 10 unidades', '/wp-content/uploads/2026/12/BOLSA-E-CAMISETA.jpg', '/personalize-novo/?prod=mochila&combo=1', 'Montar o meu kit' ),
 		array( 'Camiseta', 'Camiseta 100% algodão na cor que você quiser, com a arte na frente e nas costas', ( function_exists( 'dcts_url' ) && dcts_url( 122211, 'large' ) ? dcts_url( 122211, 'large' ) : '/wp-content/uploads/2026/11/template-front-back-white-t-shirts.jpg' ), '/personalize-novo/?prod=camiseta', 'Montar a minha camiseta' ),
 		array( 'Caneca', 'Caneca com a arte da escola', ( function_exists( 'dcts_url' ) && dcts_url( 123865, 'large' ) ? dcts_url( 123865, 'large' ) : '/wp-content/uploads/2026/11/imgi_67_caneca-live.jpg' ), '/personalize-novo/?prod=caneca', 'Montar a minha caneca' ),
