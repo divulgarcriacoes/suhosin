@@ -293,6 +293,10 @@ function dcts_config() {
 		$c['min']     = $mq > 0 ? $mq : 1;
 		$c['precos']  = $esc ? array( 'oxford' => $esc, 'nylon' => $esc ) : array( 'oxford' => array(), 'nylon' => array() );
 		$c['info']    = array( 'tam' => $v[14], 'det' => $v[15] );
+		if ( 'kit' === $gk && empty( $GLOBALS['dcts_pasta'] ) ) { // kit = pasta + squeeze + bloco: 3 faixas fixas (Walter, 20/12)
+			$kp = array( 15 => 32.0, 25 => 28.0, 50 => 25.0 );
+			$c['precos'] = array( 'oxford' => $kp, 'nylon' => $kp );
+		}
 		if ( 'kit' === $gk && ! empty( $GLOBALS['dcts_pasta'] ) ) { // pasta escolar: mesmo produto do kit, so a pasta
 			$c['pasta']  = 1;
 			$c['tit']    = 'Personalize sua pasta';
