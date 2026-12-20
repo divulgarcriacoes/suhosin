@@ -211,6 +211,16 @@ function dcts_config() {
 		$c['uw']      = $v[12];
 		$c['foto']    = $v[1];
 		$c['corpo']   = array( 'm' => $v[2], 'x' => $v[3], 'y' => $v[4], 'w' => $v[5], 'h' => $v[6] );
+		if ( 'kit' === $gk && empty( $GLOBALS['dcts_pasta'] ) ) { // kit escolar: foto KIT-MATRICULA (pasta + squeeze + bloco); logo vai nas 3 pecas
+			$u26 = '/wp-content/uploads/2026/11/';
+			$c['foto']  = $u26 . 'KIT-MATRICULA-1024x1024.jpg';
+			$c['corpo'] = array( 'm' => $u26 . 'KIT-MATRICULA-MASCARA-BOLSA.png', 'x' => 64.17, 'y' => 329.17, 'w' => 690, 'h' => 454.17 );
+			$c['lx'] = 409; $c['ly'] = 555; $c['ls'] = 300; $c['sx'] = 409; $c['sy'] = 675; $c['ux'] = 409; $c['uy'] = 722; $c['uw'] = 420;
+			$c['kitx'] = array(
+				array( 'm' => $u26 . 'MASCARA-SQUEEZE2.png', 'x' => 771.25, 'y' => 556.75, 'w' => 119.17, 'h' => 132.17, 'modo' => 'cor', 'fit' => 0.92 ),
+				array( 'm' => $u26 . 'mascara-bloco11.png', 'x' => 613.58, 'y' => 800, 'w' => 150.58, 'h' => 87.92, 'modo' => 'esc', 'fit' => 0.85 ),
+			);
+		}
 		if ( 'mochila' === $gk ) { // mochila saco; com ?combo=1 vira o KIT MOCHILA SACO NYLON + CAMISETA EM ALGODAO (camiseta tingida, logo no peito, tamanhos)
 			$combo = ! empty( $GLOBALS['dcts_cam'] ) || ( isset( $_GET['combo'] ) && '1' === $_GET['combo'] ); // phpcs:ignore
 			$ar0   = array( 'cx' => 381.65, 'cy' => 717.76, 'w' => 276.38, 'h' => 173.36, 'r' => 0 );
@@ -657,6 +667,11 @@ if(C.prod==='caneca'){/* Subtrair 7 do Corel (opacidade 93%): foto menos o inver
   if(!window._cpd||window._cpd.length!==dd.length){var kc=document.createElement('canvas');kc.width=kc.height=W;var kk=kc.getContext('2d');kk.drawImage(photo,0,0,W,W);window._cpd=kk.getImageData(X0,Y0,WW,HH).data;}var pd=window._cpd;
   for(var q=0;q<dd.length;q+=4){var aa=ss[q+3]/255;if(aa>0){var LL=(0.299*pd[q]+0.587*pd[q+1]+0.114*pd[q+2])/255,SH=0.3+0.7*Math.min(1,LL/0.94),AL=(0.299*ss[q]+0.587*ss[q+1]+0.114*ss[q+2])/255,px=((q/4)%WW)+X0-B.x,ST=Math.exp(-Math.pow((px-mb.width*0.8)/(mb.width*0.05),2))*0.16*255,SP=(Math.max(0,LL-0.84)/0.16*0.2*255+ST)*(1-0.8*AL);for(var z=0;z<3;z++){var v=Math.min(255,ss[q+z]*SH+SP);dd[q+z]=dd[q+z]*(1-aa)+v*aa;}}}
   ctx.putImageData(bi,X0,Y0);ctx.globalCompositeOperation='source-over';}
+ if(C.kitx&&S.logo&&S.logo.img){(function(){var KX=window._kx=window._kx||[],L=S.logo.img;C.kitx.forEach(function(E,i){if(!KX[i]){if(!E._l){E._l=1;var im=new Image();im.onload=function(){KX[i]=im;draw();};im.src=E.m;}return;}
+  if(E.lk!==L){E.lk=L;E.lum=.5;try{var c1=document.createElement('canvas');c1.width=c1.height=48;var g1=c1.getContext('2d');g1.drawImage(L,0,0,48,48);var d1=g1.getImageData(0,0,48,48).data,s1=0,n1=0;for(var j=0;j<d1.length;j+=4){if(d1[j+3]>100){s1+=.299*d1[j]+.587*d1[j+1]+.114*d1[j+2];n1++;}}if(n1){E.lum=s1/n1/255;}}catch(e){}}
+  var w=Math.round(E.w),h=Math.round(E.h),o2=document.createElement('canvas');o2.width=w;o2.height=h;var g=o2.getContext('2d');g.imageSmoothingQuality='high';var lw=L.naturalWidth||L.width,lh=L.naturalHeight||L.height,r=Math.min(w*E.fit/lw,h*E.fit/lh);g.drawImage(L,(w-lw*r)/2,(h-lh*r)/2,lw*r,lh*r);
+  var tom=(E.modo!=='esc'&&E.lum>.72)?'#0B2A5B':((E.modo==='esc'&&E.lum<.22)?'#F2F4F8':'');if(tom){g.globalCompositeOperation='source-in';g.fillStyle=tom;g.fillRect(0,0,w,h);}
+  g.globalCompositeOperation='destination-in';g.drawImage(KX[i],0,0,w,h);ctx.save();if(E.modo==='esc'){ctx.globalAlpha=.95;}else{ctx.globalCompositeOperation='multiply';}ctx.drawImage(o2,E.x,E.y);ctx.restore();});})();}
 }
 /* ---- controles ---- */
 var CORES=['#FFFFFF','#F1E6D2','#111111','#1F3A6E','#C62828','#FF00A8','#2E7D32','#F5B400','#00A3E0'];
