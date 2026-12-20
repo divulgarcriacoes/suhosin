@@ -355,6 +355,27 @@ function dcts_mochila_prods( $combo = false ) {
 	if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
 		return $r;
 	}
+	if ( ! $combo ) { // mochila saco sozinha = producao propria (SKU ARTE-MOCHILA): um produto so, preco e minimo do cadastro, cor livre em hexadecimal
+		$mo = (int) wc_get_product_id_by_sku( 'ARTE-MOCHILA' );
+		$po = $mo ? wc_get_product( $mo ) : null;
+		$fx = $mo ? json_decode( (string) get_post_meta( $mo, '_dcvx_faixas', true ), true ) : array();
+		$pp = array();
+		if ( is_array( $fx ) ) {
+			foreach ( $fx as $f ) {
+				if ( ! empty( $f['q'] ) && ! empty( $f['p'] ) ) {
+					$pp[ (int) $f['q'] ] = (float) $f['p'];
+				}
+			}
+		}
+		if ( $po && 'publish' === $po->get_status() && $pp ) {
+			ksort( $pp );
+			$p1  = (float) reset( $pp );
+			$im  = $po->get_image_id() ? wp_get_attachment_image_url( $po->get_image_id(), 'thumbnail' ) : '';
+			$r[] = array( 'sku' => 'ARTEMOCHILA', 'nome' => $po->get_name(), 'img' => (string) $im, 'est' => 0, 'min' => (int) key( $pp ), 'p1' => $p1, 'bag1' => $p1, 'cam1' => 0.0, 'precos' => $pp, 'precosC' => $pp, 'cores' => array(), 'livre' => 1, 'ficha' => array( '46 x 30 cm', 'Nylon 300', '100% personalizada', 'Super resistente' ) );
+			$rr[ $kk ] = $r;
+			return $r;
+		}
+	}
 	$fichas = array( // medidas e material do cadastro de cada produto: Tamanho, Material, Gravacao, Destaque
 		'92582' => array( '25 x 32 cm', 'Non-woven 60 g/m²', '100% personalizada', 'Alças para fechar no topo' ),
 		'22901' => array( '33 x 40 cm', 'Non-woven 80 g/m²', '100% personalizada', 'Ilhós de metal e cordão' ),
@@ -666,8 +687,8 @@ function ped(){var q=['produto='+encodeURIComponent(C.prod),'tecido='+encodeURIC
 ped();
 if(C.prods){(function(){var pl=document.getElementById('pdl'),cc=document.getElementById('cc'),inf=document.getElementById('inf'),camOp=null,on=!!C.combo,brl=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});};function blk(id){var e=document.getElementById(id);return e?e.closest('.bl'):null;}
 function show(){var b1=blk('cc2'),b2=blk('pl2');if(b1){b1.style.display=on?'':'none';}if(b2){b2.style.display=on?'':'none';}if(!on){S.c2='#FFFFFF';S.lg2=null;}C.camOn=on?1:0;}
-function refresh(){var P=C.prods[C.pSel||0],tb=(on&&P.precosC)?P.precosC:P.precos,ks=Object.keys(tb).map(Number).sort(function(a,b){return a-b;});C.precos={oxford:tb,nylon:tb};inf.innerHTML='<b>'+P.nome+'</b><br>Em estoque: '+P.est.toLocaleString('pt-BR')+' un.<br>'+(C.combo?'Kit completo':'Mochila')+': <b id=kitv>'+brl(P.bag1)+'</b>/un'+(on&&C.cam?'<br>Camiseta: <b>'+brl(P.cam1)+'</b>/un<br>Total: <b>'+brl(P.bag1+P.cam1)+'</b>/un':'')+'<br><b>Pedido m\u00ednimo:</b> '+P.min+' unidades';if(ks.length>1){var es=document.createElement('div');es.id='esc';es.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0';ks.forEach(function(q,k){var d=document.createElement('button');d.type='button';d.className='esq';d.setAttribute('data-q',q);d.style.cssText='border:2px solid #F0D5E6;background:#fff;color:#1B2433;border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;line-height:1.3;text-align:center;cursor:pointer';d.onclick=function(){if(C.combo&&window.dcTamSt){window.dcAlvo=q;window.dcTamSt();preco();ped();return;}qt.value=q;preco();ped();};d.innerHTML='<b>'+q+(k===ks.length-1?'+':'')+' un</b><br>'+brl(tb[q]);es.appendChild(d);});inf.appendChild(es);}show();try{draw();}catch(e){}preco();ped();}
-function pick(i){var P=C.prods[i];C.pSel=i;try{var ch=document.querySelectorAll('.dcalp-ch>div');if(!C.combo&&P.ficha&&P.ficha.length&&ch.length>3){for(var q=0;q<4;q++){if(P.ficha[q]){ch[q].lastChild.textContent=P.ficha[q];}}}}catch(e){}C.sku=P.sku;C.min=P.min;qt.min=P.min;qt.value=P.min;mn=P.min;var hx=P.cores.map(function(c){return c.h;});if(hx.indexOf(S.cc)<0){S.cc='#FFFFFF';}cc.innerHTML='';sw(cc,'cc',hx,false);[].forEach.call(cc.querySelectorAll('.sw'),function(b,k){var c=P.cores[k];if(c){b.title=c.n+' \u00b7 '+c.st.toLocaleString('pt-BR')+' un';}});[].forEach.call(pl.children,function(b,k){b.style.borderColor=k===i?'#0B2A5B':'#E3E6EE';b.style.background=k===i?'#EAF0FA':'#fff';});refresh();}
+function refresh(){var P=C.prods[C.pSel||0],tb=(on&&P.precosC)?P.precosC:P.precos,ks=Object.keys(tb).map(Number).sort(function(a,b){return a-b;});C.precos={oxford:tb,nylon:tb};inf.innerHTML='<b>'+P.nome+'</b>'+(P.livre?'':'<br>Em estoque: '+P.est.toLocaleString('pt-BR')+' un.')+'<br>'+(C.combo?'Kit completo':'Mochila')+': <b id=kitv>'+brl(P.bag1)+'</b>/un'+(on&&C.cam?'<br>Camiseta: <b>'+brl(P.cam1)+'</b>/un<br>Total: <b>'+brl(P.bag1+P.cam1)+'</b>/un':'')+'<br><b>Pedido m\u00ednimo:</b> '+P.min+' unidades';if(ks.length>1){var es=document.createElement('div');es.id='esc';es.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0';ks.forEach(function(q,k){var d=document.createElement('button');d.type='button';d.className='esq';d.setAttribute('data-q',q);d.style.cssText='border:2px solid #F0D5E6;background:#fff;color:#1B2433;border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;line-height:1.3;text-align:center;cursor:pointer';d.onclick=function(){if(C.combo&&window.dcTamSt){window.dcAlvo=q;window.dcTamSt();preco();ped();return;}qt.value=q;preco();ped();};d.innerHTML='<b>'+q+(k===ks.length-1?'+':'')+' un</b><br>'+brl(tb[q]);es.appendChild(d);});inf.appendChild(es);}show();try{draw();}catch(e){}preco();ped();}
+function pick(i){var P=C.prods[i];C.pSel=i;try{var ch=document.querySelectorAll('.dcalp-ch>div');if(!C.combo&&P.ficha&&P.ficha.length&&ch.length>3){for(var q=0;q<4;q++){if(P.ficha[q]){ch[q].lastChild.textContent=P.ficha[q];}}}}catch(e){}C.sku=P.sku;C.min=P.min;qt.min=P.min;qt.value=P.min;mn=P.min;var hx=P.cores.map(function(c){return c.h;});if(!P.livre&&hx.indexOf(S.cc)<0){S.cc='#FFFFFF';}cc.innerHTML='';sw(cc,'cc',P.livre?null:hx,P.livre?true:false);[].forEach.call(cc.querySelectorAll('.sw'),function(b,k){var c=P.cores[k];if(c){b.title=c.n+' \u00b7 '+c.st.toLocaleString('pt-BR')+' un';}});[].forEach.call(pl.children,function(b,k){b.style.borderColor=k===i?'#0B2A5B':'#E3E6EE';b.style.background=k===i?'#EAF0FA':'#fff';});refresh();}
 C.prods.forEach(function(P,i){var b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #E3E6EE;background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:#1B2433';b.innerHTML=(P.img?'<img src="'+P.img+'" alt="" width="52" height="52" style="border-radius:8px;object-fit:cover;flex:none">':'')+'<span style="display:block;font-size:13px;line-height:1.3"><b>SKU '+P.sku+'</b><br>'+P.nome+'<br><small style="color:#5B6478">a partir de '+brl(P.p1)+'/un \u00b7 m\u00edn. '+P.min+' un.</small></span>';b.onclick=function(){pick(i);};pl.appendChild(b);});
 if(C.cam&&camOp){[['S\u00f3 a mochila',false],['Mochila + camiseta',true]].forEach(function(o){var b=document.createElement('button');b.type='button';b.setAttribute('data-on',o[1]?'1':'0');b.style.cssText='text-align:left;border:2px solid #E3E6EE;background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:#1B2433;font-size:13px;line-height:1.3';b.innerHTML='<b>'+o[0]+'</b>'+(o[1]?'<br><small style="color:#5B6478">'+C.cam.nome+' \u00b7 a partir de '+brl(C.cam.p)+'/un (acima de '+C.cam.q+' un)</small>':'');b.onclick=function(){on=o[1];[].forEach.call(camOp.children,function(x){var s=x===b;x.style.borderColor=s?'#0B2A5B':'#E3E6EE';x.style.background=s?'#EAF0FA':'#fff';});refresh();};camOp.appendChild(b);});camOp.children[0].style.borderColor='#0B2A5B';camOp.children[0].style.background='#EAF0FA';}
 if(C.prods.length<2&&!C.combo){var bp=blk('pdl');if(bp){bp.style.display='none';}}
