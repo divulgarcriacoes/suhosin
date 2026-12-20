@@ -291,6 +291,11 @@ function dcts_config() {
 		}
 		$mq           = $pid ? (int) get_post_meta( $pid, '_dcvx_min_qty', true ) : 0;
 		$c['min']     = $mq > 0 ? $mq : 1;
+		if ( 'bolsa' === $gk && $esc ) { // 5 un (20/12): preco de 5 un da bolsa, minimo 5
+			$esc[5] = 34.9;
+			ksort( $esc );
+			$c['min'] = 5;
+		}
 		$c['precos']  = $esc ? array( 'oxford' => $esc, 'nylon' => $esc ) : array( 'oxford' => array(), 'nylon' => array() );
 		$c['info']    = array( 'tam' => $v[14], 'det' => $v[15] );
 		if ( 'kit' === $gk && empty( $GLOBALS['dcts_pasta'] ) ) { // kit = pasta + squeeze + bloco: 3 faixas fixas (Walter, 20/12)
@@ -437,6 +442,7 @@ function dcts_mochila_prods( $combo = false ) {
 			}
 		}
 		if ( $po && 'publish' === $po->get_status() && $pp ) {
+			$pp[5] = 26.94; // 5 un (20/12)
 			ksort( $pp );
 			$p1  = (float) reset( $pp );
 			$im  = $po->get_image_id() ? wp_get_attachment_image_url( $po->get_image_id(), 'thumbnail' ) : '';
@@ -462,7 +468,7 @@ function dcts_mochila_prods( $combo = false ) {
 		$min = class_exists( 'DC_Min_Order_Qty' ) ? (int) DC_Min_Order_Qty::min_qty_for_product( $id ) : 0;
 		$min = $min > 0 ? $min : 1;
 		if ( $combo ) {
-			$min = 10; // KIT MOCHILA SACO + CAMISETA: pedido minimo 10 un (Walter, 19/12)
+			$min = 5; // KIT MOCHILA SACO + CAMISETA: pedido minimo 5 un (Walter, 20/12; antes 10)
 		}
 		$p1  = function_exists( 'dcom_vitrine_preco_1a_linha' ) ? (float) dcom_vitrine_preco_1a_linha( $id ) : 0.0;
 		if ( $p1 <= 0 ) {
@@ -483,6 +489,7 @@ function dcts_mochila_prods( $combo = false ) {
 		if ( $combo ) { // preco proprio do kit: faixas de 10, 25 e 50 un; a de 50 (3a linha) = R$ 26,00; as outras saem da curva da loja (x1 e x2)
 			$d5  = (float) ( $cv[5] ?? 0.145 );
 			$esc = array(
+				5  => 33.79,
 				10 => round( 26 / ( 1 - $d5 ) * ( 1 - (float) ( $cv[1] ?? 0 ) ), 2 ),
 				25 => round( 26 / ( 1 - $d5 ) * ( 1 - (float) ( $cv[2] ?? 0.1 ) ), 2 ),
 				50 => 26.0,
