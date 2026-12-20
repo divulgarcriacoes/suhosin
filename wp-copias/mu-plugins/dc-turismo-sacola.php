@@ -294,6 +294,7 @@ function dcts_config() {
 		if ( 'bolsa' === $gk && $esc ) { // 5 un (20/12): preco de 5 un da bolsa, minimo 5
 			$esc[5] = 34.9;
 			ksort( $esc );
+			$esc = array_slice( $esc, 0, 4, true ); // so 4 faixas: 5, 15, 25 e 50+
 			$c['min'] = 5;
 		}
 		$c['precos']  = $esc ? array( 'oxford' => $esc, 'nylon' => $esc ) : array( 'oxford' => array(), 'nylon' => array() );
@@ -444,6 +445,7 @@ function dcts_mochila_prods( $combo = false ) {
 		if ( $po && 'publish' === $po->get_status() && $pp ) {
 			$pp[5] = 26.94; // 5 un (20/12)
 			ksort( $pp );
+			$pp = array_slice( $pp, 0, 4, true ); // so 4 faixas: 5, 15, 25 e 50+
 			$p1  = (float) reset( $pp );
 			$im  = $po->get_image_id() ? wp_get_attachment_image_url( $po->get_image_id(), 'thumbnail' ) : '';
 			$r[] = array( 'sku' => 'ARTEMOCHILA', 'nome' => $po->get_name(), 'img' => (string) $im, 'est' => 0, 'min' => (int) key( $pp ), 'p1' => $p1, 'bag1' => $p1, 'cam1' => 0.0, 'precos' => $pp, 'precosC' => $pp, 'cores' => array(), 'livre' => 1, 'ficha' => array( '46 x 30 cm', 'Nylon 300', '100% personalizada', 'Super resistente' ) );
