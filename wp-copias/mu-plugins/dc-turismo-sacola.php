@@ -224,7 +224,7 @@ function dcts_config() {
 				$c['ar']   = array( array( 'cx' => 518, 'cy' => 580, 'w' => 440, 'h' => 420, 'r' => 0 ) );
 				$c['foto'] = '/wp-content/uploads/2026/12/mochila-saco-nova.jpg';
 				$c['corpo'] = array( 'm' => '/wp-content/uploads/2026/12/nova-mascara-1.png', 'x' => 201.365, 'y' => 148.915, 'w' => 631.75, 'h' => 772.58 );
-				$cord_nova = array( 'm' => '/wp-content/uploads/2026/12/cordao-mascara-1.png', 'x' => 179.78, 'y' => 156.895 );
+				$cord_nova = array( 'm' => '/wp-content/uploads/2026/12/cordao-mascara-2.png', 'x' => 179.78, 'y' => 156.895 );
 			}
 			$c['lx'] = 381.65; $c['ly'] = 700; $c['ls'] = 240; $c['ux'] = 381.65; $c['uy'] = 782; $c['uw'] = 260;
 			if ( ! $combo ) {
