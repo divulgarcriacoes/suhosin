@@ -214,7 +214,26 @@ function dcts_config() {
 		if ( 'kit' === $gk && empty( $GLOBALS['dcts_pasta'] ) ) { // kit escolar: foto KIT-MATRICULA (pasta + squeeze + bloco); logo vai nas 3 pecas
 			$u26 = '/wp-content/uploads/2026/11/';
 			$c['foto']  = $u26 . 'KIT-MATRICULA-1024x1024.jpg';
-			$c['corpo'] = array( 'm' => $u26 . 'KIT-MATRICULA-MASCARA-BOLSA.png', 'x' => 64.17, 'y' => 329.17, 'w' => 690, 'h' => 454.17 );
+			$c['corpo'] = array( 'm' => '/wp-content/uploads/2026/12/mascara-pasta-nova.png', 'x' => 62, 'y' => 327, 'w' => 690, 'h' => 454 );
+			$c['rotAlca'] = 'Cor da tampa do squeeze';
+			$tp = array(); // tampa do squeeze: so as cores com estoque (squeeze plastico 500 ml, SKU 09072, corpo branco)
+			$sq = function_exists( 'wc_get_product_id_by_sku' ) ? (int) wc_get_product_id_by_sku( '09072' ) : 0;
+			$rw = $sq ? json_decode( (string) get_post_meta( $sq, '_dc_color_stock_table', true ), true ) : array();
+			if ( is_array( $rw ) ) {
+				foreach ( $rw as $x ) {
+					$lb = strtoupper( trim( (string) ( $x['label'] ?? '' ) ) );
+					if ( ! preg_match( '/^BRANCO(?:\s*\/\s*([A-Z ]+))?$/', $lb, $mm ) || (int) ( $x['stock'] ?? 0 ) < 15 ) {
+						continue;
+					}
+					$nm = isset( $mm[1] ) && '' !== trim( $mm[1] ) ? trim( $mm[1] ) : 'BRANCO';
+					if ( 'COLORIDO' === $nm ) {
+						continue;
+					}
+					$tp[ dcts_cor_hex( $nm ) ] = array( 'n' => $nm, 'h' => dcts_cor_hex( $nm ), 'st' => (int) $x['stock'] );
+				}
+			}
+			$c['tampas'] = array_values( $tp );
+			$c['tampa']  = array( 'm' => '/wp-content/uploads/2026/12/mascara-tampa.png', 'x' => 785, 'y' => 357, 'w' => 94, 'h' => 87 );
 			$c['lx'] = 409; $c['ly'] = 555; $c['ls'] = 300; $c['sx'] = 409; $c['sy'] = 675; $c['ux'] = 409; $c['uy'] = 722; $c['uw'] = 420;
 			$c['kitx'] = array(
 				array( 'm' => $u26 . 'MASCARA-SQUEEZE2.png', 'x' => 771.25, 'y' => 556.75, 'w' => 119.17, 'h' => 132.17, 'modo' => 'cor', 'fit' => 0.92 ),
@@ -667,6 +686,11 @@ if(C.prod==='caneca'){/* Subtrair 7 do Corel (opacidade 93%): foto menos o inver
   if(!window._cpd||window._cpd.length!==dd.length){var kc=document.createElement('canvas');kc.width=kc.height=W;var kk=kc.getContext('2d');kk.drawImage(photo,0,0,W,W);window._cpd=kk.getImageData(X0,Y0,WW,HH).data;}var pd=window._cpd;
   for(var q=0;q<dd.length;q+=4){var aa=ss[q+3]/255;if(aa>0){var LL=(0.299*pd[q]+0.587*pd[q+1]+0.114*pd[q+2])/255,SH=0.3+0.7*Math.min(1,LL/0.94),AL=(0.299*ss[q]+0.587*ss[q+1]+0.114*ss[q+2])/255,px=((q/4)%WW)+X0-B.x,ST=Math.exp(-Math.pow((px-mb.width*0.8)/(mb.width*0.05),2))*0.16*255,SP=(Math.max(0,LL-0.84)/0.16*0.2*255+ST)*(1-0.8*AL);for(var z=0;z<3;z++){var v=Math.min(255,ss[q+z]*SH+SP);dd[q+z]=dd[q+z]*(1-aa)+v*aa;}}}
   ctx.putImageData(bi,X0,Y0);ctx.globalCompositeOperation='source-over';}
+ if(C.tampas&&C.tampa&&S.ca){(function(){var T=C.tampa;if(!window._kt){if(!T._l){T._l=1;var im=new Image();im.onload=function(){window._kt=im;draw();};im.src=T.m;}return;}
+  var w=T.w,h=T.h,k=(photo.naturalWidth||W)/W,pc=document.createElement('canvas');pc.width=w;pc.height=h;var pg=pc.getContext('2d',{willReadFrequently:true});pg.drawImage(photo,T.x*k,T.y*k,w*k,h*k,0,0,w,h);var pd=pg.getImageData(0,0,w,h),d=pd.data,mc=document.createElement('canvas');mc.width=w;mc.height=h;var mg=mc.getContext('2d',{willReadFrequently:true});mg.drawImage(window._kt,0,0,w,h);var md=mg.getImageData(0,0,w,h).data,hs=[],i;
+  for(i=0;i<d.length;i+=4){if(md[i+3]>128){hs.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);}}hs.sort(function(a,b){return a-b;});var p95=Math.max(40,hs[Math.floor(hs.length*.95)]||40),m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(S.ca);if(!m){return;}var tr=parseInt(m[1],16),tg=parseInt(m[2],16),tb=parseInt(m[3],16);
+  for(i=0;i<d.length;i+=4){var a=md[i+3]/255;if(a<=0){d[i+3]=0;continue;}var L=.299*d[i]+.587*d[i+1]+.114*d[i+2],f=.5+.5*Math.min(1,L/p95);d[i]=Math.max(10*f,tr*f);d[i+1]=Math.max(10*f,tg*f);d[i+2]=Math.max(10*f,tb*f);d[i+3]=Math.round(255*a);}
+  pg.putImageData(pd,0,0);ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(pc,T.x,T.y);ctx.restore();})();}
  if(C.kitx&&S.logo&&S.logo.img){(function(){var KX=window._kx=window._kx||[],L=S.logo.img;C.kitx.forEach(function(E,i){if(!KX[i]){if(!E._l){E._l=1;var im=new Image();im.onload=function(){KX[i]=im;draw();};im.src=E.m;}return;}
   if(E.lk!==L){E.lk=L;E.lum=.5;try{var c1=document.createElement('canvas');c1.width=c1.height=48;var g1=c1.getContext('2d');g1.drawImage(L,0,0,48,48);var d1=g1.getImageData(0,0,48,48).data,s1=0,n1=0;for(var j=0;j<d1.length;j+=4){if(d1[j+3]>100){s1+=.299*d1[j]+.587*d1[j+1]+.114*d1[j+2];n1++;}}if(n1){E.lum=s1/n1/255;}}catch(e){}}
   var w=Math.round(E.w),h=Math.round(E.h),o2=document.createElement('canvas');o2.width=w;o2.height=h;var g=o2.getContext('2d');g.imageSmoothingQuality='high';var lw=L.naturalWidth||L.width,lh=L.naturalHeight||L.height,r=Math.min(w*E.fit/lw,h*E.fit/lh);g.drawImage(L,(w-lw*r)/2,(h-lh*r)/2,lw*r,lh*r);
@@ -682,7 +706,7 @@ function sw(box,key,lista,livre){(lista||CORES).forEach(function(c){var b=docume
  if(livre!==false){box.appendChild(i);box.appendChild(t);}}
 function mark(box,b){[].forEach.call(box.querySelectorAll('.sw'),function(x){x.classList.toggle('on',x===b);});}
 sw(document.getElementById('cc'),'cc');if(C.cor2){sw(document.getElementById('cc2'),'c2',CORES.map(function(c){return c==='#F1E6D2'?'#FFC72C':(c==='#C62828'?'#FF0000':c);}));}if(C.alca2){sw(document.getElementById('ch'),'ch');}
-if(C.prod==='sacola'){sw(document.getElementById('ca'),'ca');}else if(C.prod==='mochila'&&!C.combo){S.ca='#FFFFFF';sw(document.getElementById('ca'),'ca');}else{S.ca='#111111';sw(document.getElementById('ca'),'ca',['#111111','#1F3A6E','#F8A5C2','#FF00A8','#F5B400','#FF8A00'],false);}
+if(C.prod==='sacola'){sw(document.getElementById('ca'),'ca');}else if(C.kitx){S.ca=null;sw(document.getElementById('ca'),'ca',(C.tampas||[]).map(function(t){return t.h;}),false);}else if(C.prod==='mochila'&&!C.combo){S.ca='#FFFFFF';sw(document.getElementById('ca'),'ca');}else{S.ca='#111111';sw(document.getElementById('ca'),'ca',['#111111','#1F3A6E','#F8A5C2','#FF00A8','#F5B400','#FF8A00'],false);}
 [].forEach.call(document.querySelectorAll('#tec .tc'),function(b){b.onclick=function(){S.tec=b.getAttribute('data-t');[].forEach.call(document.querySelectorAll('#tec .tc'),function(x){x.classList.toggle('on',x===b);});draw();preco();};});
 function nada(box,fn){var b=document.createElement('button');b.type='button';b.className='th nada on';b.textContent='Nenhum';b.onclick=function(){fn();mk(box,b);};box.appendChild(b);return b;}
 function mk(box,b){[].forEach.call(box.querySelectorAll('.th'),function(x){x.classList.toggle('on',x===b);});}
@@ -746,7 +770,7 @@ if(!us.length){document.getElementById('blun').style.display='none';}else{var o0
  un.onchange=function(){S.uni=us[+un.value]||null;ped();draw();};
  [].forEach.call(document.querySelectorAll('#unc input'),function(i){i.checked=!!S.uc[i.getAttribute('data-c')];i.onchange=function(){S.uc[i.getAttribute('data-c')]=i.checked;draw();};});}
 document.getElementById('dl').onclick=function(){draw();cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sacola.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);});};
-if(C.sem){['tec'].concat(C.prod==='mochila'&&!C.combo?[]:['ca']).forEach(function(i){var e=document.getElementById(i);if(e&&e.closest('.bl')){e.closest('.bl').remove();}});}
+if(C.sem){['tec'].concat((C.prod==='mochila'&&!C.combo)||C.kitx?[]:['ca']).forEach(function(i){var e=document.getElementById(i);if(e&&e.closest('.bl')){e.closest('.bl').remove();}});}
 /* sanfona */
 [].forEach.call(document.querySelectorAll('.g > div:last-child > .bl'),function(bl,idx){var h=bl.querySelector('h2');if(!h){return;}var w=document.createElement('div');w.className='cor';while(h.nextSibling){w.appendChild(h.nextSibling);}bl.appendChild(w);bl.classList.add('ac');h.setAttribute('data-k',h.textContent.toLowerCase().replace(/[^a-z]/g,''));h.setAttribute('role','button');h.tabIndex=0;var tg=function(){bl.classList.toggle('aberto');};h.onclick=tg;h.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}};});
 /* início */
