@@ -68,12 +68,16 @@ function dcprazo_html( $product_id = 0, $estilo = '' ) {
 }
 
 // Página do produto.
-add_action( 'woocommerce_single_product_summary', function () {
+$dcprazo_produto = function () {
+	static $feito = array();
 	global $product;
-	if ( $product ) {
+	if ( $product && empty( $feito[ $product->get_id() ] ) ) {
+		$feito[ $product->get_id() ] = 1;
 		echo dcprazo_html( $product->get_id() ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
-}, 35 );
+};
+add_action( 'woocommerce_before_add_to_cart_form', $dcprazo_produto, 20 );
+add_action( 'woocommerce_single_product_summary', $dcprazo_produto, 35 );
 
 // Carrinho e finalização.
 add_action( 'woocommerce_after_cart_table', function () {
