@@ -281,6 +281,9 @@ function dcalt_tema_painel( $h ) {
 	$c   = array( 'cor' => $L['cor'], 'cab' => $L['cab'] );
 	$cor = strtoupper( $c['cor'] );
 	$gp  = ! empty( $GLOBALS['dcts_prod'] ) ? $GLOBALS['dcts_prod'] : '';
+	if ( 'kit' === $gp && ! empty( $GLOBALS['dcts_pasta'] ) ) {
+		$gp = 'pasta';
+	}
 	if ( 'mochila' === $gp && ( ! empty( $GLOBALS['dcts_cam'] ) || ( isset( $_GET['combo'] ) && '1' === $_GET['combo'] ) ) ) { // phpcs:ignore
 		$gp = 'kitmochila'; // kit mochila saco + camiseta: cartoes proprios
 	}
@@ -288,6 +291,7 @@ function dcalt_tema_painel( $h ) {
 		'camiseta' => array( array( 'Malha', '100% algodão, 170 g/m²' ), array( 'Modelo', 'Unissex, corte regular' ), array( 'Gola', 'Ribana com fita de reforço' ), array( 'Tamanhos', 'P ao XGG' ) ),
 		'caneca'   => array( array( 'Material', 'Cerâmica branca' ), array( 'Capacidade', '325 ml' ), array( 'Estampa', 'Em volta da caneca' ), array( 'Pedido mínimo', '5 unidades' ) ),
 		'kit'      => array( array( 'Pasta', 'Nylon, 46 x 31 cm' ), array( 'Squeeze', 'Plástico, 500 ml' ), array( 'Bloco', 'Anotações com post-it' ), array( 'Gravação', 'Pasta sublimada, colorida' ) ),
+		'pasta'    => array( array( 'Pasta escolar', '45 x 31 cm' ), array( 'Material', 'Nylon 310' ), array( 'Gravação', 'Pasta sublimada, colorida' ), array( 'Pedido mínimo', '25 unidades' ) ),
 		'bolsa'    => array( array( 'Tamanho', '45 x 30 x 12 cm' ), array( 'Material', 'Nylon 600 (estrutura) e 300 (estampa)' ), array( 'Gravação', 'Sublimação, colorido' ), array( 'Estampa', '100% personalizada' ) ),
 		'kitmochila' => array( array( 'Mochila saco 210D', '35 x 41 ou 40 x 35 cm' ), array( 'Camiseta', 'Algodão fio 30/1, lisa' ), array( 'Gola', 'Redonda' ), array( 'Tamanhos', 'Infantil e adulto, P ao GG' ) ),
 		'mochila'  => array( array( 'Tamanho', '46 x 30 cm' ), array( 'Material', 'Nylon 300' ), array( 'Gravação', '100% personalizada' ), array( 'Destaque', 'Super resistente' ) ),
@@ -332,7 +336,7 @@ function dcalt_tema_painel( $h ) {
 		$h  = str_replace( "f.append('unidade'", "f.append('tams',window.dcTams?JSON.stringify(window.dcTams()):'');f.append('unidade'", $h );
 		$h  = str_replace( '</body>', $js . '</body>', $h );
 	}
-	if ( in_array( $gp, array( 'kit', 'bolsa', 'mochila', 'kitmochila' ), true ) ) { // kit, bolsa e mochila: Telefone e Instagram abaixo do logo (mesma sanfona da camiseta)
+	if ( in_array( $gp, array( 'kit', 'pasta', 'bolsa', 'mochila', 'kitmochila' ), true ) ) { // kit, bolsa e mochila: Telefone e Instagram abaixo do logo (mesma sanfona da camiseta)
 		$ct = 'window.dcCt=function(c){var a=document.getElementById("dcig"),b=document.getElementById("dctl"),ls=[];if(a&&a.value.trim()){ls.push(a.value.trim());}if(b&&b.value.trim()){ls.push(b.value.trim());}if(!ls.length||!S.logo||!S.logo.img){return;}var o=S.logo,y=o.y+(o.img.height*o.w/o.img.width)/2+26;c.save();c.translate(o.x,o.y);c.rotate((C.rot||0)*Math.PI/180);c.translate(-o.x,-o.y);c.font="700 24px Poppins,Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle=(lum(S.cc)>0.55)?"#111111":"#FFFFFF";ls.forEach(function(t,i){c.fillText(t,o.x,y+i*30);});c.restore();};';
 		$h  = str_replace( 'function draw(){', $ct . "\nfunction draw(){", $h );
 		$h  = str_replace( 'item(c,S.logo);linha(c);', 'item(c,S.logo);if(window.dcCt){window.dcCt(c);}linha(c);', $h );

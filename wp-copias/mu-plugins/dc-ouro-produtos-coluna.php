@@ -14,6 +14,7 @@ add_filter(
 		$q  = '' !== $lf ? '&lf=' . $lf : '';
 		$ini = array(
 			array( 'id' => 'kit', 'n' => 'Kit escolar', 'img' => '/wp-content/uploads/2026/11/Kit-promocional-TECH-em-estudio-clean.jpg', 'u' => '/personalize-novo/?prod=kit' . $q ),
+			array( 'id' => 'pasta', 'n' => 'Pasta escolar', 'img' => '/wp-content/uploads/2026/11/pasta-escolar-3.jpg', 'u' => '/personalize-novo/?prod=pasta' . $q ),
 			array( 'id' => 'bolsa', 'n' => 'Bolsa escolar', 'img' => '/wp-content/uploads/2026/11/pastabolsa.jpg', 'u' => '/personalize-novo/?prod=bolsa' . $q ),
 			array( 'id' => 'mochila', 'n' => 'Mochila saco', 'img' => '/wp-content/uploads/2026/12/mochila-saco-nova.jpg', 'u' => '/personalize-novo/?prod=mochila' . $q ),
 			array( 'id' => 'kitmochila', 'n' => 'Kit mochila + camiseta', 'img' => '/wp-content/uploads/2026/12/BOLSA-E-CAMISETA.jpg', 'u' => '/personalize-novo/?prod=mochila&combo=1' . $q ),
@@ -44,7 +45,7 @@ add_action(
 			return;
 		}
 		$p = isset( $_GET['prod'] ) ? sanitize_key( wp_unslash( $_GET['prod'] ) ) : ''; // phpcs:ignore
-		if ( ! in_array( $p, array( 'kit', 'bolsa', 'mochila' ), true ) ) {
+		if ( ! in_array( $p, array( 'kit', 'pasta', 'bolsa', 'mochila' ), true ) ) {
 			return;
 		}
 		ob_start(

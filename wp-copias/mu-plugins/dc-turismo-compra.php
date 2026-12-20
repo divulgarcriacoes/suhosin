@@ -18,6 +18,7 @@ function dctc_produtos() {
 		'camiseta'   => array( 'TUR-CAMISETA', 'Camiseta personalizada (painel)' ),
 		'caneca'     => array( 'TUR-CANECA', 'Caneca personalizada (painel)' ),
 		'kit'        => array( 'TUR-KIT', 'Kit escolar personalizado (painel)' ),
+		'pasta'      => array( 'TUR-PASTA', 'Pasta escolar personalizada (painel)' ),
 		'bolsa'      => array( 'TUR-BOLSA', 'Bolsa escolar personalizada (painel)' ),
 		'mochila'    => array( 'TUR-MOCHILA', 'Mochila saco personalizada (painel)' ),
 	);
@@ -45,7 +46,8 @@ function dctc_produto_id( $prod, $preco ) {
 
 /* Preço unitário da escala para a quantidade pedida (mesma conta da tela). */
 function dctc_preco( $prod, $tecido, $qtd, $sku = '', $cam = 0 ) {
-	$GLOBALS['dcts_prod']   = $prod;
+	$GLOBALS['dcts_pasta']  = ( 'pasta' === $prod ) ? 1 : 0;
+	$GLOBALS['dcts_prod']   = ( 'pasta' === $prod ) ? 'kit' : $prod;
 	$GLOBALS['dcts_sku']    = $sku;
 	$GLOBALS['dcts_cam']    = $cam;
 	$GLOBALS['dcts_layout'] = 'novo';
@@ -230,7 +232,7 @@ add_filter(
 			if ( ! empty( $it['dcts']['cor'] ) ) {
 				$data[] = array( 'key' => 'Cor da mochila', 'value' => esc_html( $it['dcts']['cor'] ) );
 			}
-			if ( ! in_array( $it['dcts']['prod'], array( 'camiseta', 'caneca', 'kit', 'bolsa', 'mochila' ), true ) ) {
+			if ( ! in_array( $it['dcts']['prod'], array( 'camiseta', 'caneca', 'kit', 'pasta', 'bolsa', 'mochila' ), true ) ) {
 				$data[] = array( 'key' => 'Tecido', 'value' => 'nylon' === $it['dcts']['tecido'] ? 'Nylon 300' : 'Oxford' );
 			}
 			if ( ! empty( $it['dcts']['tams'] ) ) {
@@ -279,7 +281,7 @@ add_action(
 			if ( ! empty( $values['dcts']['cor'] ) ) {
 				$item->add_meta_data( 'Cor da mochila', $values['dcts']['cor'] );
 			}
-			if ( ! in_array( $values['dcts']['prod'], array( 'camiseta', 'caneca', 'kit', 'bolsa', 'mochila' ), true ) ) {
+			if ( ! in_array( $values['dcts']['prod'], array( 'camiseta', 'caneca', 'kit', 'pasta', 'bolsa', 'mochila' ), true ) ) {
 				$item->add_meta_data( 'Tecido', 'nylon' === $values['dcts']['tecido'] ? 'Nylon 300' : 'Oxford' );
 			}
 			if ( ! empty( $values['dcts']['tams'] ) ) {
