@@ -812,7 +812,7 @@ textarea.tx,select.tx{width:100%;padding:10px 12px;border:2px solid #E3E6EE;bord
 <div class="bl"><h2>Selo</h2><div class="op" id="se"></div>
 <div class="lin"><span>Tamanho</span><input type="range" id="ses" min="40" max="400" value="150"></div></div>
 <div class="bl"><h2>Valor e quantidade</h2><p id="inf" style="margin:0 0 12px;color:#5B6478;font-size:14px"></p><div class="q"><label>Quantidade <input type="number" id="qt" min="1" max="100000" value="100"></label><div><div id="vl">Sob consulta</div><small id="vt" style="color:#7A8296"></small></div></div></div>
-<div class="bl"><a class="bt p b" id="pd" href="#">Comprar</a><p style="margin:10px 0 0"><button type="button" class="bt b" id="dl">Baixar a arte (PNG)</button></p></div>
+<div class="bl"><?php if ( function_exists( 'dcprazo_html' ) ) { echo dcprazo_html( 0, 'margin:0 0 12px;' ); } ?><a class="bt p b" id="pd" href="#">Comprar</a><p style="margin:10px 0 0"><button type="button" class="bt b" id="dl">Baixar a arte (PNG)</button></p></div>
 </div></div></div>
 <script>
 (function(){
