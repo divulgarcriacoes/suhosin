@@ -344,6 +344,27 @@ add_filter(
 	2
 );
 
+/* Pedido minimo do item de arte = o do personalizador (ex.: kit escolar 5), nao o do produto base (21/12). */
+add_filter(
+	'dc_moq_min_qty',
+	function ( $min, $pid ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || ! function_exists( 'dctc_preco' ) ) {
+			return $min;
+		}
+		foreach ( WC()->cart->get_cart() as $it ) {
+			if ( (int) $it['product_id'] === (int) $pid && ! empty( $it['dcts']['prod'] ) ) {
+				$mc = dctc_preco( (string) $it['dcts']['prod'], (string) ( $it['dcts']['tecido'] ?? 'oxford' ), (int) $it['quantity'], (string) ( $it['dcts']['sku'] ?? '' ), (int) ( $it['dcts']['cam'] ?? 0 ) );
+				if ( ! empty( $mc[1] ) ) {
+					return (int) $mc[1];
+				}
+			}
+		}
+		return $min;
+	},
+	10,
+	2
+);
+
 /* Item de arte que nao pode mais ser comprado (indisponivel ou abaixo do minimo): sai sozinho do carrinho, com aviso claro, e o checkout nao trava. */
 add_action(
 	'woocommerce_check_cart_items',
