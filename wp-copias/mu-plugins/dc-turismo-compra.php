@@ -356,6 +356,10 @@ add_action(
 				continue;
 			}
 			$min = class_exists( 'DC_Min_Order_Qty' ) ? (int) DC_Min_Order_Qty::min_qty_for_product( $it['product_id'] ) : 0;
+			if ( function_exists( 'dctc_preco' ) ) { // 21/12: o minimo e o do personalizador (ex.: kit escolar 5), nao o do produto base
+				$mc  = dctc_preco( (string) $it['dcts']['prod'], (string) $it['dcts']['tecido'], (int) $it['quantity'], (string) ( $it['dcts']['sku'] ?? '' ), (int) ( $it['dcts']['cam'] ?? 0 ) );
+				$min = ! empty( $mc[1] ) ? (int) $mc[1] : $min;
+			}
 			if ( ! $it['data']->is_purchasable() || ( $min > 0 && (int) $it['quantity'] < $min ) ) {
 				$nome = ! empty( $it['dcts']['pnome'] ) ? $it['dcts']['pnome'] : $it['data']->get_name();
 				WC()->cart->remove_cart_item( $k );
