@@ -50,7 +50,7 @@ function dcprazo_data( $dias ) {
 function dcprazo_span( $product_id = 0 ) {
 	static $js = false;
 	$d   = dcprazo_dias( $product_id );
-	$out = 'Comprando hoje, seu pedido sai da produção até o dia <b class="dcprazo-d" data-d="' . (int) $d . '">' . esc_html( dcprazo_data( $d ) ) . '</b> + prazo de envio';
+	$out = 'Comprando hoje, seu pedido vai ser postado até o dia <b class="dcprazo-d" data-d="' . (int) $d . '">' . esc_html( dcprazo_data( $d ) ) . '</b> nos Correios';
 	if ( ! $js ) {
 		$js   = true;
 		$out .= '<script>(function(){var F=["01-01","04-21","05-01","09-07","10-12","11-02","11-15","11-20","12-25"];function p(n){return(n<10?"0":"")+n;}function f(){var e=document.querySelectorAll(".dcprazo-d");for(var i=0;i<e.length;i++){var N=+e[i].getAttribute("data-d"),d=new Date(),c=0;while(c<N){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6&&F.indexOf(p(d.getMonth()+1)+"-"+p(d.getDate()))<0){c++;}}e[i].textContent=p(d.getDate())+"/"+p(d.getMonth()+1);}}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",f);}else{f();}})();</script>';
