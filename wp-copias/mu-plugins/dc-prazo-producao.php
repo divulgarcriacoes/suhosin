@@ -64,7 +64,21 @@ function dcprazo_texto( $product_id = 0 ) {
 }
 
 function dcprazo_html( $product_id = 0, $estilo = '' ) {
-	return '<p class="dcprazo" style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#F2F5FA;color:#1B2433;font-size:14px;font-weight:600;line-height:1.4;' . esc_attr( $estilo ) . '">' . dcprazo_span( $product_id ) . '<br><span style="font-weight:500;font-size:13px">' . esc_html( dcprazo_texto( $product_id ) ) . '</span></p>';
+	return '<p class="dcprazo" style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#F2F5FA;color:#1B2433;font-size:14px;font-weight:600;line-height:1.4;' . esc_attr( $estilo ) . '">' . dcprazo_span( $product_id ) . '<br><span style="font-weight:500;font-size:13px">' . esc_html( dcprazo_texto( $product_id ) ) . '</span></p>' . dcabv_selo( $product_id );
+}
+
+/** Selo ABVTEX Ouro (20/12): produtos da categoria Camisetas e personalizador da camiseta. Imagem 123914. */
+function dcabv_selo( $product_id = 0 ) {
+	$ok = false;
+	if ( $product_id > 0 ) {
+		$ok = has_term( 'camisetas', 'product_cat', $product_id );
+	} elseif ( ! empty( $GLOBALS['dcts_prod'] ) && 'camiseta' === $GLOBALS['dcts_prod'] ) {
+		$ok = true;
+	}
+	if ( ! $ok ) {
+		return '';
+	}
+	return '<div class="dcabv" style="display:flex;align-items:center;gap:12px;margin:12px 0 0"><img src="/wp-content/uploads/2026/12/EMPRESA-CERTIFICADA.png" alt="Empresa certificada ABVTEX Ouro" width="84" height="84" loading="lazy" style="width:84px;height:auto"><span style="font-size:13px;color:#1B2433;font-weight:600;line-height:1.35">Empresa certificada ABVTEX Ouro<br><span style="font-weight:500;color:#5B6478">em responsabilidade social</span></span></div>';
 }
 
 // Página do produto.

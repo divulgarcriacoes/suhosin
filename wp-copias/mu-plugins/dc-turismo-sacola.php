@@ -370,6 +370,21 @@ function dcts_config() {
 			'nylon'  => $esc,
 		);
 	}
+	// 5 un em todos os personalizados (20/12): preco de 5 un = primeira faixa x 1,1695 (mesma razao de 5 para 15 un da camiseta), minimo 5.
+	if ( empty( $c['prods'] ) && empty( $c['pasta'] ) && empty( $GLOBALS['dcts_pasta'] ) && ! empty( $c['precos'] ) && is_array( $c['precos'] ) ) {
+		foreach ( $c['precos'] as $tk => $tb ) {
+			if ( is_array( $tb ) && $tb ) {
+				ksort( $tb );
+				$fq = (int) key( $tb );
+				if ( $fq > 5 ) {
+					$tb[5] = round( (float) reset( $tb ) * 1.1695, 2 );
+					ksort( $tb );
+					$c['precos'][ $tk ] = $tb;
+					$c['min']           = 5;
+				}
+			}
+		}
+	}
 	return apply_filters( 'dcts_config', $c );
 }
 
@@ -691,6 +706,17 @@ function dcts_camiseta_prods() {
 		$esc = array();
 		foreach ( $cv as $q => $d ) {
 			$esc[ (int) $q * $min ] = round( $p1 * ( 1 - (float) $d ) / ( 1 - $d1 ), 2 );
+		}
+		if ( $min > 5 ) { // 5 un (20/12): primeira faixa x 1,1695, minimo 5
+			$esc[5] = round( (float) reset( $esc ) * 1.1695, 2 );
+			ksort( $esc );
+			$min = 5;
+		}
+		if ( '30500' === $m[0] && isset( $esc[5] ) && $esc[5] > 0 ) { // 21/12: Pitanga 5 un = R$ 59,90; demais faixas na mesma proporcao
+			$fk = 59.90 / $esc[5];
+			foreach ( $esc as $q => $v ) {
+				$esc[ $q ] = round( $v * $fk, 2 );
+			}
 		}
 		$raw   = get_post_meta( $id, '_dc_color_stock_table', true );
 		$rows  = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
